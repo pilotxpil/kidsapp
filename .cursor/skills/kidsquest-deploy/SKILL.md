@@ -108,6 +108,18 @@ python3 .cursor/skills/kidsquest-deploy/scripts/publish-internal.py \
 
 The script replaces the internal track with that release at status `completed`. If it is already the completed release, it prints `already-published` and does not upload again. Testers may need a few minutes, or to open the store listing, before the update appears.
 
+## Google Play production
+
+When the user asks to release to production, promote a build that is already on internal testing. Write release notes (≤500 characters each) as JSON `{"iw-IL": "…", "en-US": "…"}` (iw-IL is the listing's default language), then:
+
+```bash
+python3 .cursor/skills/kidsquest-deploy/scripts/publish-production.py \
+  --key /Users/koby/Downloads/synaboard-482321-ef559c81f342.json \
+  --version-code <versionCode> --notes notes.json [--rollout 0.2] [--dry-run]
+```
+
+It replaces the production track with that one release (full rollout) and commits, which sends it for review; managed publishing is off, so it goes live by itself once approved. `--rollout` keeps the current live release for the other users and is refused until the app has one (Play allows no staged rollout on a first release). Only after it is live, deploy the API without `SKIP_STORE_SYNC` so `/app/version` advertises the new version.
+
 ## Web production build
 
 Runs **locally** (not on VM):
