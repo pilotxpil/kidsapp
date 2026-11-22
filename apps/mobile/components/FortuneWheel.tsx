@@ -397,7 +397,7 @@ export function FortuneWheel({ kidId, onWon }: FortuneWheelProps) {
     if (!status?.available || spinning) return;
     setSpinning(true);
     setWinIndex(null);
-    playSfx('whoosh');
+    playSfx('coin');
     haptic.press();
     try {
       const result = await api.spinFortuneWheel(kidId);

@@ -103,7 +103,7 @@ export function ToyTabBar({ state, descriptors, navigation, badges }: BottomTabB
                 const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) {
                   haptic.select();
-                  playSfx('whoosh', { volume: 0.5 });
+                  playSfx('tap', { volume: 0.6 });
                   navigation.navigate(route.name, route.params);
                 }
               }}
