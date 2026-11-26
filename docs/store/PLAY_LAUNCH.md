@@ -1,6 +1,6 @@
 # Public launch on Google Play — checklist
 
-> **Status (Nov 22, 2026):** 2.3.1 (32) replaced 2.3.0 (29) in review (2.3.0 never went live) on **production, Israel only, full rollout**, sent with `.cursor/skills/kidsquest-deploy/scripts/publish-production.py`. Once it is live, run `./deploy/vm/deploy.sh` without `SKIP_STORE_SYNC` so `/app/version` advertises 2.3.1.
+> **Status (Nov 26, 2026):** 2.3.1 (32) is **live on production (Israel only, full rollout)** since Nov 26, 2026. The API was deployed without `SKIP_STORE_SYNC`, so `/app/version` now advertises 2.3.1.
 >
 > **Earlier (Nov 21, 2026):** 2.3.0 (29) was sent to Google for review for **production, Israel only, full rollout** (Play does not allow a staged rollout on an app's first release). Managed publishing is off, so it goes live automatically once approved. All App content declarations, the store listing and the Parenting category are done; Target audience is 6+ (incl. 18+) with Teacher Approved opt-in. Reviewer login: `reviewer-login.local.md` (gitignored), entered in Sign in details.
 
