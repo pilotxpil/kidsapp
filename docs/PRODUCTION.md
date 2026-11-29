@@ -49,11 +49,13 @@ Without SMTP in production, "forgot password" tells the parent to write to `SUPP
 
 ## 3b. Sign in with Google (parents)
 
-Parents can sign up and sign in with Google on Android and web (`POST /auth/google`, `server/src/services/googleAuth.ts`, `apps/mobile/components/google/`). The API verifies the Google ID token; a Google account whose verified email matches an existing parent is linked to that parent. Google-only parents have no password: they confirm account deletion with Google, and can create a password through "forgot password".
+Parents can sign up and sign in with Google on Android and web (`POST /auth/google`, `server/src/services/googleAuth.ts`, `apps/mobile/components/google/`). The API verifies the Google ID token; a Google account whose verified email matches an existing parent is linked to that parent. Google-only parents have no password: they confirm account deletion with Google, and can create a password through "forgot password" (needs SMTP).
 
 The feature is off until `GOOGLE_WEB_CLIENT_ID` is set in `server/.env`; `GET /app/config` then hands the id to the app, so turning it on needs no store release (Android still needs a build that contains the native module, 2.4.0+). iOS is not wired yet (needs an iOS OAuth client, its id in `GOOGLE_EXTRA_CLIENT_IDS`, and the plugin's `iosUrlScheme`).
 
-Google Cloud setup (one project, e.g. the Firebase project `kids-quest-ac508`):
+**Live setup (2026-11-29):** Google Auth Platform in the Firebase project `kids-quest-ac508` (External, In production, no logo, so no brand verification; adding a logo or a sensitive scope would require it). Clients: "KidsQuest web (Sign in with Google)" (its id is `GOOGLE_WEB_CLIENT_ID`) and three Android clients for `com.kidsapp.quest`: Play app signing key `14:93:59:4D:…:7D:C5`, previous Play signing key `E9:68:22:06:…:D0:6D` (the key was upgraded; Play shows both), EAS upload key `38:5C:BC:AF:…:2D:34`. The fingerprints come from Play Console → Test and release → App integrity → App signing (copy buttons). Note: with no SMTP configured in production, "forgot password" can't create a password for a Google-only parent; they can always keep using Google.
+
+Setting it up again from scratch (one project):
 1. Google Auth Platform → Branding: app name KidsQuest, support email, home page `https://kids.synaboard.com`, privacy `…/privacy`, terms `…/terms`, authorized domain `synaboard.com`. Audience: External, In production. Scopes: only `openid`, `email`, `profile` (non-sensitive, no verification needed).
 2. Clients → **Web application**: JavaScript origins `https://kids.synaboard.com`, `http://localhost:8081`, `http://localhost`. Its client id goes into `GOOGLE_WEB_CLIENT_ID`.
 3. Clients → **Android**, package `com.kidsapp.quest`, one client per signing SHA-1: the Play **app signing** key (Play Console → App integrity; covers every Play install, internal testing included) and the EAS upload keystore (`npx eas-cli credentials -p android`; covers preview APKs). A wrong or missing SHA-1 shows up as `DEVELOPER_ERROR` in the app log and "ההתחברות עם Google לא הצליחה" on screen.
