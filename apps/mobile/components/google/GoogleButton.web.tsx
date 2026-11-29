@@ -116,7 +116,8 @@ export function GoogleButton({ kind = 'continue', onCredential, loading, disable
           logo_alignment: 'left',
           // GIS accepts 200–400 px.
           width: Math.max(200, Math.min(400, width)),
-          locale: 'he',
+          // GIS knows Hebrew only by its legacy code; 'he' falls back to English.
+          locale: 'iw',
         });
       })
       .catch(() => {
