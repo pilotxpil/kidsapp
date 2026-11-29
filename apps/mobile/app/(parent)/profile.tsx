@@ -29,6 +29,9 @@ import { WorldPicker } from '../../components/WorldPicker';
 import { SoundSettings } from '../../components/SoundSettings';
 import { AvatarPickerModal } from '../../components/AvatarPicker';
 import { AppVersionLabel } from '../../components/AppVersionLabel';
+import { GoogleButton } from '../../components/google/GoogleButton';
+import { GoogleLogo } from '../../components/google/GoogleBits';
+import { c } from '../../lib/i18n';
 
 function LinkRow({ icon, label, onPress, color }: { icon: IconName; label: string; onPress: () => void; color?: string }) {
   return (
@@ -95,10 +98,13 @@ export default function ParentSettings() {
     }
   };
 
-  const deleteAccount = async () => {
+  // Google-only accounts confirm the deletion with a fresh Google sign-in instead of a password.
+  const googleOnly = user?.hasPassword === false;
+
+  const deleteAccount = async (googleCredential?: string) => {
     setBusy(true);
     try {
-      const res = await api.deleteAccount(delPw);
+      const res = await api.deleteAccount(googleCredential ? { googleCredential } : { password: delPw });
       setDelOpen(false);
       toast(res.deleted === 'family' ? 'החשבון והמשפחה נמחקו' : 'יצאתם מהמשפחה והחשבון נמחק', 'info');
       await logout();
@@ -128,13 +134,22 @@ export default function ParentSettings() {
             visible={delOpen}
             title="למחוק את החשבון?"
             message="אם אתם ההורה היחיד, כל המשפחה תימחק: הילדים, המשימות, המטבעות וההיסטוריה. אי אפשר לשחזר."
-            confirmLabel="מחיקה לתמיד"
+            confirmLabel={googleOnly ? undefined : 'מחיקה לתמיד'}
             destructive
             loading={busy}
-            onConfirm={deleteAccount}
+            onConfirm={googleOnly ? undefined : () => deleteAccount()}
             onCancel={() => setDelOpen(false)}
           >
-            <Field label="הקלידו סיסמה לאישור" kind="password" value={delPw} onChangeText={setDelPw} />
+            {googleOnly ? (
+              <GoogleButton
+                kind="confirm"
+                onCredential={(credential) => deleteAccount(credential)}
+                onError={(msg) => toast(msg, 'error')}
+                loading={busy}
+              />
+            ) : (
+              <Field label="הקלידו סיסמה לאישור" kind="password" value={delPw} onChangeText={setDelPw} />
+            )}
           </Dialog>
         </>
       }
@@ -150,6 +165,14 @@ export default function ParentSettings() {
             <Txt v="caption" muted>
               {user?.email}
             </Txt>
+            {user?.googleLinked ? (
+              <Row gap={6}>
+                <GoogleLogo size={14} />
+                <Txt v="caption" muted>
+                  {c.google.linked}
+                </Txt>
+              </Row>
+            ) : null}
           </View>
           <ToyButton icon="edit" size="sm" variant="secondary" accessibilityLabel="עריכת שם" onPress={() => {
             setName(user?.displayName ?? '');
@@ -189,8 +212,12 @@ export default function ParentSettings() {
 
       <SectionTitle title="חשבון" />
       <Sticker tone="calm" pad={14}>
-        <LinkRow icon="key" label="שינוי סיסמה" onPress={() => setPwOpen(true)} />
-        <Divider />
+        {!googleOnly ? (
+          <>
+            <LinkRow icon="key" label="שינוי סיסמה" onPress={() => setPwOpen(true)} />
+            <Divider />
+          </>
+        ) : null}
         <LinkRow icon="users" label="המשפחה וקוד ההזמנה" onPress={() => router.push('/(parent)/kids')} />
         <Divider />
         <LinkRow icon="help" label="עזרה ויצירת קשר" onPress={() => Linking.openURL(`mailto:${config.supportEmail}?subject=KidsQuest`)} />

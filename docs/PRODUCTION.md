@@ -47,12 +47,24 @@ SUPPORT_EMAIL=support@kids.synaboard.com
 ```
 Without SMTP in production, "forgot password" tells the parent to write to `SUPPORT_EMAIL`. Codes are 6 digits, hashed, valid 15 minutes, max 5 attempts; requests are rate limited.
 
+## 3b. Sign in with Google (parents)
+
+Parents can sign up and sign in with Google on Android and web (`POST /auth/google`, `server/src/services/googleAuth.ts`, `apps/mobile/components/google/`). The API verifies the Google ID token; a Google account whose verified email matches an existing parent is linked to that parent. Google-only parents have no password: they confirm account deletion with Google, and can create a password through "forgot password".
+
+The feature is off until `GOOGLE_WEB_CLIENT_ID` is set in `server/.env`; `GET /app/config` then hands the id to the app, so turning it on needs no store release (Android still needs a build that contains the native module, 2.4.0+). iOS is not wired yet (needs an iOS OAuth client, its id in `GOOGLE_EXTRA_CLIENT_IDS`, and the plugin's `iosUrlScheme`).
+
+Google Cloud setup (one project, e.g. the Firebase project `kids-quest-ac508`):
+1. Google Auth Platform → Branding: app name KidsQuest, support email, home page `https://kids.synaboard.com`, privacy `…/privacy`, terms `…/terms`, authorized domain `synaboard.com`. Audience: External, In production. Scopes: only `openid`, `email`, `profile` (non-sensitive, no verification needed).
+2. Clients → **Web application**: JavaScript origins `https://kids.synaboard.com`, `http://localhost:8081`, `http://localhost`. Its client id goes into `GOOGLE_WEB_CLIENT_ID`.
+3. Clients → **Android**, package `com.kidsapp.quest`, one client per signing SHA-1: the Play **app signing** key (Play Console → App integrity; covers every Play install, internal testing included) and the EAS upload keystore (`npx eas-cli credentials -p android`; covers preview APKs). A wrong or missing SHA-1 shows up as `DEVELOPER_ERROR` in the app log and "ההתחברות עם Google לא הצליחה" on screen.
+4. `./deploy/vm/deploy.sh` (uploads `server/.env`) and `npm run deploy:web`.
+
 ## 4. Play Console declarations (open registration)
 
 - **Account deletion URL:** `https://kids.synaboard.com/delete-account` (in-app: Settings → מחיקת החשבון). Kid profiles: Family → edit → delete.
 - **Privacy policy URL:** `https://kids.synaboard.com/privacy` · **Terms:** `https://kids.synaboard.com/terms`.
 - **Target audience:** parents + children → Families policy applies. Declare AdMob as the only ads SDK (Families self-certified), no AAID, no location.
-- **Data safety:** parent email (account), kid display name/username (app functionality), photos only when a kid attaches proof (optional, stored on our server, deleted with the account), purchase history (Google Play). AdMob (parent screens of free families) collects what its Data safety guide lists for child-directed, non-personalized requests (app interactions, diagnostics, approximate location from IP; no advertising ID). No data sold.
+- **Data safety:** parent email and name (account; also received from Google when the parent signs in with Google), kid display name/username (app functionality), photos only when a kid attaches proof (optional, stored on our server, deleted with the account), purchase history (Google Play). AdMob (parent screens of free families) collects what its Data safety guide lists for child-directed, non-personalized requests (app interactions, diagnostics, approximate location from IP; no advertising ID). No data sold.
 
 ## 5. iOS later
 

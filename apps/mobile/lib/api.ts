@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
   AuthResponse,
+  GoogleAuthResponse,
   User,
   Task,
   Reward,
@@ -150,6 +151,17 @@ export const api = {
     });
   },
 
+  /**
+   * Sign in / sign up with a Google ID token. Without family details an unknown Google account
+   * comes back as `needsSignup`; send it again with `displayName` + `familyName` or `inviteCode`.
+   */
+  googleAuth(body: { credential: string; displayName?: string; familyName?: string; inviteCode?: string }) {
+    return request<GoogleAuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
   kidLogin(username: string, pin: string, familyCode: string) {
     return request<
       AuthResponse & {
@@ -184,10 +196,11 @@ export const api = {
     });
   },
 
-  deleteAccount(password: string) {
+  /** Confirm with the password, or with a fresh Google ID token for Google-linked accounts. */
+  deleteAccount(confirm: { password: string } | { googleCredential: string }) {
     return request<{ ok: true; deleted: 'left' | 'family' }>('/auth/me', {
       method: 'DELETE',
-      body: JSON.stringify({ password }),
+      body: JSON.stringify(confirm),
     });
   },
 

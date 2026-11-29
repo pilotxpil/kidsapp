@@ -10,15 +10,18 @@ import {
   MAX_HERO_LINE,
   MIN_PASSWORD_LENGTH,
   isPremiumTheme,
+  GOOGLE_TOKEN_INVALID_CODE,
 } from '@kidsapp/shared';
+import { Types } from 'mongoose';
 import { Family } from '../models/Family';
-import { User } from '../models/User';
+import { User, IUser } from '../models/User';
 import { formatUser } from '../utils/format';
 import { processDailyLogin, grantStarterAvatarGift } from '../services/gamification';
 import { authenticate, requireParent } from '../middleware/auth';
 import { getFamilyLimits, sendPremiumRequired } from '../services/entitlements';
 import { deleteParentAccount } from '../services/accountDeletion';
 import { isMailerConfigured, resetCodeEmail, sendMail } from '../services/mailer';
+import { isGoogleAuthConfigured, verifyGoogleIdToken } from '../services/googleAuth';
 import {
   generateUniqueInviteCode,
   normalizeInviteCode,
@@ -43,6 +46,74 @@ async function findParentByEmail(email: string) {
   if (exact) return exact;
   const escaped = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return User.findOne({ email: new RegExp(`^${escaped}$`, 'i'), role: 'parent' });
+}
+
+interface NewParentInput {
+  email: string;
+  displayName: string;
+  passwordHash?: string;
+  googleId?: string;
+  /** Starts a new family. */
+  familyName?: string;
+  /** Joins an existing family instead (takes precedence over familyName). */
+  inviteCode?: string;
+}
+
+type CreateParentResult = { ok: true; parent: IUser } | { ok: false; error: string };
+
+/** Creates a parent and either a new free family or a seat in an existing one (max 2 parents). */
+async function createParentAccount(input: NewParentInput): Promise<CreateParentResult> {
+  const now = new Date();
+  const base = {
+    role: 'parent' as const,
+    displayName: input.displayName,
+    email: input.email,
+    ...(input.passwordHash ? { passwordHash: input.passwordHash } : {}),
+    ...(input.googleId ? { googleId: input.googleId } : {}),
+    avatar: '👨‍👩‍👧‍👦',
+    uiTheme: DEFAULT_PARENT_THEME_ID,
+    acceptedTermsAt: now,
+    lastLoginAt: now,
+  };
+
+  if (input.inviteCode) {
+    const family = await Family.findOne({ inviteCode: normalizeInviteCode(input.inviteCode) });
+    if (!family) return { ok: false, error: 'קוד הזמנה לא תקין' };
+
+    const parent = await User.create({ ...base, familyId: family._id });
+    const updated = await Family.findOneAndUpdate(
+      {
+        _id: family._id,
+        $expr: { $lt: [{ $size: '$parentIds' }, MAX_PARENTS_PER_FAMILY] },
+      },
+      { $push: { parentIds: parent._id } },
+      { new: true }
+    );
+    if (!updated) {
+      await User.deleteOne({ _id: parent._id });
+      return { ok: false, error: 'המשפחה כבר מלאה (2 הורים)' };
+    }
+    return { ok: true, parent };
+  }
+
+  const parent = await User.create({ ...base, familyId: new Types.ObjectId() });
+  const family = await Family.create({
+    name: input.familyName,
+    parentId: parent._id,
+    parentIds: [parent._id],
+    inviteCode: await generateUniqueInviteCode(),
+    plan: 'free',
+  });
+  parent.familyId = family._id;
+  await parent.save();
+  return { ok: true, parent };
+}
+
+function authPayload(parent: IUser) {
+  return {
+    token: signToken(parent._id.toString(), 'parent', parent.familyId.toString()),
+    user: formatUser(parent),
+  };
 }
 
 router.post('/parent/register', async (req: Request, res: Response) => {
@@ -74,85 +145,82 @@ router.post('/parent/register', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'אימייל כבר קיים במערכת' });
     }
 
-    const passwordHash = await bcrypt.hash(String(password), 10);
-    const acceptedTermsAt = new Date();
-    let family;
-
-    if (joiningFamily) {
-      const code = normalizeInviteCode(inviteCode);
-      family = await Family.findOne({ inviteCode: code });
-      if (!family) {
-        return res.status(400).json({ error: 'קוד הזמנה לא תקין' });
-      }
-
-      const parent = await User.create({
-        role: 'parent',
-        displayName,
-        email,
-        passwordHash,
-        familyId: family._id,
-        avatar: '👨‍👩‍👧‍👦',
-        uiTheme: DEFAULT_PARENT_THEME_ID,
-        acceptedTermsAt,
-        lastLoginAt: new Date(),
-      });
-
-      const updated = await Family.findOneAndUpdate(
-        {
-          _id: family._id,
-          $expr: { $lt: [{ $size: '$parentIds' }, MAX_PARENTS_PER_FAMILY] },
-        },
-        { $push: { parentIds: parent._id } },
-        { new: true }
-      );
-
-      if (!updated) {
-        await User.deleteOne({ _id: parent._id });
-        return res.status(400).json({ error: 'המשפחה כבר מלאה (2 הורים)' });
-      }
-
-      const token = jwt.sign(
-        { userId: parent._id.toString(), role: 'parent', familyId: family._id.toString() },
-        process.env.JWT_SECRET!,
-        { expiresIn: '30d' }
-      );
-
-      return res.status(201).json({ token, user: formatUser(parent) });
-    }
-
-    const parent = await User.create({
-      role: 'parent',
-      displayName,
+    const result = await createParentAccount({
       email,
-      passwordHash,
-      familyId: new (await import('mongoose')).Types.ObjectId(),
-      avatar: '👨‍👩‍👧‍👦',
-      uiTheme: DEFAULT_PARENT_THEME_ID,
-      acceptedTermsAt,
-      lastLoginAt: new Date(),
+      displayName,
+      passwordHash: await bcrypt.hash(String(password), 10),
+      familyName: joiningFamily ? undefined : familyName,
+      inviteCode: joiningFamily ? String(inviteCode) : undefined,
     });
+    if (!result.ok) return res.status(400).json({ error: result.error });
 
-    family = await Family.create({
-      name: familyName,
-      parentId: parent._id,
-      parentIds: [parent._id],
-      inviteCode: await generateUniqueInviteCode(),
-      plan: 'free',
-    });
-
-    parent.familyId = family._id;
-    await parent.save();
-
-    const token = jwt.sign(
-      { userId: parent._id.toString(), role: 'parent', familyId: family._id.toString() },
-      process.env.JWT_SECRET!,
-      { expiresIn: '30d' }
-    );
-
-    res.status(201).json({ token, user: formatUser(parent) });
+    res.status(201).json(authPayload(result.parent));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'שגיאה בהרשמה' });
+  }
+});
+
+/**
+ * Sign in or sign up with Google. Body: `{ credential }` (a Google ID token) and, to create an
+ * account, `displayName` plus `familyName` or `inviteCode`.
+ * - Known Google account, or a parent with the same (Google-verified) email → signs in, linking
+ *   the Google account to that parent.
+ * - Unknown and no family details → `{ needsSignup, email, name }` so the app can ask for them.
+ */
+router.post('/google', async (req: Request, res: Response) => {
+  try {
+    if (!isGoogleAuthConfigured()) {
+      return res.status(503).json({ error: 'ההתחברות עם Google עדיין לא זמינה' });
+    }
+    const identity = await verifyGoogleIdToken(req.body.credential);
+    if (!identity) {
+      return res.status(401).json({
+        error: 'ההתחברות עם Google נכשלה או שפג תוקפה. נסו שוב.',
+        code: GOOGLE_TOKEN_INVALID_CODE,
+      });
+    }
+
+    let parent = await User.findOne({ googleId: identity.googleId });
+    if (parent && parent.role !== 'parent') {
+      return res.status(403).json({ error: 'רק הורים יכולים להתחבר עם Google' });
+    }
+    if (!parent) {
+      const byEmail = await findParentByEmail(identity.email);
+      if (byEmail?.googleId && byEmail.googleId !== identity.googleId) {
+        return res.status(409).json({ error: 'האימייל הזה כבר מחובר לחשבון Google אחר' });
+      }
+      if (byEmail) {
+        byEmail.googleId = identity.googleId;
+        parent = byEmail;
+      }
+    }
+
+    if (parent) {
+      parent.lastLoginAt = new Date();
+      await parent.save();
+      return res.json({ ...authPayload(parent), created: false });
+    }
+
+    const familyName = String(req.body.familyName ?? '').trim();
+    const inviteCode = String(req.body.inviteCode ?? '').trim();
+    if (!familyName && !inviteCode) {
+      return res.json({ needsSignup: true, email: identity.email, name: identity.name });
+    }
+
+    const result = await createParentAccount({
+      email: identity.email,
+      displayName: String(req.body.displayName ?? '').trim().slice(0, 40) || identity.name,
+      googleId: identity.googleId,
+      familyName: inviteCode ? undefined : familyName,
+      inviteCode: inviteCode || undefined,
+    });
+    if (!result.ok) return res.status(400).json({ error: result.error });
+
+    res.status(201).json({ ...authPayload(result.parent), created: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה בהתחברות עם Google' });
   }
 });
 
@@ -165,6 +233,9 @@ router.post('/parent/login', async (req: Request, res: Response) => {
     }
     const parent = await findParentByEmail(email);
 
+    if (parent && !parent.passwordHash && parent.googleId) {
+      return res.status(401).json({ error: 'לחשבון הזה נכנסים עם Google. לחצו על "המשך עם Google".' });
+    }
     if (!parent || !parent.passwordHash) {
       return res.status(401).json({ error: 'אימייל או סיסמה שגויים' });
     }
@@ -398,7 +469,10 @@ router.post('/password/change', authenticate, requireParent, async (req: Request
       return res.status(400).json({ error: `הסיסמה צריכה לפחות ${MIN_PASSWORD_LENGTH} תווים` });
     }
     const parent = await User.findById(req.user!.userId);
-    if (!parent?.passwordHash) return res.status(404).json({ error: 'משתמש לא נמצא' });
+    if (!parent) return res.status(404).json({ error: 'משתמש לא נמצא' });
+    if (!parent.passwordHash) {
+      return res.status(400).json({ error: 'לחשבון הזה אין סיסמה (כניסה עם Google). אפשר ליצור סיסמה דרך "שכחתי סיסמה".' });
+    }
     if (!(await bcrypt.compare(current, parent.passwordHash))) {
       return res.status(400).json({ error: 'הסיסמה הנוכחית שגויה' });
     }
@@ -416,10 +490,19 @@ router.post('/password/change', authenticate, requireParent, async (req: Request
 router.delete('/me', authenticate, requireParent, async (req: Request, res: Response) => {
   try {
     const parent = await User.findById(req.user!.userId);
-    if (!parent?.passwordHash) return res.status(404).json({ error: 'משתמש לא נמצא' });
+    if (!parent || (!parent.passwordHash && !parent.googleId)) {
+      return res.status(404).json({ error: 'משתמש לא נמצא' });
+    }
+    // Confirm with the password, or (accounts linked to Google) a fresh Google sign-in.
     const password = String(req.body?.password ?? '');
-    if (!(await bcrypt.compare(password, parent.passwordHash))) {
-      return res.status(400).json({ error: 'הסיסמה שגויה' });
+    const googleCredential = req.body?.googleCredential;
+    if (googleCredential && parent.googleId) {
+      const identity = await verifyGoogleIdToken(googleCredential);
+      if (identity?.googleId !== parent.googleId) {
+        return res.status(400).json({ error: 'האישור עם Google נכשל. בחרו את החשבון שמחובר לאפליקציה.' });
+      }
+    } else if (!parent.passwordHash || !(await bcrypt.compare(password, parent.passwordHash))) {
+      return res.status(400).json({ error: parent.passwordHash ? 'הסיסמה שגויה' : 'נדרש אישור עם Google' });
     }
     const result = await deleteParentAccount(parent._id.toString(), parent.familyId.toString());
     res.json({ ok: true, deleted: result });

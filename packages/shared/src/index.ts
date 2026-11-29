@@ -271,6 +271,10 @@ export interface User {
   grade?: number;
   /** Custom line on the home dashboard (falls back to the theme tagline). */
   heroLine?: string;
+  /** Parents only: the account has an email password (false = Google sign-in only). */
+  hasPassword?: boolean;
+  /** Parents only: a Google account is linked. */
+  googleLinked?: boolean;
   createdAt: string;
 }
 
@@ -364,6 +368,14 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+/** POST /auth/google: signed in (or just signed up), or "no account yet, ask for family details". */
+export type GoogleAuthResponse =
+  | (AuthResponse & { created: boolean })
+  | { needsSignup: true; email: string; name: string };
+
+/** Error code sent when a Google ID token is missing, invalid or expired (sign in with Google again). */
+export const GOOGLE_TOKEN_INVALID_CODE = 'GOOGLE_TOKEN_INVALID';
 
 export interface KidProfile extends User {
   xpToNextLevel: number;

@@ -8,6 +8,8 @@ export interface IUser extends Document {
   avatar: string;
   email?: string;
   passwordHash?: string;
+  /** Google account id (`sub` of a verified Google ID token), parents only. */
+  googleId?: string;
   username?: string;
   pinHash?: string;
   points: number;
@@ -48,6 +50,7 @@ const userSchema = new Schema<IUser>(
     avatar: { type: String, default: '🦁' },
     email: { type: String, unique: true, sparse: true },
     passwordHash: { type: String },
+    googleId: { type: String, unique: true, sparse: true },
     username: { type: String, sparse: true },
     pinHash: { type: String },
     points: { type: Number, default: 0 },

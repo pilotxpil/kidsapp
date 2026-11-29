@@ -86,11 +86,12 @@ interface DialogProps {
   visible: boolean;
   title: string;
   message?: string;
-  confirmLabel: string;
+  /** Leave out (with onConfirm) when the children carry their own confirm action. */
+  confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
-  onConfirm: () => void;
+  onConfirm?: () => void;
   onCancel: () => void;
   children?: React.ReactNode;
 }
@@ -123,14 +124,16 @@ export function Dialog({
           ) : null}
           {children}
           <View style={{ gap: 10, marginTop: 6 }}>
-            <ToyButton
-              title={confirmLabel}
-              variant={destructive ? 'danger' : 'primary'}
-              onPress={onConfirm}
-              loading={loading}
-              full
-              size="md"
-            />
+            {confirmLabel && onConfirm ? (
+              <ToyButton
+                title={confirmLabel}
+                variant={destructive ? 'danger' : 'primary'}
+                onPress={onConfirm}
+                loading={loading}
+                full
+                size="md"
+              />
+            ) : null}
             <ToyButton title={cancelLabel} variant="ghost" onPress={onCancel} full size="md" sound={false} />
           </View>
         </View>

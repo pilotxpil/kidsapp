@@ -113,6 +113,11 @@ export interface AppRuntimeConfig {
   supportEmail: string;
   /** Oldest app version that still works with this API; older builds are told to update. */
   minSupportedVersion: string;
+  /**
+   * OAuth web client id for "Sign in with Google" (parents). Used by Google Identity Services on
+   * web and as `webClientId` on Android. Unset = the Google button is hidden.
+   */
+  googleClientId?: string;
 }
 
 export const MIN_PASSWORD_LENGTH = 6;

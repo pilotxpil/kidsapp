@@ -59,7 +59,7 @@ const resetLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'יותר מדי בקשות איפוס. נסו שוב בעוד רבע שעה.' },
 });
-app.use(['/auth/parent/login', '/auth/kid/login', '/auth/parent/register'], authLimiter);
+app.use(['/auth/parent/login', '/auth/kid/login', '/auth/parent/register', '/auth/google'], authLimiter);
 app.use(['/auth/password/forgot', '/auth/password/reset'], resetLimiter);
 
 app.get('/health', (_req, res) => {

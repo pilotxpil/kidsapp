@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import type { AppRuntimeConfig } from '@kidsapp/shared';
 import { isMailerConfigured } from '../services/mailer';
 import { billingConfigured } from './billing';
+import { googleWebClientId } from '../services/googleAuth';
 import { ContentImage } from '../models/ContentImage';
 
 const router = Router();
@@ -27,6 +28,7 @@ router.get('/config', (_req: Request, res: Response) => {
     passwordResetEnabled: isMailerConfigured() || process.env.NODE_ENV !== 'production',
     supportEmail: process.env.SUPPORT_EMAIL || 'support@kids.synaboard.com',
     minSupportedVersion: process.env.MIN_SUPPORTED_VERSION || '1.0.0',
+    googleClientId: googleWebClientId(),
   };
   res.set('Cache-Control', 'public, max-age=300');
   res.json(config);

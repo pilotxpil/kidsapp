@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MIN_PASSWORD_LENGTH } from '@kidsapp/shared';
-import { api } from '../lib/api';
+import { GOOGLE_TOKEN_INVALID_CODE, MIN_PASSWORD_LENGTH } from '@kidsapp/shared';
+import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme-context';
 import { c } from '../lib/i18n';
@@ -10,6 +10,9 @@ import { haptic } from '../lib/haptics';
 import { setNextRoute } from '../lib/next-route';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field, Sticker, ToyButton, Txt, Row, Segmented } from '../components/ui';
+import { GoogleButton, useGoogleAvailable } from '../components/google/GoogleButton';
+import { GoogleLogo, OrLine } from '../components/google/GoogleBits';
+import { peekPendingGoogleSignup, setPendingGoogleSignup, type PendingGoogleSignup } from '../lib/google-signup';
 import { CORAL } from '../constants/themes';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,7 +24,10 @@ export default function ParentRegisterScreen() {
   const { world } = useTheme();
   const [mode, setMode] = useState<'new' | 'join'>(params.invite ? 'join' : 'new');
   const [step, setStep] = useState<1 | 2>(1);
-  const [name, setName] = useState('');
+  // Set when "Continue with Google" on the login screen found no account: step 2 then only
+  // confirms the Google account instead of asking for an email and password.
+  const [google, setGoogle] = useState<PendingGoogleSignup | null>(peekPendingGoogleSignup);
+  const [name, setName] = useState(() => peekPendingGoogleSignup()?.name ?? '');
   const [familyName, setFamilyName] = useState('');
   const [invite, setInvite] = useState(params.invite ?? '');
   const [email, setEmail] = useState('');
@@ -30,6 +36,9 @@ export default function ParentRegisterScreen() {
   const [error, setError] = useState('');
   const familyRef = useRef<TextInput>(null);
   const passRef = useRef<TextInput>(null);
+  const googleOn = useGoogleAvailable();
+
+  useEffect(() => setPendingGoogleSignup(null), []);
 
   const fail = (msg: string) => {
     setError(msg);
@@ -67,6 +76,49 @@ export default function ParentRegisterScreen() {
       setLoading(false);
     }
   };
+
+  const submitGoogle = async (credential: string) => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.googleAuth({
+        credential,
+        displayName: name.trim(),
+        familyName: mode === 'new' ? familyName.trim() : undefined,
+        inviteCode: mode === 'join' ? invite.trim() : undefined,
+      });
+      if ('needsSignup' in res) throw new Error(c.google.failed);
+      haptic.success();
+      // An existing account (same Google user or email) just signs in.
+      setNextRoute(res.created && mode === 'new' ? '/(parent)/onboarding' : '/(parent)');
+      await login(res.token, res.user);
+    } catch (e) {
+      haptic.error();
+      // Token expired (they're valid for an hour): fall back to the Google button.
+      if (e instanceof ApiError && e.code === GOOGLE_TOKEN_INVALID_CODE) setGoogle(null);
+      setError(e instanceof Error ? e.message : 'ההרשמה נכשלה');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const terms = (
+    <>
+      <Row justify="center" wrap gap={4}>
+        <Txt v="caption" muted align="center">
+          {c.register.accept}
+        </Txt>
+      </Row>
+      <Row justify="center" gap={20}>
+        <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
+          <Txt v="caption" color={world.accentDark}>{c.welcome.terms}</Txt>
+        </Pressable>
+        <Pressable onPress={() => router.push('/privacy')} hitSlop={8}>
+          <Txt v="caption" color={world.accentDark}>{c.welcome.privacy}</Txt>
+        </Pressable>
+      </Row>
+    </>
+  );
 
   return (
     <AuthLayout
@@ -124,9 +176,43 @@ export default function ParentRegisterScreen() {
               {error ? <Txt v="strong" color={CORAL}>{error}</Txt> : null}
               <ToyButton title={c.register.next} onPress={next} full icon="forward" />
             </>
+          ) : google ? (
+            <>
+              <Txt v="h2">{c.google.signingUpAs}</Txt>
+              <Row gap={10}>
+                <GoogleLogo size={24} />
+                <Txt v="title" style={{ flex: 1 }} numberOfLines={1}>
+                  {google.email}
+                </Txt>
+              </Row>
+              {error ? <Txt v="strong" color={CORAL}>{error}</Txt> : null}
+              <ToyButton
+                title={mode === 'new' ? c.register.create : c.register.joinSubmit}
+                onPress={() => submitGoogle(google.credential)}
+                loading={loading}
+                full
+                variant="success"
+                sound="cheer"
+              />
+              {terms}
+              <Pressable
+                onPress={() => {
+                  setGoogle(null);
+                  setError('');
+                }}
+                accessibilityRole="link"
+                hitSlop={8}
+              >
+                <Txt v="strong" align="center" color={world.accentDark}>
+                  {c.google.useEmailInstead}
+                </Txt>
+              </Pressable>
+            </>
           ) : (
             <>
               <Txt v="h2">{c.register.step2}</Txt>
+              <GoogleButton kind="signup" onCredential={submitGoogle} onError={fail} disabled={loading} />
+              {googleOn ? <OrLine label={c.google.or} /> : null}
               <Field
                 label={c.parentLogin.email}
                 kind="email"
@@ -157,19 +243,7 @@ export default function ParentRegisterScreen() {
                 variant="success"
                 sound="cheer"
               />
-              <Row justify="center" wrap gap={4}>
-                <Txt v="caption" muted align="center">
-                  {c.register.accept}
-                </Txt>
-              </Row>
-              <Row justify="center" gap={20}>
-                <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
-                  <Txt v="caption" color={world.accentDark}>{c.welcome.terms}</Txt>
-                </Pressable>
-                <Pressable onPress={() => router.push('/privacy')} hitSlop={8}>
-                  <Txt v="caption" color={world.accentDark}>{c.welcome.privacy}</Txt>
-                </Pressable>
-              </Row>
+              {terms}
             </>
           )}
         </View>

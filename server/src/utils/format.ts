@@ -33,6 +33,8 @@ export function formatUser(user: IUser) {
     goalRewardId: user.goalRewardId?.toString(),
     grade: user.role === 'kid' ? user.grade ?? undefined : undefined,
     heroLine: user.role === 'kid' && user.heroLine?.trim() ? user.heroLine.trim() : undefined,
+    hasPassword: user.role === 'parent' ? Boolean(user.passwordHash) : undefined,
+    googleLinked: user.role === 'parent' ? Boolean(user.googleId) : undefined,
     createdAt: user.createdAt.toISOString(),
   };
 }

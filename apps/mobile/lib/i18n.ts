@@ -521,6 +521,18 @@ export const c = {
     passwordShort: 'הסיסמה צריכה לפחות 6 תווים',
     codeMissing: 'נא להזין את קוד ההזמנה',
   },
+  google: {
+    continue: 'המשך עם Google',
+    signup: 'הרשמה עם Google',
+    confirm: 'אישור עם Google',
+    or: 'או עם אימייל',
+    failed: 'ההתחברות עם Google לא הצליחה. נסו שוב.',
+    noPlayServices: 'צריך לעדכן את Google Play Services כדי להתחבר עם Google.',
+    signingUpAs: 'נרשמים עם חשבון Google',
+    useEmailInstead: 'הרשמה עם אימייל וסיסמה במקום',
+    linked: 'מחובר עם Google',
+    noAccount: 'לא מצאנו חשבון שמחובר לחשבון Google הזה.',
+  },
   forgot: {
     title: 'איפוס סיסמה',
     sub: 'נשלח קוד בן 6 ספרות לאימייל שלכם.',
