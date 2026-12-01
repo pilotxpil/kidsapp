@@ -1,6 +1,8 @@
 # Public launch on Google Play — checklist
 
-> **Status (Nov 26, 2026):** 2.3.1 (32) is **live on production (Israel only, full rollout)** since Nov 26, 2026. The API was deployed without `SKIP_STORE_SYNC`, so `/app/version` now advertises 2.3.1.
+> **Status (Dec 1, 2026):** 2.4.0 (33, Google sign-in) is **in review for production** (Israel only, full rollout), together with the Data safety update that adds OAuth account creation. It goes live by itself once approved. After that, deploy the API without `SKIP_STORE_SYNC` so `/app/version` advertises 2.4.0 (until then it must stay at 2.3.1).
+>
+> **Live (Nov 26, 2026):** 2.3.1 (32) is **live on production (Israel only, full rollout)** since Nov 26, 2026. The API was deployed without `SKIP_STORE_SYNC`, so `/app/version` now advertises 2.3.1.
 >
 > **Earlier (Nov 21, 2026):** 2.3.0 (29) was sent to Google for review for **production, Israel only, full rollout** (Play does not allow a staged rollout on an app's first release). Managed publishing is off, so it goes live automatically once approved. All App content declarations, the store listing and the Parenting category are done; Target audience is 6+ (incl. 18+) with Teacher Approved opt-in. Reviewer login: `reviewer-login.local.md` (gitignored), entered in Sign in details.
 
@@ -48,7 +50,7 @@ Google's reviewers need a working login. Recommended: a fictional **demo family 
 (parent + 2 kids with sample tasks), e.g. `review@kids.synaboard.com`. I can create it for you on
 request; it is real data in the production database, so it needs your go-ahead.
 
-## 4. Data safety form — submitted through the API (Nov 20, 2026)
+## 4. Data safety form — submitted through the API (Nov 20, 2026; OAuth added Dec 1, 2026)
 
 The answers live in `data-safety.csv` (Play's CSV format) and were uploaded with `POST applications/com.kidsapp.quest/dataSafety`. To change them, edit the CSV and upload it again (or edit in Play Console). Summary:
 
@@ -62,7 +64,7 @@ The answers live in `data-safety.csv` (Play's CSV format) and were uploaded with
 | Approximate location (AdMob, from IP) | Collected and shared | Advertising, fraud prevention | No |
 | Diagnostics (AdMob) | Collected and shared | Analytics, advertising | No |
 
-- Encrypted in transit: yes. Account creation: email + password. Deletion: yes, `https://kids.synaboard.com/delete-account` (also in-app).
+- Encrypted in transit: yes. Account creation: email + password, and OAuth (Google sign-in for parents, since 2.4.0). Deletion: yes, `https://kids.synaboard.com/delete-account` (also in-app).
 - After "Target audience" includes children, re-upload with `PSL_DATA_COLLECTION_COMPLIES_FAMILY_POLICY=true` (Play rejects that answer before the app is in the Families program).
 - 2.3.0 blocks AD_ID, the Privacy Sandbox ad-services permissions, the microphone, overlay and foreground-service permissions; the only sensitive permissions left are camera (task photos) and billing.
 
