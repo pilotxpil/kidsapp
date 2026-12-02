@@ -8,7 +8,8 @@ import { authenticate } from '../middleware/auth';
 import { User, type IUser } from '../models/User';
 import { getPlayHub } from '../services/playHub';
 import { getStickerAlbum } from '../services/stickers';
-import { feedPet, getPet, playWithPet, renamePet } from '../services/pet';
+import { buyPetItem, equipPetItem, feedPet, getPet, playWithPet, renamePet } from '../services/pet';
+import { sendPremiumRequired } from '../services/entitlements';
 import { getChampionRiddle, guessChampionRiddle } from '../services/championRiddle';
 import { getRiddleBoard } from '../services/riddleBoard';
 import { getWordGame, guessWord } from '../services/wordGame';
@@ -57,6 +58,17 @@ router.post('/:id/pet/play', authenticate, kidRoute('שגיאה במשחק', asy
   return r.ok ? res.json(r.result) : res.status(400).json({ error: r.error });
 }));
 router.patch('/:id/pet', authenticate, kidRoute('שגיאה בשמירת השם', async (kid, req, res) => send(res, await renamePet(kid, req.body?.name))));
+
+router.post('/:id/pet/items/:itemId/buy', authenticate, kidRoute('שגיאה בקנייה', async (kid, req, res) => {
+  const r = await buyPetItem(kid, req.params.itemId as string);
+  if (r.ok) return res.json(r.result);
+  if (r.premiumRequired) return sendPremiumRequired(res, 'themes', r.error);
+  return res.status(400).json({ error: r.error });
+}));
+router.post('/:id/pet/equip', authenticate, kidRoute('שגיאה בהלבשה', async (kid, req, res) => {
+  const r = await equipPetItem(kid, req.body?.slot, req.body?.itemId);
+  return r.ok ? res.json(r.result) : res.status(400).json({ error: r.error });
+}));
 
 router.get('/:id/champion-riddle', authenticate, kidRoute('שגיאה בטעינת חידת האלוף', async (kid, _req, res) => res.json({ champion: await getChampionRiddle(kid) })));
 router.post('/:id/champion-riddle/guess', authenticate, kidRoute('שגיאה בבדיקת התשובה', async (kid, req, res) => send(res, await guessChampionRiddle(kid, req.body?.guess))));

@@ -39,6 +39,9 @@ export interface IKidPet extends Document {
   feedDate?: string;
   feedsToday: number;
   fedEver: boolean;
+  /** Shop items the kid bought, and what Piko wears (slot -> item id). */
+  ownedItems: string[];
+  equipped: { hat?: string; color?: string; acc?: string };
 }
 
 const petSchema = new Schema<IKidPet>(
@@ -54,6 +57,8 @@ const petSchema = new Schema<IKidPet>(
     feedDate: { type: String },
     feedsToday: { type: Number, default: 0 },
     fedEver: { type: Boolean, default: false },
+    ownedItems: { type: [String], default: [] },
+    equipped: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

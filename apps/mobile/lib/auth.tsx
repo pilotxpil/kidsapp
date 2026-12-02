@@ -52,7 +52,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (token) {
           const { user } = await api.getMe();
           setUser(user);
-          void registerPushNotifications();
+          // Kids are asked for notifications later (KidPushPrompt); parents right away.
+          void registerPushNotifications({ prompt: user.role !== 'kid' });
         }
       } catch {
         await api.clearToken();
@@ -65,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (token: string, userData: User) => {
     await api.saveToken(token);
     setUser(userData);
-    void registerPushNotifications();
+    void registerPushNotifications({ prompt: userData.role !== 'kid' });
   }, []);
 
   const logout = useCallback(async () => {

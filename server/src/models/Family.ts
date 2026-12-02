@@ -21,6 +21,8 @@ export interface IFamily extends Document {
   billingProductId?: string;
   billingUpdatedAt?: Date;
   createdAt: Date;
+  /** When the one-time "add your first kid" reminder was sent. */
+  kidReminderAt?: Date;
 }
 
 const familySchema = new Schema<IFamily>(
@@ -35,6 +37,7 @@ const familySchema = new Schema<IFamily>(
     },
     // No schema default on purpose: a missing value marks a pre-launch family for migratePlans.
     plan: { type: String, enum: ['free', 'premium', 'founder'] },
+    kidReminderAt: { type: Date },
     premiumUntil: { type: Date },
     premiumWillRenew: { type: Boolean },
     billingSource: { type: String, enum: ['revenuecat', 'play', 'manual', 'founder'] },

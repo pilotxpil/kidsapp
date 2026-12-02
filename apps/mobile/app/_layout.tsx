@@ -16,6 +16,7 @@ import { checkForStoreUpdate } from '../lib/appUpdate';
 import { FONT_ASSETS } from '../lib/fonts';
 import { consumeNextRoute } from '../lib/next-route';
 import { Piko, ToastHost } from '../components/ui';
+import { markFirstOpen } from '../lib/review';
 
 SplashScreen.preventAutoHideAsync();
 initNativeRTL();
@@ -104,6 +105,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (fontsLoaded || fontError) void SplashScreen.hideAsync();
   }, [fontsLoaded, fontError]);
+
+  useEffect(() => {
+    void markFirstOpen();
+  }, []);
 
   if (!fontsLoaded && !fontError) return null;
 

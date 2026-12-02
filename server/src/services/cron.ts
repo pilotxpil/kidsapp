@@ -5,6 +5,7 @@ import { User } from '../models/User';
 import { getTaskCompletionStatus } from '../utils/taskAvailability';
 import { notifyUsers } from './push';
 import { sendWeeklySummaries } from './weeklySummary';
+import { sendFirstKidReminders, sendKidNudges } from './reminders';
 
 let lastRunDate = '';
 
@@ -60,7 +61,7 @@ async function sendEveningIncompleteReminders(): Promise<void> {
   }
 }
 
-/** 19:00 Asia/Jerusalem daily reminders, and the Friday 12:00 parent summary. */
+/** Daily 16:30 kid nudges, 18:00 first-kid reminders, 19:00 task reminders, Friday 12:00 parent summary (Asia/Jerusalem). */
 export function startScheduledJobs(): void {
   if (process.env.CRON_DISABLED === 'true') {
     console.log('[cron] disabled by CRON_DISABLED');
@@ -82,4 +83,19 @@ export function startScheduledJobs(): void {
     { timezone: 'Asia/Jerusalem' }
   );
   console.log('[cron] weekly parent summary scheduled (Friday 12:00 Asia/Jerusalem)');
+  cron.schedule(
+    '30 16 * * *',
+    () => {
+      sendKidNudges().catch((err) => console.error('[cron]', err));
+    },
+    { timezone: 'Asia/Jerusalem' }
+  );
+  cron.schedule(
+    '0 18 * * *',
+    () => {
+      sendFirstKidReminders().catch((err) => console.error('[cron]', err));
+    },
+    { timezone: 'Asia/Jerusalem' }
+  );
+  console.log('[cron] kid nudges 16:30 and first-kid reminders 18:00 scheduled (Asia/Jerusalem)');
 }

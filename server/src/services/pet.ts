@@ -7,6 +7,7 @@ import {
   PET_DEFAULT_NAME,
   PET_FEED_COST,
   PET_FEEDS_PER_DAY,
+  PET_ITEM_BY_ID,
   PET_MAX_NAME,
   PET_STAGES,
   PET_XP,
@@ -14,12 +15,15 @@ import {
   type KidPet,
   type PetActionResult,
   type PetMood,
+  type PetItemSlot,
   type PetXpSource,
 } from '@kidsapp/shared';
 import type { IUser } from '../models/User';
 import { KidPet as KidPetModel, type IKidPet } from '../models/KidPlay';
 import { todayString } from '../utils/format';
 import { deductPoints } from './gamification';
+import { Family } from '../models/Family';
+import { isFamilyPremium } from './entitlements';
 
 const HOUR = 3600_000;
 /** Points lost per hour away (about 20 fullness and 15 joy a day). */
@@ -59,13 +63,25 @@ function moodOf(pet: IKidPet, justActed = false): PetMood {
   return 'happy';
 }
 
-export function toPetPayload(pet: IKidPet, justActed = false): KidPet {
+async function familyIsPremium(familyId: IUser['familyId']): Promise<boolean> {
+  return isFamilyPremium(await Family.findById(familyId));
+}
+
+export function toPetPayload(pet: IKidPet, justActed = false, premium = false): KidPet {
   const today = todayString();
   const stage = petStageFor(pet.xp);
   const next = PET_STAGES.find((s) => s.stage === stage.stage + 1);
   const feedsUsed = pet.feedDate === today ? pet.feedsToday : 0;
+  const equipped = pet.equipped ?? {};
   return {
     name: pet.name,
+    owned: pet.ownedItems ?? [],
+    equipped: {
+      ...(equipped.hat ? { hat: equipped.hat } : {}),
+      ...(equipped.color ? { color: equipped.color } : {}),
+      ...(equipped.acc ? { acc: equipped.acc } : {}),
+    },
+    premium,
     stage: stage.stage,
     stageName: stage.name,
     xp: pet.xp,
@@ -91,7 +107,7 @@ export async function getPet(kid: IUser): Promise<KidPet> {
   const pet = await petFor(kid);
   decay(pet);
   await pet.save();
-  return toPetPayload(pet);
+  return toPetPayload(pet, false, await familyIsPremium(kid.familyId));
 }
 
 export async function feedPet(kid: IUser): Promise<{ ok: true; result: PetActionResult } | { ok: false; error: string }> {
@@ -115,7 +131,13 @@ export async function feedPet(kid: IUser): Promise<{ ok: true; result: PetAction
   await pet.save();
   return {
     ok: true,
-    result: { pet: toPetPayload(pet, true), ...(grewTo != null ? { grewTo } : {}), points: kid.points, level: kid.level, xp: kid.xp },
+    result: {
+      pet: toPetPayload(pet, true, await familyIsPremium(kid.familyId)),
+      ...(grewTo != null ? { grewTo } : {}),
+      points: kid.points,
+      level: kid.level,
+      xp: kid.xp,
+    },
   };
 }
 
@@ -128,7 +150,7 @@ export async function playWithPet(kid: IUser): Promise<{ ok: true; result: PetAc
   pet.joy = clamp(pet.joy + PLAY_JOY);
   const grewTo = grow(pet, PET_XP.play);
   await pet.save();
-  return { ok: true, result: { pet: toPetPayload(pet, true), ...(grewTo != null ? { grewTo } : {}) } };
+  return { ok: true, result: { pet: toPetPayload(pet, true, await familyIsPremium(kid.familyId)), ...(grewTo != null ? { grewTo } : {}) } };
 }
 
 export async function renamePet(kid: IUser, raw: unknown): Promise<{ ok: true; pet: KidPet } | { ok: false; error: string }> {
@@ -139,7 +161,7 @@ export async function renamePet(kid: IUser, raw: unknown): Promise<{ ok: true; p
   decay(pet);
   pet.name = name;
   await pet.save();
-  return { ok: true, pet: toPetPayload(pet) };
+  return { ok: true, pet: toPetPayload(pet, false, await familyIsPremium(kid.familyId)) };
 }
 
 /** A daily success feeds the pet's growth. Returns the new stage when it grew. */
@@ -154,4 +176,47 @@ export async function petCheer(kid: IUser, source: PetXpSource): Promise<number 
 
 export async function petWasFed(kidId: IUser['_id']): Promise<boolean> {
   return !!(await KidPetModel.exists({ kidId, fedEver: true }));
+}
+
+type ShopOutcome =
+  | { ok: true; result: PetActionResult }
+  | { ok: false; error: string; premiumRequired?: boolean };
+
+/** Buy a shop item for Piko (coins); it is put on right away. */
+export async function buyPetItem(kid: IUser, itemId: string): Promise<ShopOutcome> {
+  const item = PET_ITEM_BY_ID[itemId];
+  if (!item) return { ok: false, error: 'הפריט לא נמצא' };
+  const premium = await familyIsPremium(kid.familyId);
+  if (item.premium && !premium) return { ok: false, error: 'הפריט הזה זמין במנוי פרימיום', premiumRequired: true };
+  const pet = await petFor(kid);
+  decay(pet);
+  if ((pet.ownedItems ?? []).includes(item.id)) return { ok: false, error: 'כבר יש לכם את הפריט הזה' };
+  if (kid.points < item.cost) return { ok: false, error: `צריך ${item.cost} מטבעות` };
+  await deductPoints(kid, item.cost, `החנות של ${pet.name}: ${item.name}`);
+  pet.ownedItems = [...(pet.ownedItems ?? []), item.id];
+  pet.equipped = { ...(pet.equipped ?? {}), [item.slot]: item.id };
+  pet.joy = clamp(pet.joy + 15);
+  pet.markModified('equipped');
+  await pet.save();
+  return { ok: true, result: { pet: toPetPayload(pet, true, premium), points: kid.points, level: kid.level, xp: kid.xp } };
+}
+
+/** Put on an owned item, or take a slot off (itemId null). */
+export async function equipPetItem(kid: IUser, slot: unknown, itemId: unknown): Promise<ShopOutcome> {
+  if (slot !== 'hat' && slot !== 'color' && slot !== 'acc') return { ok: false, error: 'סוג פריט לא תקין' };
+  const pet = await petFor(kid);
+  decay(pet);
+  const equipped = { ...(pet.equipped ?? {}) };
+  if (itemId == null || itemId === '') {
+    delete equipped[slot as PetItemSlot];
+  } else {
+    const item = typeof itemId === 'string' ? PET_ITEM_BY_ID[itemId] : undefined;
+    if (!item || item.slot !== slot) return { ok: false, error: 'הפריט לא נמצא' };
+    if (!(pet.ownedItems ?? []).includes(item.id)) return { ok: false, error: 'קודם קונים את הפריט' };
+    equipped[slot as PetItemSlot] = item.id;
+  }
+  pet.equipped = equipped;
+  pet.markModified('equipped');
+  await pet.save();
+  return { ok: true, result: { pet: toPetPayload(pet, false, await familyIsPremium(kid.familyId)) } };
 }

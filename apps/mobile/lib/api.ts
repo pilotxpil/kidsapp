@@ -489,6 +489,14 @@ export const api = {
     return request<PetActionResult>(`/kids/${id}/pet/play`, { method: 'POST' });
   },
 
+  buyPetItem(id: string, itemId: string) {
+    return request<PetActionResult>(`/kids/${id}/pet/items/${itemId}/buy`, { method: 'POST' });
+  },
+
+  equipPetItem(id: string, slot: string, itemId: string | null) {
+    return request<PetActionResult>(`/kids/${id}/pet/equip`, { method: 'POST', body: JSON.stringify({ slot, itemId }) });
+  },
+
   renamePet(id: string, name: string) {
     return request<{ pet: KidPet }>(`/kids/${id}/pet`, { method: 'PATCH', body: JSON.stringify({ name }) });
   },

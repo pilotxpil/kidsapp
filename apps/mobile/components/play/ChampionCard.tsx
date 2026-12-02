@@ -13,6 +13,7 @@ import { TEXT_START } from '../../lib/dir';
 import { F } from '../../lib/fonts';
 import { GleamCard } from '../animations/CardGleam';
 import { RiddleVisualView } from '../DailyRiddle';
+import { SpeakButton } from './SpeakButton';
 import { CrownToy, LockToy, Row, ToyButton, Txt, toast } from '../ui';
 
 const LOOK = {
@@ -110,6 +111,9 @@ export function ChampionCard({
       ) : (
         <View style={{ marginTop: 12, gap: 10 }}>
           <View style={styles.paper}>
+            <View style={{ alignItems: 'flex-end' }}>
+              <SpeakButton text={[champion.prompt ?? '', champion.extra ?? ''].join('. ')} size={34} />
+            </View>
             <Txt v="title" color={LOOK.title}>
               {ltrMath(champion.prompt ?? '')}
             </Txt>

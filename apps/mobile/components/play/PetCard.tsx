@@ -9,6 +9,7 @@ import { playSfx } from '../../lib/sfx';
 import { presentWinExtras } from '../../lib/play-events';
 import { Coin, Field, Pill, ProgressBar, Row, Sheet, Sticker, ToyButton, Txt, toast } from '../ui';
 import { PetView } from './PetView';
+import { PetShop } from './PetShop';
 
 function moodLine(pet: KidPet): string {
   const map = { hungry: c.play.petHungry, sad: c.play.petSad, happy: c.play.petHappy, excited: c.play.petExcited } as const;
@@ -78,7 +79,7 @@ export function PetCard({
       <Sticker color={world.accentSoft} pad={14}>
         <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={pet.name}>
         <Row gap={12} align="center">
-          <PetView stage={pet.stage} mood={pet.mood} size={104} bump={bump} hearts={hearts} />
+          <PetView stage={pet.stage} mood={pet.mood} size={104} bump={bump} hearts={hearts} equipped={pet.equipped} />
           <View style={{ flex: 1, gap: 6 }}>
             <Row gap={6} wrap>
               <Txt v="h2">{pet.name}</Txt>
@@ -120,7 +121,7 @@ export function PetCard({
           </View>
         </Row>
       </Sticker>
-      <PetSheet visible={sheet} onClose={() => setSheet(false)} kidId={kidId} pet={pet} onChange={(p) => onChange(p)} />
+      <PetSheet visible={sheet} onClose={() => setSheet(false)} kidId={kidId} pet={pet} points={points} onChange={onChange} />
     </>
   );
 }
@@ -130,13 +131,15 @@ function PetSheet({
   onClose,
   kidId,
   pet,
+  points,
   onChange,
 }: {
   visible: boolean;
   onClose: () => void;
   kidId: string;
   pet: KidPet;
-  onChange: (pet: KidPet) => void;
+  points: number;
+  onChange: (pet: KidPet, result?: PetActionResult) => void;
 }) {
   const { world } = useTheme();
   const [name, setName] = useState(pet.name);
@@ -162,7 +165,7 @@ function PetSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={pet.name} subtitle={c.play.petGrows}>
       <View style={{ alignItems: 'center', gap: 6, marginBottom: 12 }}>
-        <PetView stage={pet.stage} mood={pet.mood} size={150} />
+        <PetView stage={pet.stage} mood={pet.mood} size={150} equipped={pet.equipped} />
         <Txt v="title">{c.play.petStage.replace('{stage}', pet.stageName)}</Txt>
       </View>
 
@@ -197,6 +200,9 @@ function PetSheet({
       <Txt v="caption" muted align="center" style={{ marginTop: 6, marginBottom: 16 }}>
         {next ? c.play.petNext.replace('{n}', String(Math.max(0, (pet.nextStageXp ?? 0) - pet.xp))).replace('{stage}', next.name) : c.play.petMax}
       </Txt>
+
+      <PetShop kidId={kidId} pet={pet} points={points} onChange={onChange} />
+      <View style={{ height: 18 }} />
 
       <Field label={c.play.petRename} value={name} onChangeText={setName} maxLength={PET_MAX_NAME} kind="name" />
       <View style={{ height: 10 }} />

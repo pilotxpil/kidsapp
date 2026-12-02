@@ -193,8 +193,52 @@ export type PetXpSource = keyof typeof PET_XP;
 
 export type PetMood = 'happy' | 'hungry' | 'sad' | 'excited';
 
+export type PetItemSlot = 'hat' | 'color' | 'acc';
+
+export interface PetItemDef {
+  id: string;
+  slot: PetItemSlot;
+  name: string;
+  cost: number;
+  /** Premium (and founder) families only. */
+  premium?: boolean;
+  /** Body color for `color` items. */
+  color?: string;
+}
+
+/** Piko's shop: hats, body colors and accessories, bought with coins. Drawn by the app (PetView). */
+export const PET_ITEMS: PetItemDef[] = [
+  { id: 'hat-party', slot: 'hat', name: 'כובע מסיבה', cost: 40 },
+  { id: 'hat-beanie', slot: 'hat', name: 'כובע צמר', cost: 50 },
+  { id: 'hat-cap', slot: 'hat', name: 'כובע מצחייה', cost: 60 },
+  { id: 'hat-flowers', slot: 'hat', name: 'זר פרחים', cost: 80 },
+  { id: 'hat-wizard', slot: 'hat', name: 'כובע קוסם', cost: 150, premium: true },
+  { id: 'hat-pirate', slot: 'hat', name: 'כובע פיראט', cost: 150, premium: true },
+  { id: 'color-pink', slot: 'color', name: 'ורוד', cost: 60, color: '#FF9AD0' },
+  { id: 'color-mint', slot: 'color', name: 'מנטה', cost: 60, color: '#72E3B6' },
+  { id: 'color-sky', slot: 'color', name: 'תכלת', cost: 60, color: '#86D6FF' },
+  { id: 'color-lilac', slot: 'color', name: 'לילך', cost: 80, color: '#C7A9FF' },
+  { id: 'color-fire', slot: 'color', name: 'אש', cost: 150, premium: true, color: '#FF7B42' },
+  { id: 'color-galaxy', slot: 'color', name: 'גלקסיה', cost: 150, premium: true, color: '#6A7BFF' },
+  { id: 'acc-glasses', slot: 'acc', name: 'משקפי שמש', cost: 50 },
+  { id: 'acc-bow', slot: 'acc', name: 'פפיון', cost: 50 },
+  { id: 'acc-scarf', slot: 'acc', name: 'צעיף', cost: 70 },
+  { id: 'acc-headphones', slot: 'acc', name: 'אוזניות', cost: 120, premium: true },
+];
+
+export const PET_ITEM_BY_ID: Record<string, PetItemDef> = Object.fromEntries(PET_ITEMS.map((i) => [i.id, i]));
+
+export const PET_SLOT_LABELS: Record<PetItemSlot, string> = { hat: 'כובעים', color: 'צבעים', acc: 'אביזרים' };
+
+export type PetEquipped = Partial<Record<PetItemSlot, string>>;
+
 export interface KidPet {
   name: string;
+  /** Owned shop items and what is worn in each slot. */
+  owned: string[];
+  equipped: PetEquipped;
+  /** Whether the family can buy premium items. */
+  premium: boolean;
   stage: number;
   stageName: string;
   xp: number;

@@ -15,6 +15,7 @@ import { MultipleChoice } from '../../../components/learning/MultipleChoice';
 import { SelectAll } from '../../../components/learning/SelectAll';
 import { OpenWords } from '../../../components/learning/OpenWords';
 import { ReadingPassage } from '../../../components/learning/ReadingPassage';
+import { SpeakButton } from '../../../components/play/SpeakButton';
 import { useCelebrateBadges } from '../../../lib/badge-celebration';
 import type { LearningPackDetail, PublicLearningActivity } from '@kidsapp/shared';
 import {
@@ -332,6 +333,9 @@ export default function LearnPackScreen() {
             <Text style={[styles.title, rtl.text]}>{packDisplayTitle(detail.pack.title)}</Text>
             <Text style={[styles.introHint, rtl.text]}>{t('readingIntroHint')}</Text>
           </View>
+          <View style={{ alignItems: 'flex-end', marginBottom: 6 }}>
+            <SpeakButton text={`${passageTitle ?? ''}. ${passageText}`} />
+          </View>
           <ReadingPassage title={passageTitle} text={passageText} />
           <View style={styles.actions}>
             <Button
@@ -415,6 +419,9 @@ export default function LearnPackScreen() {
         ) : null}
 
         <Card style={styles.questionCard}>
+          <View style={{ alignItems: 'flex-end', marginBottom: 4 }}>
+            <SpeakButton text={[current.prompt.text, ...(current.options ?? []).map((o) => o.text)].join('. ')} />
+          </View>
           {current.type === 'open_words' ? (
             <OpenWords
               prompt={current.prompt.text}

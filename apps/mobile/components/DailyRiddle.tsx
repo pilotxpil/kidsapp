@@ -17,6 +17,7 @@ import { rtl } from '../lib/rtl';
 import { ltrMath } from '../lib/bidi';
 import { c, t } from '../lib/i18n';
 import { notifyPlayChanged, presentWinExtras } from '../lib/play-events';
+import { SpeakButton } from './play/SpeakButton';
 import { api } from '../lib/api';
 import { API_URL } from '../lib/config';
 import { playSfx } from '../lib/sfx';
@@ -632,6 +633,9 @@ export function DailyRiddle({
       </BouncyPressable>
       {revealed ? (
         <View>
+          <View style={{ alignItems: 'flex-end', marginBottom: 4 }}>
+            <SpeakButton text={[riddle.prompt, riddle.extra ?? '', riddle.status === 'open' ? `התשובות: ${riddle.choices.join(', ')}` : ''].join('. ')} />
+          </View>
           <RiddlePrompt prompt={riddle.prompt} extra={riddle.extra} visual={riddle.visual} />
           {riddle.status === 'open' ? (
             <>

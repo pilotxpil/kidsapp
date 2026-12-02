@@ -12,6 +12,7 @@ import { Confetti } from '../animations/Confetti';
 import { GOLD_INGOT, ShineShell } from '../DailyWord';
 import { Icon, Row, Sheet, ToyButton, Txt, toast } from '../ui';
 import { ButtonLook } from './ButtonLook';
+import { SpeakButton } from './SpeakButton';
 
 const INGOT = require('../../assets/daily-word-ingot.png');
 
@@ -228,9 +229,12 @@ function WordGameSheet({
       <Confetti active={celebrate} count={50} />
       <View style={styles.clue}>
         <Row justify="between" align="center">
-          <Txt v="tiny" color={GOLD_INGOT.muted}>
-            {c.play.wordClue} 💡
-          </Txt>
+          <Row gap={8}>
+            <Txt v="tiny" color={GOLD_INGOT.muted}>
+              {c.play.wordClue} 💡
+            </Txt>
+            <SpeakButton text={game.definition} size={30} />
+          </Row>
           <Pressable onPress={() => setHow((h) => !h)} accessibilityRole="button" accessibilityLabel={c.play.wordHowTitle} hitSlop={10}>
             <Icon name="help" size={20} color={GOLD_INGOT.muted} />
           </Pressable>

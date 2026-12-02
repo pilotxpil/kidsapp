@@ -11,6 +11,7 @@ import { prefetchKidScreens } from '../../lib/prefetch-tabs';
 import { BadgeCelebrationProvider } from '../../lib/badge-celebration';
 import { ToyTabBar } from '../../components/ui';
 import { PlayRewardHost } from '../../components/play/PlayRewardHost';
+import { KidPushPrompt } from '../../components/play/KidPushPrompt';
 
 export default function KidLayout() {
   const { id: themeId } = useTheme();
@@ -54,6 +55,7 @@ export default function KidLayout() {
         <Tabs.Screen name="album" options={{ href: null, title: 'האלבום שלי' }} />
       </Tabs>
       <PlayRewardHost />
+      <KidPushPrompt />
     </BadgeCelebrationProvider>
   );
 }

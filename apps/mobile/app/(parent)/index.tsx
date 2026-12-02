@@ -5,6 +5,7 @@ import type { FamilyAchievementEntry, FamilyChallenge, ParentDashboard } from '@
 import { displayTaskIcon } from '@kidsapp/shared';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
+import { maybeAskForReview } from '../../lib/review';
 import { useFocusLoad } from '../../hooks/useFocusLoad';
 import { useTheme } from '../../lib/theme-context';
 import { usePremium, useErrorHandler } from '../../lib/premium';
@@ -116,6 +117,7 @@ export default function ParentHome() {
       dropCompletion(id);
       toast(c.parent.approved.replace('{n}', String(pts)).replace('{name}', name));
       void load().catch(() => {});
+      void maybeAskForReview();
     } catch (e) {
       onError(e);
     }
@@ -140,7 +142,10 @@ export default function ParentHome() {
   const reviewRedemption = async (id: string, action: 'approve' | 'reject') => {
     try {
       await api.approveRedemption(id, action);
-      if (action === 'approve') haptic.success();
+      if (action === 'approve') {
+        haptic.success();
+        void maybeAskForReview();
+      }
       dropRedemption(id);
       toast(action === 'approve' ? 'הפרס אושר' : c.parent.rejected, action === 'approve' ? 'success' : 'info');
     } catch (e) {

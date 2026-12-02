@@ -199,7 +199,7 @@ export default function KidProfileScreen() {
 
       <SectionTitle title={c.kid.settings} />
       <Sticker pad={14}>
-        <SoundSettings />
+        <SoundSettings readAloud />
       </Sticker>
 
       <ToyButton title={c.kid.logout} icon="logout" variant="secondary" full onPress={() => setConfirmOut(true)} />

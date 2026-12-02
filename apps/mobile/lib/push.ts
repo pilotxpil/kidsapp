@@ -45,8 +45,26 @@ async function loadNotifications() {
   return Notifications;
 }
 
-/** Request permission, get Expo push token, and register with the API. */
-export async function registerPushNotifications(): Promise<string | null> {
+export type PushPermission = 'granted' | 'ask' | 'blocked' | 'unavailable';
+
+/** Where this device stands: granted, can still be asked, asked too often (settings only), or no push here. */
+export async function pushPermission(): Promise<PushPermission> {
+  try {
+    const Notifications = await loadNotifications();
+    if (!Notifications) return 'unavailable';
+    const p = await Notifications.getPermissionsAsync();
+    if (p.status === 'granted') return 'granted';
+    return p.canAskAgain ? 'ask' : 'blocked';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/**
+ * Get the Expo push token and register it with the API. With `prompt: false` the system
+ * permission dialog is never shown: kids are asked later, at a happy moment, with an explanation.
+ */
+export async function registerPushNotifications({ prompt = true }: { prompt?: boolean } = {}): Promise<string | null> {
   try {
     const Notifications = await loadNotifications();
     if (!Notifications) return null;
@@ -62,6 +80,7 @@ export async function registerPushNotifications(): Promise<string | null> {
     const { status: existing } = await Notifications.getPermissionsAsync();
     let status = existing;
     if (existing !== 'granted') {
+      if (!prompt) return null;
       const requested = await Notifications.requestPermissionsAsync();
       status = requested.status;
     }

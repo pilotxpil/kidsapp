@@ -5,6 +5,7 @@ import { isSfxMuted, setSfxMuted, playSfx, initSfx } from '../lib/sfx';
 import { isBgmMuted, setBgmMuted, startBgm, initBgm } from '../lib/bgm';
 import { hapticsEnabled, setHapticsEnabled, haptic } from '../lib/haptics';
 import { c } from '../lib/i18n';
+import { setReadAloud, useReadAloud } from '../lib/read-aloud';
 import { Divider, Icon, Row, Toggle, Txt, type IconName } from './ui';
 import { INK_SOFT } from '../constants/themes';
 
@@ -21,8 +22,9 @@ function SettingRow({ icon, label, value, onChange }: { icon: IconName; label: s
 }
 
 /** Sounds, music and vibration switches (stored per device). */
-export function SoundSettings({ music = true }: { music?: boolean }) {
+export function SoundSettings({ music = true, readAloud = false }: { music?: boolean; readAloud?: boolean }) {
   const { id: themeId } = useTheme();
+  const reading = useReadAloud();
   const [sound, setSound] = useState(true);
   const [bgm, setBgm] = useState(true);
   const [vibe, setVibe] = useState(true);
@@ -39,6 +41,12 @@ export function SoundSettings({ music = true }: { music?: boolean }) {
 
   return (
     <View>
+      {readAloud ? (
+        <>
+          <SettingRow icon="doc" label={c.play.readAloud} value={reading} onChange={(v) => void setReadAloud(v)} />
+          <Divider />
+        </>
+      ) : null}
       <SettingRow
         icon="volume"
         label={c.kid.sounds}

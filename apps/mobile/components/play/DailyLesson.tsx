@@ -21,6 +21,7 @@ import { OpenWords } from '../learning/OpenWords';
 import { Confetti } from '../animations/Confetti';
 import { Coin, ProgressBar, Row, Sheet, Sticker, ToyButton, Txt, toast } from '../ui';
 import { ButtonLook } from './ButtonLook';
+import { SpeakButton } from './SpeakButton';
 
 type Points = { points: number; level: number; xp: number; newBadges?: { id: string; xpAwarded: number }[] };
 
@@ -209,6 +210,9 @@ function LessonSheet({
             </Txt>
           </Row>
           <ProgressBar value={(index + (feedback ? 1 : 0)) / lesson.activities.length} color={world.accent} height={12} />
+          <View style={{ alignItems: 'flex-end' }}>
+            <SpeakButton text={[activity.prompt.text, ...(activity.options ?? []).map((o) => o.text)].join('. ')} />
+          </View>
           {activity.type === 'multiple_choice' ? (
             <MultipleChoice
               prompt={activity.prompt.text}

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { PET_STAGES, type StickerDrop } from '@kidsapp/shared';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { c } from '../../lib/i18n';
-import { isCelebrationBusy, subscribeCelebrationBusy, subscribeWinExtras } from '../../lib/play-events';
+import { isCelebrationBusy, notifyHappyMoment, subscribeCelebrationBusy, subscribeWinExtras } from '../../lib/play-events';
 import { RewardBurst } from '../kid/RewardBurst';
 import { StickerReveal } from './StickerReveal';
 
@@ -47,6 +47,17 @@ export function PlayRewardHost() {
 
   const current = queue[0] ?? null;
   const next = () => setQueue((q) => q.slice(1));
+
+  // The last celebration just closed: a good moment for KidPushPrompt.
+  const hadItems = useRef(false);
+  useEffect(() => {
+    if (queue.length) hadItems.current = true;
+    else if (hadItems.current) {
+      hadItems.current = false;
+      const t = setTimeout(notifyHappyMoment, 400);
+      return () => clearTimeout(t);
+    }
+  }, [queue.length]);
 
   // Never on top of another celebration (badges); wait for it to close.
   if (!current || busy) return null;

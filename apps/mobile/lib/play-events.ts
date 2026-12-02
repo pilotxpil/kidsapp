@@ -61,3 +61,15 @@ export function subscribePlayChanged(listener: Listener<void>): () => void {
   changeListeners.add(listener);
   return () => changeListeners.delete(listener);
 }
+
+const happyListeners = new Set<Listener<void>>();
+
+/** A celebration just closed (sticker, level, Piko grew): a good moment to ask for something. */
+export function notifyHappyMoment(): void {
+  happyListeners.forEach((l) => l());
+}
+
+export function subscribeHappyMoment(listener: Listener<void>): () => void {
+  happyListeners.add(listener);
+  return () => happyListeners.delete(listener);
+}

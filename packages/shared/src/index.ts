@@ -572,6 +572,8 @@ export type PushNotificationType =
   | 'avatar_shop_gift'
   | 'weekly_summary'
   | 'learning_all_done'
+  | 'kid_daily_reminder'
+  | 'onboarding_reminder'
   | 'daily_word_claimed'
   | 'daily_word_ask'
   | 'daily_word_approved'

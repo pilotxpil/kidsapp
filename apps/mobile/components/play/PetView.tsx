@@ -12,9 +12,10 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import type { PetMood } from '@kidsapp/shared';
+import { PET_ITEM_BY_ID, type PetEquipped, type PetMood } from '@kidsapp/shared';
 import { GOLD, INK } from '../../constants/themes';
 import { Piko, Txt, type PikoMood } from '../ui';
+import { PetItemShape } from './PetItems';
 
 const MOOD_FACE: Record<PetMood, PikoMood> = { happy: 'happy', excited: 'cheer', hungry: 'think', sad: 'sleepy' };
 
@@ -73,14 +74,20 @@ export function PetView({
   size = 110,
   bump = 0,
   hearts = 0,
+  equipped,
 }: {
   stage: number;
   mood: PetMood;
   size?: number;
   bump?: number;
   hearts?: number;
+  /** Shop items Piko wears (not shown on the egg). */
+  equipped?: PetEquipped;
 }) {
   const look = STAGE[Math.max(0, Math.min(4, stage))]!;
+  const bodyColor = (equipped?.color && PET_ITEM_BY_ID[equipped.color]?.color) || look.color;
+  const hat = equipped?.hat;
+  const acc = equipped?.acc;
   const jump = useSharedValue(0);
   const breathe = useSharedValue(1);
   const wobble = useSharedValue(0);
@@ -125,8 +132,26 @@ export function PetView({
         ) : (
           <>
             {stage >= 3 ? <Cape size={inner} /> : null}
-            <Piko size={inner} mood={MOOD_FACE[mood]} color={look.color} outfit={stage === 1 ? 'none' : stage === 4 ? 'none' : undefined} />
-            {stage === 4 ? <Crown size={inner} /> : null}
+            <Piko
+              size={inner}
+              mood={MOOD_FACE[mood]}
+              color={bodyColor}
+              outfit={hat || stage === 1 || stage === 4 ? 'none' : undefined}
+            />
+            {stage === 4 && !hat ? <Crown size={inner} /> : null}
+            {hat || acc ? (
+              // Same grid as Piko, with room above for tall hats.
+              <Svg
+                width={inner}
+                height={(inner * 132) / 120}
+                viewBox="0 -12 120 132"
+                style={{ position: 'absolute', top: (-inner * 12) / 120, left: 0 }}
+                pointerEvents="none"
+              >
+                {acc ? <PetItemShape id={acc} /> : null}
+                {hat ? <PetItemShape id={hat} /> : null}
+              </Svg>
+            ) : null}
           </>
         )}
       </Animated.View>
