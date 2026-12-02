@@ -1,0 +1,157 @@
+/**
+ * Piko the pet. It grows (pet XP) from the kid's daily successes, feeding and play; fullness and joy
+ * drift down slowly while the kid is away, so a returning kid finds a hungry, slightly sad Piko.
+ * Decay is applied lazily on every read/write — nothing runs in the background.
+ */
+import {
+  PET_DEFAULT_NAME,
+  PET_FEED_COST,
+  PET_FEEDS_PER_DAY,
+  PET_MAX_NAME,
+  PET_STAGES,
+  PET_XP,
+  petStageFor,
+  type KidPet,
+  type PetActionResult,
+  type PetMood,
+  type PetXpSource,
+} from '@kidsapp/shared';
+import type { IUser } from '../models/User';
+import { KidPet as KidPetModel, type IKidPet } from '../models/KidPlay';
+import { todayString } from '../utils/format';
+import { deductPoints } from './gamification';
+
+const HOUR = 3600_000;
+/** Points lost per hour away (about 20 fullness and 15 joy a day). */
+const FULLNESS_PER_HOUR = 20 / 24;
+const JOY_PER_HOUR = 15 / 24;
+const FEED_FULLNESS = 40;
+const FEED_JOY = 10;
+const PLAY_JOY = 35;
+/** A daily success also cheers Piko up a little. */
+const SUCCESS_JOY = 8;
+
+const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+async function petFor(kid: IUser): Promise<IKidPet> {
+  const existing = await KidPetModel.findOne({ kidId: kid._id });
+  if (existing) return existing;
+  try {
+    return await KidPetModel.create({ kidId: kid._id, familyId: kid.familyId, name: PET_DEFAULT_NAME });
+  } catch {
+    return (await KidPetModel.findOne({ kidId: kid._id }))!;
+  }
+}
+
+/** Bring fullness/joy up to now. Mutates the doc; the caller saves. */
+function decay(pet: IKidPet, now = new Date()): void {
+  const hours = Math.max(0, (now.getTime() - pet.decayAt.getTime()) / HOUR);
+  if (hours < 0.05) return;
+  pet.fullness = clamp(pet.fullness - hours * FULLNESS_PER_HOUR);
+  pet.joy = clamp(pet.joy - hours * JOY_PER_HOUR);
+  pet.decayAt = now;
+}
+
+function moodOf(pet: IKidPet, justActed = false): PetMood {
+  if (justActed && pet.fullness >= 40 && pet.joy >= 40) return 'excited';
+  if (pet.fullness < 35) return 'hungry';
+  if (pet.joy < 35) return 'sad';
+  return 'happy';
+}
+
+export function toPetPayload(pet: IKidPet, justActed = false): KidPet {
+  const today = todayString();
+  const stage = petStageFor(pet.xp);
+  const next = PET_STAGES.find((s) => s.stage === stage.stage + 1);
+  const feedsUsed = pet.feedDate === today ? pet.feedsToday : 0;
+  return {
+    name: pet.name,
+    stage: stage.stage,
+    stageName: stage.name,
+    xp: pet.xp,
+    stageXp: stage.xp,
+    nextStageXp: next ? next.xp : null,
+    fullness: pet.fullness,
+    joy: pet.joy,
+    mood: moodOf(pet, justActed),
+    feedCost: PET_FEED_COST,
+    feedsLeftToday: Math.max(0, PET_FEEDS_PER_DAY - feedsUsed),
+    canPlayToday: pet.playDate !== today,
+  };
+}
+
+function grow(pet: IKidPet, amount: number): number | undefined {
+  const before = petStageFor(pet.xp).stage;
+  pet.xp += amount;
+  const after = petStageFor(pet.xp).stage;
+  return after > before ? after : undefined;
+}
+
+export async function getPet(kid: IUser): Promise<KidPet> {
+  const pet = await petFor(kid);
+  decay(pet);
+  await pet.save();
+  return toPetPayload(pet);
+}
+
+export async function feedPet(kid: IUser): Promise<{ ok: true; result: PetActionResult } | { ok: false; error: string }> {
+  const pet = await petFor(kid);
+  decay(pet);
+  const today = todayString();
+  if (pet.feedDate !== today) {
+    pet.feedDate = today;
+    pet.feedsToday = 0;
+  }
+  if (pet.feedsToday >= PET_FEEDS_PER_DAY) return { ok: false, error: `${pet.name} כבר שבע להיום. נתראה מחר!` };
+  if (pet.fullness >= 95) return { ok: false, error: `${pet.name} מלא לגמרי עכשיו` };
+  if (kid.points < PET_FEED_COST) return { ok: false, error: `צריך ${PET_FEED_COST} מטבעות כדי להאכיל` };
+
+  await deductPoints(kid, PET_FEED_COST, `האכלת ${pet.name}`);
+  pet.feedsToday += 1;
+  pet.fedEver = true;
+  pet.fullness = clamp(pet.fullness + FEED_FULLNESS);
+  pet.joy = clamp(pet.joy + FEED_JOY);
+  const grewTo = grow(pet, PET_XP.feed);
+  await pet.save();
+  return {
+    ok: true,
+    result: { pet: toPetPayload(pet, true), ...(grewTo != null ? { grewTo } : {}), points: kid.points, level: kid.level, xp: kid.xp },
+  };
+}
+
+export async function playWithPet(kid: IUser): Promise<{ ok: true; result: PetActionResult } | { ok: false; error: string }> {
+  const pet = await petFor(kid);
+  decay(pet);
+  const today = todayString();
+  if (pet.playDate === today) return { ok: false, error: `כבר שיחקתם היום עם ${pet.name}. נשחק שוב מחר!` };
+  pet.playDate = today;
+  pet.joy = clamp(pet.joy + PLAY_JOY);
+  const grewTo = grow(pet, PET_XP.play);
+  await pet.save();
+  return { ok: true, result: { pet: toPetPayload(pet, true), ...(grewTo != null ? { grewTo } : {}) } };
+}
+
+export async function renamePet(kid: IUser, raw: unknown): Promise<{ ok: true; pet: KidPet } | { ok: false; error: string }> {
+  const name = typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ') : '';
+  if (!name) return { ok: false, error: 'תנו לחבר שלכם שם' };
+  if (name.length > PET_MAX_NAME) return { ok: false, error: `עד ${PET_MAX_NAME} תווים` };
+  const pet = await petFor(kid);
+  decay(pet);
+  pet.name = name;
+  await pet.save();
+  return { ok: true, pet: toPetPayload(pet) };
+}
+
+/** A daily success feeds the pet's growth. Returns the new stage when it grew. */
+export async function petCheer(kid: IUser, source: PetXpSource): Promise<number | undefined> {
+  const pet = await petFor(kid);
+  decay(pet);
+  pet.joy = clamp(pet.joy + SUCCESS_JOY);
+  const grewTo = grow(pet, PET_XP[source]);
+  await pet.save();
+  return grewTo;
+}
+
+export async function petWasFed(kidId: IUser['_id']): Promise<boolean> {
+  return !!(await KidPetModel.exists({ kidId, fedEver: true }));
+}

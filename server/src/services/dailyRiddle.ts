@@ -28,6 +28,7 @@ import { todayString } from '../utils/format';
 import { awardPoints } from './gamification';
 import { eventRiddlesFor, riddleById, riddlesFor } from './contentStore';
 import { clientShowsRiddleImages } from '../utils/clientContext';
+import { winExtras, type WinExtras } from './playRewards';
 
 /** Uploaded pictures go only to apps that can show them (older ones would draw the forest). */
 function visibleVisual(v: RiddleVisual | undefined): RiddleVisual | undefined {
@@ -129,6 +130,12 @@ function pickFromPool(kid: IUser, date: string, slot: RiddleTrack, history: Ridd
 async function riddleHistoryFor(kidId: string): Promise<RiddleHistory> {
   const claims = await DailyRiddleClaim.find({ kidId }).select('riddleId status slot date');
   return historyFrom(claims);
+}
+
+/** The kid's adapted grade over both tracks together (used for the champion riddle). */
+export async function kidRiddleGrade(kid: IUser): Promise<number | undefined> {
+  const history = await riddleHistoryFor(kid._id.toString());
+  return effectiveGrade(kid.grade, [...history.recent.math, ...history.recent.language]);
 }
 
 function kidAppeal(appeal?: string): DailyRiddleAppeal | undefined {
@@ -272,7 +279,7 @@ export async function guessDailyRiddle(
   guess: string,
   slot: RiddleTrack = 'math'
 ): Promise<
-  | {
+  | ({
       ok: true;
       correct: boolean;
       dailyRiddle: KidDailyRiddle;
@@ -281,7 +288,7 @@ export async function guessDailyRiddle(
       level?: number;
       xp?: number;
       newBadges?: BadgeUnlock[];
-    }
+    } & WinExtras)
   | { ok: false; error: string }
 > {
   const trimmed = typeof guess === 'string' ? guess.trim() : '';
@@ -321,6 +328,7 @@ export async function guessDailyRiddle(
   if (correct) {
     const label = slot === 'language' ? 'חידת שפה' : 'חידה יומית';
     const newBadges = await awardPoints(kid, DAILY_RIDDLE_POINTS, 'bonus', label, claim._id.toString());
+    const extras = await winExtras(kid, 'riddle');
     return {
       ok: true,
       correct: true,
@@ -330,6 +338,7 @@ export async function guessDailyRiddle(
       level: kid.level,
       xp: kid.xp,
       newBadges,
+      ...extras,
     };
   }
   return {

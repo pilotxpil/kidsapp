@@ -1,0 +1,26 @@
+/** What every daily success gives on top of its coins: a sticker for the album and pet growth. */
+import type { PetXpSource, StickerDrop, StickerSource } from '@kidsapp/shared';
+import type { IUser } from '../models/User';
+import { dropSticker } from './stickers';
+import { petCheer } from './pet';
+
+export interface WinExtras {
+  sticker?: StickerDrop;
+  /** New pet stage, when this win made Piko grow. */
+  petGrewTo?: number;
+}
+
+export async function winExtras(kid: IUser, source: StickerSource & PetXpSource): Promise<WinExtras> {
+  // A failure here must never cost the kid the win they already got.
+  const [sticker, petGrewTo] = await Promise.all([
+    dropSticker(kid, source).catch((err) => {
+      console.error('[play] sticker drop failed', err);
+      return undefined;
+    }),
+    petCheer(kid, source).catch((err) => {
+      console.error('[play] pet cheer failed', err);
+      return undefined;
+    }),
+  ]);
+  return { ...(sticker ? { sticker } : {}), ...(petGrewTo != null ? { petGrewTo } : {}) };
+}

@@ -552,6 +552,8 @@ router.post('/:id/daily-riddle/guess', authenticate, async (req: Request, res: R
       level: result.level,
       xp: result.xp,
       newBadges: result.newBadges,
+      sticker: result.sticker,
+      petGrewTo: result.petGrewTo,
     });
   } catch (err) {
     console.error(err);

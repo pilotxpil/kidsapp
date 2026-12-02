@@ -1,5 +1,6 @@
 import {
   DAILY_WORD_POINTS,
+  wordLetters,
   type DailyWordEntry,
   type DailyWordPlayStatus,
   type KidDailyWord,
@@ -29,9 +30,21 @@ const FALLBACK: DailyWordEntry = {
   hint: 'אומרים את זה כשנכנסים לכיתה.',
 };
 
-/** Words come from the database (content store), filtered to the kid's grade. */
+/** Single words of 3–7 letters: the ones the secret-word game (2.5) can use. */
+export function isGameWord(entry: DailyWordEntry): boolean {
+  if (/[\s-]/.test(entry.word.trim())) return false;
+  const n = wordLetters(entry.word).length;
+  return n >= 3 && n <= 7;
+}
+
+/**
+ * Words come from the database (content store), filtered to the kid's grade. Only game-ready
+ * words are picked, so older apps (definition card) and 2.5 (secret word) show the same word.
+ */
 function pickFromPool(kid: IUser, date: string, wonIds: Set<string>): DailyWordEntry {
-  const all = wordsFor(kid.grade);
+  const graded = wordsFor(kid.grade);
+  const playable = graded.filter(isGameWord);
+  const all = playable.length ? playable : graded;
   if (!all.length) return FALLBACK;
   // Unused words first; a scored word never returns until the pool is empty.
   const pool = all.filter((w) => !wonIds.has(w.id));
@@ -52,19 +65,19 @@ function pinnedWordId(claims: Array<{ status: string; wordId: string }>): string
   return undefined;
 }
 
-async function expireStaleAsks(kidIds: Array<string | IUser['_id']>, date: string): Promise<void> {
+export async function expireStaleAsks(kidIds: Array<string | IUser['_id']>, date: string): Promise<void> {
   await DailyWordClaim.updateMany(
     { kidId: { $in: kidIds }, status: 'pending', date: { $ne: date } },
     { $set: { status: 'rejected', reviewedAt: new Date() } }
   );
 }
 
-async function wonWordIdsFor(kidId: string): Promise<Set<string>> {
+export async function wonWordIdsFor(kidId: string): Promise<Set<string>> {
   const won = await DailyWordClaim.find({ kidId, status: 'approved' }).select('wordId');
   return new Set(won.map((c) => c.wordId));
 }
 
-function entryForKid(
+export function entryForKid(
   kid: IUser,
   date: string,
   todayClaims: Array<{ status: string; wordId: string }>,

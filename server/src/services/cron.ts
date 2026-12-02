@@ -4,6 +4,7 @@ import { TaskCompletion } from '../models/TaskCompletion';
 import { User } from '../models/User';
 import { getTaskCompletionStatus } from '../utils/taskAvailability';
 import { notifyUsers } from './push';
+import { sendWeeklySummaries } from './weeklySummary';
 
 let lastRunDate = '';
 
@@ -59,7 +60,7 @@ async function sendEveningIncompleteReminders(): Promise<void> {
   }
 }
 
-/** 19:00 Asia/Jerusalem — once per calendar day. */
+/** 19:00 Asia/Jerusalem daily reminders, and the Friday 12:00 parent summary. */
 export function startScheduledJobs(): void {
   if (process.env.CRON_DISABLED === 'true') {
     console.log('[cron] disabled by CRON_DISABLED');
@@ -73,4 +74,12 @@ export function startScheduledJobs(): void {
     { timezone: 'Asia/Jerusalem' }
   );
   console.log('[cron] evening incomplete-task job scheduled (19:00 Asia/Jerusalem)');
+  cron.schedule(
+    '0 12 * * 5',
+    () => {
+      sendWeeklySummaries().catch((err) => console.error('[cron]', err));
+    },
+    { timezone: 'Asia/Jerusalem' }
+  );
+  console.log('[cron] weekly parent summary scheduled (Friday 12:00 Asia/Jerusalem)');
 }
