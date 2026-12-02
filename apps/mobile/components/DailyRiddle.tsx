@@ -15,7 +15,8 @@ import { useTheme } from '../lib/theme-context';
 import { useType } from '../lib/typography';
 import { rtl } from '../lib/rtl';
 import { ltrMath } from '../lib/bidi';
-import { t } from '../lib/i18n';
+import { c, t } from '../lib/i18n';
+import { notifyPlayChanged, presentWinExtras } from '../lib/play-events';
 import { api } from '../lib/api';
 import { API_URL } from '../lib/config';
 import { playSfx } from '../lib/sfx';
@@ -173,7 +174,7 @@ function visualPartSize(size?: 's' | 'm' | 'l') {
   return 24;
 }
 
-function RiddleVisualView({ visual }: { visual: RiddleVisual }) {
+export function RiddleVisualView({ visual }: { visual: RiddleVisual }) {
   const styles = useRiddleStyles();
   if (visual.kind === 'grid3') {
     return (
@@ -477,11 +478,14 @@ export function DailyRiddle({
   kidId,
   slot = 'math',
   onWon,
+  onAnswered,
 }: {
   kidId: string;
   /** Which of today's two riddles (math / language) this card shows. */
   slot?: RiddleTrack;
   onWon?: (result: { points: number; level: number; xp: number; newBadges?: BadgeUnlock[] }) => void;
+  /** Any answer (right or wrong) — the home refreshes its challenge list. */
+  onAnswered?: () => void;
 }) {
   const styles = useRiddleStyles(slot);
   const look = usePuzzleLook(slot);
@@ -576,9 +580,12 @@ export function DailyRiddle({
             newBadges: res.newBadges,
           });
         }
+        presentWinExtras(res);
       } else {
         playSfx('error');
       }
+      notifyPlayChanged();
+      onAnswered?.();
     } catch {
       playSfx('error');
     } finally {
@@ -598,7 +605,10 @@ export function DailyRiddle({
             dark={look.pieceDark}
           />
           <View style={styles.textCol}>
-            <Text style={[styles.kicker, rtl.text]}>{RIDDLE_TRACK_LABELS[slot]}</Text>
+            <Text style={[styles.kicker, rtl.text]}>
+              {RIDDLE_TRACK_LABELS[slot]}
+              {riddle.event === 'hanukkah' ? `  ·  🕎 ${c.play.eventBadge}` : ''}
+            </Text>
             {!revealed ? (
               <Text style={[styles.tapHint, rtl.text]}>
                 {t('dailyRiddleTapToOpen').replace('{n}', String(riddle.points))}

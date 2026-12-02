@@ -3,6 +3,18 @@ import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
+  KidPlayHub,
+  KidStickerAlbum,
+  KidPet,
+  PetActionResult,
+  KidChampionRiddle,
+  RiddleBoard,
+  KidWordGame,
+  KidDailyLesson,
+  DailyLessonAnswerResult,
+  KidWelcomeQuest,
+  WelcomeQuestClaimResult,
+  StickerDrop,
   AuthResponse,
   GoogleAuthResponse,
   User,
@@ -448,10 +460,100 @@ export const api = {
       level?: number;
       xp?: number;
       newBadges?: BadgeUnlock[];
+      sticker?: StickerDrop;
+      petGrewTo?: number;
     }>(`/kids/${id}/daily-riddle/guess`, {
       method: 'POST',
       body: JSON.stringify({ guess, slot }),
     });
+  },
+
+  // ---- 2.5 play layer (kid only)
+  getPlayHub(id: string) {
+    return request<KidPlayHub>(`/kids/${id}/play`);
+  },
+
+  getStickerAlbum(id: string) {
+    return request<{ album: KidStickerAlbum }>(`/kids/${id}/album`);
+  },
+
+  getPet(id: string) {
+    return request<{ pet: KidPet }>(`/kids/${id}/pet`);
+  },
+
+  feedPet(id: string) {
+    return request<PetActionResult>(`/kids/${id}/pet/feed`, { method: 'POST' });
+  },
+
+  playWithPet(id: string) {
+    return request<PetActionResult>(`/kids/${id}/pet/play`, { method: 'POST' });
+  },
+
+  renamePet(id: string, name: string) {
+    return request<{ pet: KidPet }>(`/kids/${id}/pet`, { method: 'PATCH', body: JSON.stringify({ name }) });
+  },
+
+  getChampionRiddle(id: string) {
+    return request<{ champion: KidChampionRiddle }>(`/kids/${id}/champion-riddle`);
+  },
+
+  guessChampionRiddle(id: string, guess: string) {
+    return request<{
+      correct: boolean;
+      champion: KidChampionRiddle;
+      pointsAwarded?: number;
+      points?: number;
+      level?: number;
+      xp?: number;
+      newBadges?: BadgeUnlock[];
+      sticker?: StickerDrop;
+      petGrewTo?: number;
+    }>(`/kids/${id}/champion-riddle/guess`, { method: 'POST', body: JSON.stringify({ guess }) });
+  },
+
+  getRiddleBoard(id: string) {
+    return request<{ board: RiddleBoard }>(`/kids/${id}/riddle-board`);
+  },
+
+  getWordGame(id: string) {
+    return request<{ game: KidWordGame }>(`/kids/${id}/word-game`);
+  },
+
+  guessWordGame(id: string, guess: string) {
+    return request<{
+      correct: boolean;
+      game: KidWordGame;
+      pointsAwarded?: number;
+      points?: number;
+      level?: number;
+      xp?: number;
+      newBadges?: BadgeUnlock[];
+      sticker?: StickerDrop;
+      petGrewTo?: number;
+    }>(`/kids/${id}/word-game/guess`, { method: 'POST', body: JSON.stringify({ guess }) });
+  },
+
+  getDailyLesson(id: string) {
+    return request<{ lesson: KidDailyLesson | null }>(`/kids/${id}/daily-lesson`);
+  },
+
+  answerDailyLesson(id: string, activityId: string, answer: string | string[]) {
+    return request<DailyLessonAnswerResult & { newBadges?: BadgeUnlock[]; petGrewTo?: number }>(`/kids/${id}/daily-lesson/answer`, {
+      method: 'POST',
+      body: JSON.stringify({ activityId, answer }),
+    });
+  },
+
+  getWelcomeQuest(id: string) {
+    return request<{ quest: KidWelcomeQuest | null }>(`/kids/${id}/welcome-quest`);
+  },
+
+  claimQuestStep(id: string, step: string) {
+    return request<WelcomeQuestClaimResult>(`/kids/${id}/welcome-quest/claim`, { method: 'POST', body: JSON.stringify({ step }) });
+  },
+
+  openQuestChest(id: string) {
+    return request<WelcomeQuestClaimResult>(`/kids/${id}/welcome-quest/chest`, { method: 'POST' });
   },
 
   getShopFreebies(id: string) {

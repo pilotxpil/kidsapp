@@ -10,6 +10,7 @@ import { resetKidGiftDismissals } from '../../lib/kid-gift-dismiss';
 import { prefetchKidScreens } from '../../lib/prefetch-tabs';
 import { BadgeCelebrationProvider } from '../../lib/badge-celebration';
 import { ToyTabBar } from '../../components/ui';
+import { PlayRewardHost } from '../../components/play/PlayRewardHost';
 
 export default function KidLayout() {
   const { id: themeId } = useTheme();
@@ -50,7 +51,9 @@ export default function KidLayout() {
         <Tabs.Screen name="shop" options={{ title: t('shop') }} />
         <Tabs.Screen name="profile" options={{ title: 'אני' }} />
         <Tabs.Screen name="avatar-shop" options={{ href: null, title: t('paidAvatars') }} />
+        <Tabs.Screen name="album" options={{ href: null, title: 'האלבום שלי' }} />
       </Tabs>
+      <PlayRewardHost />
     </BadgeCelebrationProvider>
   );
 }

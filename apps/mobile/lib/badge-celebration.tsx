@@ -11,6 +11,7 @@ import { BADGES, BADGE_REWARDS, type BadgeUnlock } from '@kidsapp/shared';
 import { useAuth } from './auth';
 import { Celebration } from '../components/Celebration';
 import { t } from './i18n';
+import { setCelebrationBusy } from './play-events';
 
 interface BadgeCelebrationContextValue {
   celebrateBadges: (badges: BadgeUnlock[]) => void;
@@ -76,6 +77,10 @@ export function BadgeCelebrationProvider({ children }: { children: React.ReactNo
     setCurrent(queue[0]);
     setQueue((q) => q.slice(1));
   }, [current, queue]);
+
+  useEffect(() => {
+    setCelebrationBusy('badge', !!current);
+  }, [current]);
 
   const handleDone = () => setCurrent(null);
 
