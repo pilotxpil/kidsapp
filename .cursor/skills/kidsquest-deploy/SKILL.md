@@ -120,6 +120,17 @@ python3 .cursor/skills/kidsquest-deploy/scripts/publish-production.py \
 
 It replaces the production track with that one release (full rollout) and commits, which sends it for review; managed publishing is off, so it goes live by itself once approved. `--rollout` keeps the current live release for the other users and is refused until the app has one (Play allows no staged rollout on a first release). Only after it is live, deploy the API without `SKIP_STORE_SYNC` so `/app/version` advertises the new version.
 
+## Store listing screenshots
+
+Phone screenshots for a listing language (2–8 PNGs, 1080×1920). The current set is printed (URLs) before it is replaced; `--dry-run` only lists:
+
+```bash
+python3 .cursor/skills/kidsquest-deploy/scripts/publish-screenshots.py \
+  --key /Users/koby/Downloads/synaboard-482321-ef559c81f342.json --lang iw-IL docs/store/screenshots/2.6/0*.png
+```
+
+The 2.6 set was captured from a made-up demo family on a local DB copy (never real kids' data), framed with a Hebrew headline, and lives in `docs/store/screenshots/2.6/`.
+
 ## Web production build
 
 Runs **locally** (not on VM):
