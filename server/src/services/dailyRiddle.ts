@@ -1,7 +1,8 @@
 /**
  * Daily riddles: every kid gets two per day, one math and one language (slots).
- * Riddles come from the database through the content store. Unsolved riddles come first;
- * a riddle the kid solved never returns until that track's pool is exhausted.
+ * Riddles come from the database through the content store. Riddles the kid never answered
+ * come first. A missed riddle (whose answer the kid has already seen) returns only once none
+ * are left, and a solved one only once every riddle of that track was solved.
  *
  * Backward compatibility: callers that don't pass a slot (app builds before 2.2) get the
  * math riddle, which is picked exactly like the single riddle used to be.
@@ -59,18 +60,31 @@ const FALLBACK: DailyRiddleEntry = {
   choices: ['3', '4', '5', '22'],
 };
 
-function pickFromPool(kid: IUser, date: string, slot: RiddleTrack, wonIds: Set<string>): DailyRiddleEntry {
+/** Riddles a kid already answered (`played`), and the ones among them they solved (`won`). */
+type RiddleHistory = { played: Set<string>; won: Set<string> };
+
+const NO_HISTORY: RiddleHistory = { played: new Set(), won: new Set() };
+
+function addToHistory(history: RiddleHistory, claim: { riddleId: string; status: string }) {
+  history.played.add(claim.riddleId);
+  if (claim.status === 'won') history.won.add(claim.riddleId);
+}
+
+function pickFromPool(kid: IUser, date: string, slot: RiddleTrack, history: RiddleHistory): DailyRiddleEntry {
   const showImages = clientShowsRiddleImages();
   const all = riddlesFor(slot, kid.grade).filter((r) => showImages || r.visual?.kind !== 'image');
   if (!all.length) return FALLBACK;
-  const pool = all.filter((r) => !wonIds.has(r.id));
-  const source = pool.length ? pool : all;
+  const fresh = all.filter((r) => !history.played.has(r.id));
+  const unsolved = all.filter((r) => !history.won.has(r.id));
+  const source = fresh.length ? fresh : unsolved.length ? unsolved : all;
   return source[hashUint(kid._id.toString(), date, slot) % source.length];
 }
 
-async function wonRiddleIdsFor(kidId: string): Promise<Set<string>> {
-  const won = await DailyRiddleClaim.find({ kidId, status: 'won' }).select('riddleId');
-  return new Set(won.map((c) => c.riddleId));
+async function riddleHistoryFor(kidId: string): Promise<RiddleHistory> {
+  const claims = await DailyRiddleClaim.find({ kidId }).select('riddleId status');
+  const history: RiddleHistory = { played: new Set(), won: new Set() };
+  for (const c of claims) addToHistory(history, c);
+  return history;
 }
 
 function kidAppeal(appeal?: string): DailyRiddleAppeal | undefined {
@@ -127,10 +141,10 @@ type Today = {
   claim: IDailyRiddleClaim | null;
 };
 
-function resolveToday(kid: IUser, date: string, slot: RiddleTrack, claim: IDailyRiddleClaim | null, wonIds: Set<string>): Today {
+function resolveToday(kid: IUser, date: string, slot: RiddleTrack, claim: IDailyRiddleClaim | null, history: RiddleHistory): Today {
   if (claim) {
     return {
-      entry: riddleById(claim.riddleId) ?? pickFromPool(kid, date, slot, wonIds),
+      entry: riddleById(claim.riddleId) ?? pickFromPool(kid, date, slot, history),
       status: playStatus(claim),
       attempts: claim.attempts,
       guess: claim.guess,
@@ -138,15 +152,15 @@ function resolveToday(kid: IUser, date: string, slot: RiddleTrack, claim: IDaily
       claim,
     };
   }
-  return { entry: pickFromPool(kid, date, slot, wonIds), status: 'open', attempts: 0, claim: null };
+  return { entry: pickFromPool(kid, date, slot, history), status: 'open', attempts: 0, claim: null };
 }
 
 async function entryForKid(kid: IUser, date: string, slot: RiddleTrack): Promise<Today> {
-  const [claim, wonIds] = await Promise.all([
+  const [claim, history] = await Promise.all([
     DailyRiddleClaim.findOne({ kidId: kid._id, date, slot }),
-    wonRiddleIdsFor(kid._id.toString()),
+    riddleHistoryFor(kid._id.toString()),
   ]);
-  return resolveToday(kid, date, slot, claim, wonIds);
+  return resolveToday(kid, date, slot, claim, history);
 }
 
 export async function getKidDailyRiddle(kid: IUser, slot: RiddleTrack = 'math'): Promise<KidDailyRiddle> {
@@ -157,12 +171,12 @@ export async function getKidDailyRiddle(kid: IUser, slot: RiddleTrack = 'math'):
 
 export async function getKidDailyRiddles(kid: IUser): Promise<KidDailyRiddle[]> {
   const date = todayString();
-  const [claims, wonIds] = await Promise.all([
+  const [claims, history] = await Promise.all([
     DailyRiddleClaim.find({ kidId: kid._id, date }),
-    wonRiddleIdsFor(kid._id.toString()),
+    riddleHistoryFor(kid._id.toString()),
   ]);
   return RIDDLE_TRACKS.map((slot) => {
-    const t = resolveToday(kid, date, slot, claims.find((c) => (c.slot ?? 'math') === slot) ?? null, wonIds);
+    const t = resolveToday(kid, date, slot, claims.find((c) => (c.slot ?? 'math') === slot) ?? null, history);
     return toKidPayload(date, slot, t.entry, t.status, t.attempts, kid._id.toString(), { guess: t.guess, appeal: t.appeal });
   });
 }
@@ -171,16 +185,16 @@ export async function listFamilyDailyRiddles(kids: IUser[]): Promise<ParentDaily
   const date = todayString();
   if (!kids.length) return [];
   const kidObjectIds = kids.map((k) => k._id);
-  const [todayClaims, wonClaims] = await Promise.all([
+  const [todayClaims, allClaims] = await Promise.all([
     DailyRiddleClaim.find({ kidId: { $in: kidObjectIds }, date }),
-    DailyRiddleClaim.find({ kidId: { $in: kidObjectIds }, status: 'won' }).select('kidId riddleId'),
+    DailyRiddleClaim.find({ kidId: { $in: kidObjectIds } }).select('kidId riddleId status'),
   ]);
-  const wonByKid = new Map<string, Set<string>>();
-  for (const c of wonClaims) {
+  const historyByKid = new Map<string, RiddleHistory>();
+  for (const c of allClaims) {
     const id = c.kidId.toString();
-    const set = wonByKid.get(id) ?? new Set<string>();
-    set.add(c.riddleId);
-    wonByKid.set(id, set);
+    const history = historyByKid.get(id) ?? { played: new Set<string>(), won: new Set<string>() };
+    addToHistory(history, c);
+    historyByKid.set(id, history);
   }
 
   const out: ParentDailyRiddleKid[] = [];
@@ -188,7 +202,7 @@ export async function listFamilyDailyRiddles(kids: IUser[]): Promise<ParentDaily
     const kidId = kid._id.toString();
     for (const slot of RIDDLE_TRACKS) {
       const claim = todayClaims.find((c) => c.kidId.toString() === kidId && (c.slot ?? 'math') === slot) ?? null;
-      const t = resolveToday(kid, date, slot, claim, wonByKid.get(kidId) ?? new Set());
+      const t = resolveToday(kid, date, slot, claim, historyByKid.get(kidId) ?? NO_HISTORY);
       const revealed = t.status === 'won' || t.status === 'missed' || t.status === 'appealed';
       out.push({
         kidId,
@@ -296,8 +310,8 @@ export async function appealDailyRiddle(
 
   claim.appeal = 'pending';
   await claim.save();
-  const wonIds = await wonRiddleIdsFor(kidId);
-  const entry = riddleById(claim.riddleId) ?? pickFromPool(kid, date, slot, wonIds);
+  const history = await riddleHistoryFor(kidId);
+  const entry = riddleById(claim.riddleId) ?? pickFromPool(kid, date, slot, history);
   return {
     ok: true,
     dailyRiddle: toKidPayload(date, slot, entry, 'appealed', claim.attempts, kidId, { guess: claim.guess, appeal: 'pending' }),

@@ -45,7 +45,7 @@
    "מוח",
    "יד"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-hidden-pri",
@@ -61,7 +61,8 @@
    "עלה",
    "שורש"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-hidden-goal",
@@ -77,7 +78,8 @@
    "שער",
    "כדור"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 3
  },
  {
   "id": "l-hidden-gal",
@@ -93,7 +95,7 @@
    "דג",
    "סירה"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-hidden-chaver",
@@ -109,7 +111,7 @@
    "שכן",
    "מורה"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-hidden-shuk",
@@ -125,7 +127,8 @@
    "מכולת",
    "חווה"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-hidden-gav",
@@ -141,7 +144,8 @@
    "ברך",
    "כתף"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 3
  },
  {
   "id": "l-hidden-tari",
@@ -157,7 +161,8 @@
    "רך",
    "פריך"
   ],
-  "minGrade": 3
+  "minGrade": 3,
+  "maxGrade": 5
  },
  {
   "id": "l-hidden-meshek",
@@ -173,7 +178,8 @@
    "כפר",
    "שדה"
   ],
-  "minGrade": 3
+  "minGrade": 3,
+  "maxGrade": 5
  },
  {
   "id": "l-kelev-chalav",
@@ -189,7 +195,7 @@
    "קלף",
    "כוס"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-dag-degel",
@@ -237,7 +243,8 @@
    "אביר",
    "שר"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 3
  },
  {
   "id": "l-gan-magen",
@@ -253,7 +260,8 @@
    "קסדה",
    "שריון"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-acro-toda",
@@ -269,7 +277,7 @@
    "דודה",
    "הודו"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-acro-aba",
@@ -365,7 +373,7 @@
    "שוקולד",
    "סוכר"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-opp-twice",
@@ -429,7 +437,8 @@
    "עיפרונים",
    "עפרונה"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-pl-laila",
@@ -445,7 +454,8 @@
    "לילהים",
    "ליליות"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 3
  },
  {
   "id": "l-pl-isha",
@@ -461,7 +471,8 @@
    "אישים",
    "אישיות"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 3
  },
  {
   "id": "l-pl-ayin",
@@ -476,7 +487,7 @@
    "עינות",
    "עינונים"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-pl-av",
@@ -492,7 +503,8 @@
    "אבאים",
    "אביות"
   ],
-  "minGrade": 3
+  "minGrade": 3,
+  "maxGrade": 4
  },
  {
   "id": "l-count-yerushalaim",
@@ -508,7 +520,7 @@
    "7",
    "8"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-final-count",
@@ -524,7 +536,8 @@
    "5",
    "6"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-not-final",
@@ -572,7 +585,7 @@
    "כוכב",
    "ענן"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-he-count",
@@ -589,7 +602,7 @@
    "7"
   ],
   "minGrade": 2,
-  "maxGrade": 5
+  "maxGrade": 4
  },
  {
   "id": "l-yod-twice",
@@ -605,7 +618,8 @@
    "מ",
    "י"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-mem-twice",
@@ -637,7 +651,7 @@
    "חתול",
    "מסך"
   ],
-  "maxGrade": 5
+  "maxGrade": 3
  },
  {
   "id": "l-two-lavan",
@@ -653,7 +667,8 @@
    "אדום",
    "יוגורט"
   ],
-  "minGrade": 3
+  "minGrade": 3,
+  "maxGrade": 5
  },
  {
   "id": "l-two-kanaf",
@@ -669,7 +684,8 @@
    "נוצה",
    "קומה"
   ],
-  "minGrade": 3
+  "minGrade": 3,
+  "maxGrade": 5
  },
  {
   "id": "l-idiom-tongue",
@@ -733,7 +749,8 @@
    "הם רטובים",
    "הם שונים לגמרי"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-idiom-green",
@@ -749,7 +766,8 @@
    "צבענו בירוק",
    "הדלקנו מנורה"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-idiom-head",
@@ -850,7 +868,7 @@
    "שוחה"
   ],
   "minGrade": 2,
-  "maxGrade": 5
+  "maxGrade": 4
  },
  {
   "id": "l-odd-fork",
@@ -884,7 +902,8 @@
    "שלוש",
    "ראשון"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-trick-name",
@@ -900,7 +919,8 @@
    "המיטה שלכם",
    "הכדור שלכם"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-trick-towel",
@@ -916,7 +936,7 @@
    "שמש",
    "ספוג"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-trick-comb",
@@ -932,7 +952,7 @@
    "תינוק",
    "מספריים"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-trick-age",
@@ -948,7 +968,7 @@
    "בלון",
    "מטוס"
   ],
-  "maxGrade": 5
+  "maxGrade": 3
  },
  {
   "id": "l-trick-bottle",
@@ -964,7 +984,7 @@
    "חולצה",
    "נחש"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-trick-table",
@@ -996,7 +1016,7 @@
    "צלחת",
    "עיפרון"
   ],
-  "maxGrade": 4
+  "maxGrade": 3
  },
  {
   "id": "l-trick-hole",
@@ -1012,7 +1032,8 @@
    "הר",
    "כסף"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-trick-feathers",
@@ -1027,7 +1048,8 @@
    "הברזל",
    "הנוצות"
   ],
-  "minGrade": 2
+  "minGrade": 2,
+  "maxGrade": 4
  },
  {
   "id": "l-trick-28",
