@@ -1,0 +1,254 @@
+{
+  "id": "math-fractions-ops-5",
+  "version": 1,
+  "title": {
+    "he": "חיבור וחיסור שברים",
+    "en": "Adding and subtracting fractions"
+  },
+  "category": "math",
+  "kind": "quiz",
+  "grade": 5,
+  "tags": [
+    "math",
+    "fractions",
+    "grade-5"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 1/4 + 2/4?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3/8"
+        },
+        {
+          "id": "b",
+          "text": "3/4"
+        },
+        {
+          "id": "c",
+          "text": "2/4"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כשהמכנה זהה מחברים את המונים: 1 + 2 = 3, ולכן 3/4."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 5/6 − 1/6?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "4/6"
+        },
+        {
+          "id": "b",
+          "text": "6/6"
+        },
+        {
+          "id": "c",
+          "text": "4/12"
+        },
+        {
+          "id": "d",
+          "text": "5/6"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "5 − 1 = 4, והמכנה נשאר 6: התוצאה 4/6."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 1/2 + 1/4?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2/6"
+        },
+        {
+          "id": "b",
+          "text": "3/4"
+        },
+        {
+          "id": "c",
+          "text": "2/4"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "חצי הוא 2/4, ו-2/4 + 1/4 = 3/4."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה שבר שווה ל-1/2?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "4/8"
+        },
+        {
+          "id": "b",
+          "text": "2/3"
+        },
+        {
+          "id": "c",
+          "text": "3/4"
+        },
+        {
+          "id": "d",
+          "text": "1/4"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "4 הוא חצי מ-8, ולכן 4/8 = 1/2."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 1 − 3/8?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3/8"
+        },
+        {
+          "id": "b",
+          "text": "5/8"
+        },
+        {
+          "id": "c",
+          "text": "2/8"
+        },
+        {
+          "id": "d",
+          "text": "7/8"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "שלם הוא 8/8, ו-8/8 − 3/8 = 5/8."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "פיצה חולקה ל-8 חלקים שווים. דנה אכלה 3 חלקים ונועה אכלה 2. איזה חלק מהפיצה אכלו ביחד?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "5/16"
+        },
+        {
+          "id": "b",
+          "text": "3/8"
+        },
+        {
+          "id": "c",
+          "text": "1/2"
+        },
+        {
+          "id": "d",
+          "text": "5/8"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "he": "הן אכלו 5 חלקים מתוך 8: 5/8."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 2/3 + 2/3?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "4/6"
+        },
+        {
+          "id": "b",
+          "text": "4/3"
+        },
+        {
+          "id": "c",
+          "text": "2/3"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "המכנה זהה: 2 + 2 = 4, ולכן 4/3, שזה יותר משלם אחד."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו שברים גדולים מחצי?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3/4"
+        },
+        {
+          "id": "b",
+          "text": "5/8"
+        },
+        {
+          "id": "c",
+          "text": "1/3"
+        },
+        {
+          "id": "d",
+          "text": "2/5"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "3/4 = 6/8 ו-5/8 גדולים מ-4/8. 1/3 ו-2/5 קטנים מחצי."
+      }
+    }
+  ]
+}

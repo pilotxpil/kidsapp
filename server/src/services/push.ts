@@ -183,6 +183,15 @@ export function pushLearningAssigned(kidIds: string[], packTitle: string): void 
   });
 }
 
+/** A kid finished every pack a parent assigned; the rest of the library at their level is now open. */
+export function pushLearningAllDone(familyId: string, kidName: string): void {
+  pushToFamilyParents(familyId, {
+    title: `כל חבילות הלימוד שבחרתם ל${kidName} הושלמו 🎓`,
+    body: 'פתחנו את שאר החבילות שמתאימות לכיתה. אפשר גם לבחור חבילות חדשות במסך הלימוד.',
+    data: { type: 'learning_all_done' satisfies PushNotificationType },
+  });
+}
+
 export async function notifyBonusAwarded(
   kidId: string,
   amount: number,

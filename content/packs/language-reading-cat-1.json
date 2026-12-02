@@ -1,0 +1,223 @@
+{
+  "id": "language-reading-cat-1",
+  "version": 1,
+  "title": {
+    "he": "קריאה — החתולה מיצי",
+    "en": "Reading — Mitzi the cat"
+  },
+  "category": "language",
+  "kind": "reading",
+  "grade": 1,
+  "tags": [
+    "reading",
+    "comprehension",
+    "grade-1"
+  ],
+  "defaultPoints": 6,
+  "passageTitle": {
+    "he": "החתולה מיצי"
+  },
+  "passage": {
+    "he": "לדנה יש חתולה קטנה. קוראים לה מיצי. מיצי לבנה, ויש לה כתם שחור על האף.\n\nבבוקר מיצי שותה חלב. בצהריים היא ישנה על הספה. בערב היא משחקת עם כדור צמר אדום.\n\nדנה אוהבת את מיצי מאוד."
+  },
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך קוראים לחתולה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "דנה"
+        },
+        {
+          "id": "b",
+          "text": "מיצי"
+        },
+        {
+          "id": "c",
+          "text": "כדור"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כתוב: \"קוראים לה מיצי\"."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה צבע מיצי?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לבנה"
+        },
+        {
+          "id": "b",
+          "text": "שחורה"
+        },
+        {
+          "id": "c",
+          "text": "אדומה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "מיצי לבנה, ויש לה רק כתם שחור על האף."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איפה יש למיצי כתם שחור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "על הזנב"
+        },
+        {
+          "id": "b",
+          "text": "על האף"
+        },
+        {
+          "id": "c",
+          "text": "על הרגל"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כתוב: \"כתם שחור על האף\"."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מיצי שותה בבוקר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מים"
+        },
+        {
+          "id": "b",
+          "text": "מיץ"
+        },
+        {
+          "id": "c",
+          "text": "חלב"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "בבוקר מיצי שותה חלב."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מיצי עושה בצהריים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ישנה על הספה"
+        },
+        {
+          "id": "b",
+          "text": "משחקת בחצר"
+        },
+        {
+          "id": "c",
+          "text": "אוכלת דג"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "בצהריים היא ישנה על הספה."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "עם מה מיצי משחקת בערב?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עם עכבר צעצוע"
+        },
+        {
+          "id": "b",
+          "text": "עם כדור צמר אדום"
+        },
+        {
+          "id": "c",
+          "text": "עם חוט כחול"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בערב היא משחקת עם כדור צמר אדום."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה נכון לפי הסיפור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מיצי חתולה קטנה"
+        },
+        {
+          "id": "b",
+          "text": "דנה אוהבת את מיצי"
+        },
+        {
+          "id": "c",
+          "text": "מיצי היא כלבה"
+        },
+        {
+          "id": "d",
+          "text": "מיצי ישנה בבוקר"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "מיצי חתולה קטנה ודנה אוהבת אותה. בבוקר מיצי שותה, והיא ישנה בצהריים."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "open_words",
+      "prompt": {
+        "text": "כתבו 2 מילים מהסיפור שהן צבעים."
+      },
+      "count": 2,
+      "accept": [
+        "לבנה|לבן",
+        "שחור|שחורה",
+        "אדום|אדומה"
+      ],
+      "explanation": {
+        "he": "בסיפור יש שלושה צבעים: לבנה, שחור ואדום."
+      }
+    }
+  ]
+}

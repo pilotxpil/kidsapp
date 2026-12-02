@@ -1,0 +1,226 @@
+{
+  "id": "science-materials-3",
+  "version": 1,
+  "title": {
+    "he": "חומרים ותכונות",
+    "en": "Materials and properties"
+  },
+  "category": "science",
+  "kind": "quiz",
+  "grade": 3,
+  "tags": [
+    "science",
+    "materials",
+    "grade-3"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מאיזה חומר עשויים רוב החלונות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עץ"
+        },
+        {
+          "id": "b",
+          "text": "זכוכית"
+        },
+        {
+          "id": "c",
+          "text": "צמר"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "זכוכית שקופה, ולכן רואים דרכה."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה חפץ נמשך למגנט?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מסמר ברזל"
+        },
+        {
+          "id": "b",
+          "text": "כף עץ"
+        },
+        {
+          "id": "c",
+          "text": "בקבוק פלסטיק"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "מגנט מושך ברזל, ולא עץ או פלסטיק."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה קורה לשוקולד ביום חם מאוד?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הוא קופא"
+        },
+        {
+          "id": "b",
+          "text": "הוא נמס"
+        },
+        {
+          "id": "c",
+          "text": "הוא מתקשה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בחום השוקולד נמס והופך לרך ונוזלי."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה חפץ יצוף על המים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מסמר"
+        },
+        {
+          "id": "b",
+          "text": "אבן"
+        },
+        {
+          "id": "c",
+          "text": "פקק"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "פקק קל ומלא אוויר, ולכן הוא צף."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "ממה מייצרים נייר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מעץ"
+        },
+        {
+          "id": "b",
+          "text": "מברזל"
+        },
+        {
+          "id": "c",
+          "text": "מזכוכית"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "נייר מייצרים מסיבים של עץ."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "למה סיר בישול עשוי ממתכת?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "כי מתכת מעבירה חום טוב"
+        },
+        {
+          "id": "b",
+          "text": "כי מתכת שקופה"
+        },
+        {
+          "id": "c",
+          "text": "כי מתכת רכה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "המתכת מעבירה את החום מהאש לאוכל."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו חומרים שקופים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "זכוכית"
+        },
+        {
+          "id": "b",
+          "text": "מים"
+        },
+        {
+          "id": "c",
+          "text": "אבן"
+        },
+        {
+          "id": "d",
+          "text": "עץ"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "דרך זכוכית ומים אפשר לראות. אבן ועץ אינם שקופים."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה מהם נוזל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "קרח"
+        },
+        {
+          "id": "b",
+          "text": "מיץ"
+        },
+        {
+          "id": "c",
+          "text": "חול"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "מיץ זורם ומקבל את צורת הכוס, ולכן הוא נוזל."
+      }
+    }
+  ]
+}

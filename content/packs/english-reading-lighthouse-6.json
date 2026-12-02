@@ -1,0 +1,232 @@
+{
+  "id": "english-reading-lighthouse-6",
+  "version": 1,
+  "title": {
+    "he": "אנגלית — המגדלור הישן",
+    "en": "The Old Lighthouse"
+  },
+  "category": "english",
+  "kind": "reading",
+  "grade": 6,
+  "tags": [
+    "english",
+    "reading",
+    "grade-6"
+  ],
+  "defaultPoints": 8,
+  "passageTitle": {
+    "he": "The Old Lighthouse"
+  },
+  "passage": {
+    "he": "Every summer, Noa visits her grandfather in a small town by the sea. Near his house stands an old lighthouse. It has not worked for many years, but Grandpa still climbs it every evening to watch the sunset.\n\nOne evening a storm came. The electricity in the town went out, and the streets were completely dark. Grandpa remembered that the lighthouse had an old lamp that worked with oil. Noa and Grandpa climbed the stairs, cleaned the lamp and lit it.\n\nSoon a small fishing boat that was lost in the storm saw the light and came safely back to the harbor. The next day the town decided to fix the lighthouse, and Noa was very proud of her grandfather."
+  },
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איפה גר הסבא של נועה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "בעיר גדולה"
+        },
+        {
+          "id": "b",
+          "text": "בעיירה קטנה ליד הים"
+        },
+        {
+          "id": "c",
+          "text": "בהרים"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Grandpa lives in a small town by the sea."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה סבא עושה כל ערב?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "דג בסירה"
+        },
+        {
+          "id": "b",
+          "text": "עולה למגדלור כדי לראות את השקיעה"
+        },
+        {
+          "id": "c",
+          "text": "מנקה את החוף"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Grandpa still climbs it every evening to watch the sunset."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה קרה בעיירה בזמן הסערה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "החשמל הפסיק לעבוד"
+        },
+        {
+          "id": "b",
+          "text": "המגדלור קרס"
+        },
+        {
+          "id": "c",
+          "text": "הים קפא"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "The electricity in the town went out."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך עבדה המנורה הישנה של המגדלור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עם סוללות"
+        },
+        {
+          "id": "b",
+          "text": "עם שמן"
+        },
+        {
+          "id": "c",
+          "text": "עם חשמל מהעיירה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "an old lamp that worked with oil."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מי ראה את האור של המגדלור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מטוס"
+        },
+        {
+          "id": "b",
+          "text": "סירת דייגים שהלכה לאיבוד"
+        },
+        {
+          "id": "c",
+          "text": "אנשי העיירה בלבד"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "a small fishing boat that was lost in the storm saw the light."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "What does 'proud' mean?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "גאה"
+        },
+        {
+          "id": "b",
+          "text": "מפוחד"
+        },
+        {
+          "id": "c",
+          "text": "עייף"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "proud = גאה."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה החליטה העיירה למחרת?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "להרוס את המגדלור"
+        },
+        {
+          "id": "b",
+          "text": "לתקן את המגדלור"
+        },
+        {
+          "id": "c",
+          "text": "לבנות נמל חדש"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "The next day the town decided to fix the lighthouse."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה נכון לפי הסיפור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "נועה מבקרת את סבא בכל קיץ"
+        },
+        {
+          "id": "b",
+          "text": "נועה וסבא ניקו את המנורה"
+        },
+        {
+          "id": "c",
+          "text": "המגדלור עבד כל השנים"
+        },
+        {
+          "id": "d",
+          "text": "הסירה טבעה בסערה"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "Every summer Noa visits her grandfather, והם ניקו את המנורה. המגדלור לא עבד שנים, והסירה חזרה בשלום."
+      }
+    }
+  ]
+}

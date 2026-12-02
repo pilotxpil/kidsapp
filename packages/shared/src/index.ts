@@ -571,6 +571,7 @@ export type PushNotificationType =
   | 'family_challenge_complete'
   | 'avatar_shop_gift'
   | 'weekly_summary'
+  | 'learning_all_done'
   | 'daily_word_claimed'
   | 'daily_word_ask'
   | 'daily_word_approved'

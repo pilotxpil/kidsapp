@@ -1,0 +1,227 @@
+{
+  "id": "general-holidays-4",
+  "version": 1,
+  "title": {
+    "he": "חגי ישראל",
+    "en": "Jewish holidays"
+  },
+  "category": "general",
+  "kind": "quiz",
+  "grade": 4,
+  "tags": [
+    "general",
+    "holidays",
+    "grade-4"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג מדליקים נרות שמונה ימים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "פורים"
+        },
+        {
+          "id": "b",
+          "text": "חנוכה"
+        },
+        {
+          "id": "c",
+          "text": "סוכות"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בחנוכה מדליקים נרות שמונה ימים."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג אוכלים מצות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שבועות"
+        },
+        {
+          "id": "b",
+          "text": "פסח"
+        },
+        {
+          "id": "c",
+          "text": "חנוכה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בפסח אוכלים מצות, זכר ליציאת מצרים."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג מתחפשים וקוראים את מגילת אסתר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "פורים"
+        },
+        {
+          "id": "b",
+          "text": "ראש השנה"
+        },
+        {
+          "id": "c",
+          "text": "פסח"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "בפורים מתחפשים וקוראים את מגילת אסתר."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג יושבים בסוכה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שבועות"
+        },
+        {
+          "id": "b",
+          "text": "חנוכה"
+        },
+        {
+          "id": "c",
+          "text": "סוכות"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "בסוכות יושבים בסוכה שבעה ימים."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג אוכלים תפוח בדבש ומאחלים שנה טובה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ראש השנה"
+        },
+        {
+          "id": "b",
+          "text": "פורים"
+        },
+        {
+          "id": "c",
+          "text": "ט״ו בשבט"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "בראש השנה אוכלים תפוח בדבש לשנה טובה ומתוקה."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה חג נוהגים לאכול מאכלי חלב?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חנוכה"
+        },
+        {
+          "id": "b",
+          "text": "שבועות"
+        },
+        {
+          "id": "c",
+          "text": "סוכות"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בשבועות נוהגים לאכול מאכלי חלב."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה נוהגים לעשות בט״ו בשבט?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לשתול עצים"
+        },
+        {
+          "id": "b",
+          "text": "לבנות סוכה"
+        },
+        {
+          "id": "c",
+          "text": "להדליק חנוכייה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "ט״ו בשבט הוא ראש השנה לאילנות, ונוהגים לשתול עצים."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה קשור לחנוכה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "סביבון"
+        },
+        {
+          "id": "b",
+          "text": "סופגנייה"
+        },
+        {
+          "id": "c",
+          "text": "מצה"
+        },
+        {
+          "id": "d",
+          "text": "חנוכייה"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "סביבון, סופגנייה וחנוכייה הם של חנוכה. מצה אוכלים בפסח."
+      }
+    }
+  ]
+}

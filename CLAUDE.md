@@ -53,6 +53,7 @@ cd apps/mobile && npm run web     # Expo web at http://localhost:8081 (kid + par
 
 **Learning packs** (`shared/learning.ts` → `content/packs/*.json` → `services/learningPacks.ts` → `routes/learning.ts` → `app/(kid)/learn`, `app/(parent)/learn*`, `components/learning/`):
 - Built-in packs live in MongoDB like the other content (see **Content**). Format: `content/packs/README.md`; AI-generation prompt: `docs/LEARNING_PACK_AI_PROMPT.md`.
+- Access (`kidPackAccess` in `routes/learning.ts`): no assignments → the whole library; with assignments → only those until every one is finished, then the rest of the library at the kid's grade ±1 opens too and parents get a `learning_all_done` push.
 - Parents can also import/author family packs (`FamilyLearningPack`, ids `custom_*`) and hide built-ins per family (`FamilyHiddenLearningPack`). `getLearningPackForFamily` resolves hidden → none, then the family's own copy, then the built-in. `parseLearningPack` is the single validator for files and imports and accepts only `multiple_choice`, `select_all`, `open_words` (`fill_blank` / `flashcard` still exist in the shared types and `checkAnswer` but can't be loaded).
 - Pack payloads sent to kids have answers stripped (`toPublicActivity`); grading is server-side in `POST /learning/packs/:packId/check`. A pack pays out **once, on completion** (`packCompletionPoints`: the family's per-pack override or `defaultPoints`), after which `completeHomeworkForPack` auto-approves open Tasks whose `learningPackId` matches.
 

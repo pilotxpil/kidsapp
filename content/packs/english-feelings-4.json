@@ -1,0 +1,227 @@
+{
+  "id": "english-feelings-4",
+  "version": 1,
+  "title": {
+    "he": "אנגלית — רגשות",
+    "en": "English — feelings"
+  },
+  "category": "english",
+  "kind": "quiz",
+  "grade": 4,
+  "tags": [
+    "english",
+    "vocabulary",
+    "grade-4"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה פירוש המילה happy?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שמח"
+        },
+        {
+          "id": "b",
+          "text": "עצוב"
+        },
+        {
+          "id": "c",
+          "text": "כועס"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "happy = שמח."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה פירוש המילה angry?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עייף"
+        },
+        {
+          "id": "b",
+          "text": "כועס"
+        },
+        {
+          "id": "c",
+          "text": "רעב"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "angry = כועס."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה פירוש המילה tired?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עייף"
+        },
+        {
+          "id": "b",
+          "text": "שמח"
+        },
+        {
+          "id": "c",
+          "text": "חולה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "tired = עייף."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה פירוש המילה scared?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מופתע"
+        },
+        {
+          "id": "b",
+          "text": "מפוחד"
+        },
+        {
+          "id": "c",
+          "text": "משועמם"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "scared = מפוחד."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "She is ___ because she won the game."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "happy"
+        },
+        {
+          "id": "b",
+          "text": "sad"
+        },
+        {
+          "id": "c",
+          "text": "sick"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "כשמנצחים שמחים: happy."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "He is ___ because he lost his dog."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "happy"
+        },
+        {
+          "id": "b",
+          "text": "funny"
+        },
+        {
+          "id": "c",
+          "text": "sad"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "כשהכלב הולך לאיבוד עצובים: sad."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "What is the opposite of 'hot'?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "warm"
+        },
+        {
+          "id": "b",
+          "text": "cold"
+        },
+        {
+          "id": "c",
+          "text": "big"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ההפך של hot (חם) הוא cold (קר)."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "Which words are feelings?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "happy"
+        },
+        {
+          "id": "b",
+          "text": "sad"
+        },
+        {
+          "id": "c",
+          "text": "table"
+        },
+        {
+          "id": "d",
+          "text": "excited"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "happy, sad ו-excited הם רגשות. table הוא שולחן."
+      }
+    }
+  ]
+}

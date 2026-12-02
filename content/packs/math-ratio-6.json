@@ -1,0 +1,230 @@
+{
+  "id": "math-ratio-6",
+  "version": 1,
+  "title": {
+    "he": "יחס ופרופורציה",
+    "en": "Ratio and proportion"
+  },
+  "category": "math",
+  "kind": "quiz",
+  "grade": 6,
+  "tags": [
+    "math",
+    "ratio",
+    "grade-6"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בכיתה 12 בנים ו-18 בנות. מה היחס בין מספר הבנים למספר הבנות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3 ל-2"
+        },
+        {
+          "id": "b",
+          "text": "2 ל-3"
+        },
+        {
+          "id": "c",
+          "text": "12 ל-30"
+        },
+        {
+          "id": "d",
+          "text": "1 ל-2"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "12 ל-18, ואחרי חלוקה ב-6: 2 ל-3."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "במתכון: 2 כוסות קמח לכל כוס סוכר. כמה קמח צריך ל-3 כוסות סוכר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "5 כוסות"
+        },
+        {
+          "id": "b",
+          "text": "6 כוסות"
+        },
+        {
+          "id": "c",
+          "text": "3 כוסות"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "3 × 2 = 6 כוסות קמח."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מכונית נסעה 180 קילומטר ב-3 שעות במהירות קבועה. כמה קילומטר היא נוסעת בשעה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "50"
+        },
+        {
+          "id": "b",
+          "text": "60"
+        },
+        {
+          "id": "c",
+          "text": "90"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "180 חלקי 3 = 60 קילומטר בשעה."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "3 עטים עולים 12 שקלים. כמה עולים 5 עטים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "15"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "24"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "עט אחד עולה 4 שקלים, ולכן 5 עטים עולים 20."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "במפה, 1 ס״מ מייצג 5 קילומטר. כמה קילומטר מייצגים 4 ס״מ?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "25"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "4 × 5 = 20 קילומטר."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "במקלט היחס בין חתולים לכלבים הוא 3 ל-1. יש 8 כלבים. כמה חתולים יש?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "11"
+        },
+        {
+          "id": "b",
+          "text": "24"
+        },
+        {
+          "id": "c",
+          "text": "32"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "על כל כלב יש 3 חתולים: 8 × 3 = 24."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "לאיזה יחס שווה היחס 10 ל-15?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "1 ל-5"
+        },
+        {
+          "id": "b",
+          "text": "2 ל-3"
+        },
+        {
+          "id": "c",
+          "text": "3 ל-2"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "מחלקים את שני המספרים ב-5: 2 ל-3."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו יחסים שווים ליחס 1 ל-2?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2 ל-4"
+        },
+        {
+          "id": "b",
+          "text": "5 ל-10"
+        },
+        {
+          "id": "c",
+          "text": "3 ל-5"
+        },
+        {
+          "id": "d",
+          "text": "2 ל-1"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "ב-2 ל-4 וב-5 ל-10 המספר השני כפול מהראשון, כמו ב-1 ל-2."
+      }
+    }
+  ]
+}

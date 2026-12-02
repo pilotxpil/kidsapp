@@ -1,0 +1,222 @@
+{
+  "id": "english-reading-dog-4",
+  "version": 1,
+  "title": {
+    "he": "אנגלית — הכלב מקס",
+    "en": "Max the Dog"
+  },
+  "category": "english",
+  "kind": "reading",
+  "grade": 4,
+  "tags": [
+    "english",
+    "reading",
+    "grade-4"
+  ],
+  "defaultPoints": 8,
+  "passageTitle": {
+    "he": "Max the Dog"
+  },
+  "passage": {
+    "he": "Tom has a little brown dog. His name is Max. Every morning Tom and Max go to the park. Max likes to run and catch a red ball.\n\nOne day Max saw a cat under a tree. Max barked, and the cat climbed up the tree. Tom laughed and said, \"Come on, Max! The cat is your friend!\"\n\nIn the evening Max is tired. He sleeps next to Tom's bed."
+  },
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה צבע הכלב מקס?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חום"
+        },
+        {
+          "id": "b",
+          "text": "שחור"
+        },
+        {
+          "id": "c",
+          "text": "לבן"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "a little brown dog = כלב קטן וחום."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "לאן טום ומקס הולכים כל בוקר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לבית הספר"
+        },
+        {
+          "id": "b",
+          "text": "לפארק"
+        },
+        {
+          "id": "c",
+          "text": "לים"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Every morning Tom and Max go to the park."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מקס אוהב לתפוס?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מקל"
+        },
+        {
+          "id": "b",
+          "text": "כדור אדום"
+        },
+        {
+          "id": "c",
+          "text": "חתול"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Max likes to run and catch a red ball."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "את מי מקס ראה מתחת לעץ?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ציפור"
+        },
+        {
+          "id": "b",
+          "text": "ילד"
+        },
+        {
+          "id": "c",
+          "text": "חתול"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "Max saw a cat under a tree."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה החתול עשה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "טיפס על העץ"
+        },
+        {
+          "id": "b",
+          "text": "ברח הביתה"
+        },
+        {
+          "id": "c",
+          "text": "נבח"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "the cat climbed up the tree = החתול טיפס על העץ."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "In the evening Max is tired. מה פירוש tired?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "רעב"
+        },
+        {
+          "id": "b",
+          "text": "עייף"
+        },
+        {
+          "id": "c",
+          "text": "שמח"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "tired = עייף."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה נכון לפי הסיפור?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "טום צחק"
+        },
+        {
+          "id": "b",
+          "text": "מקס ישן ליד המיטה של טום"
+        },
+        {
+          "id": "c",
+          "text": "החתול נבח"
+        },
+        {
+          "id": "d",
+          "text": "מקס כלב גדול ושחור"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "Tom laughed, ו-Max sleeps next to Tom's bed. החתול לא נבח, ומקס קטן וחום."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "open_words",
+      "prompt": {
+        "text": "Write 2 colors from the story."
+      },
+      "count": 2,
+      "accept": [
+        "brown",
+        "red"
+      ],
+      "explanation": {
+        "he": "הצבעים בסיפור: brown (חום) ו-red (אדום)."
+      }
+    }
+  ]
+}

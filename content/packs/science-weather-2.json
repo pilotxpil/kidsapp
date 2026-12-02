@@ -1,0 +1,226 @@
+{
+  "id": "science-weather-2",
+  "version": 1,
+  "title": {
+    "he": "מזג אוויר",
+    "en": "Weather"
+  },
+  "category": "science",
+  "kind": "quiz",
+  "grade": 2,
+  "tags": [
+    "science",
+    "weather",
+    "grade-2"
+  ],
+  "defaultPoints": 6,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה יורד מהעננים ביום גשום?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חול"
+        },
+        {
+          "id": "b",
+          "text": "גשם"
+        },
+        {
+          "id": "c",
+          "text": "עלים"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "מהעננים יורדות טיפות גשם."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה כדאי ללבוש ביום גשום?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מעיל ומגפיים"
+        },
+        {
+          "id": "b",
+          "text": "בגד ים"
+        },
+        {
+          "id": "c",
+          "text": "סנדלים"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "מעיל ומגפיים שומרים עלינו יבשים."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מודד מדחום?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "כמה גשם ירד"
+        },
+        {
+          "id": "b",
+          "text": "כמה חם או קר"
+        },
+        {
+          "id": "c",
+          "text": "כמה חזקה הרוח"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "מדחום מודד טמפרטורה: כמה חם או קר."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כשמים קופאים, למה הם הופכים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לקרח"
+        },
+        {
+          "id": "b",
+          "text": "לאדים"
+        },
+        {
+          "id": "c",
+          "text": "לחול"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "מים שקופאים הופכים לקרח."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה רואים לפעמים בשמיים כשהשמש יוצאת בזמן גשם?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ירח מלא"
+        },
+        {
+          "id": "b",
+          "text": "קשת בענן"
+        },
+        {
+          "id": "c",
+          "text": "כוכב נופל"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כשהשמש מאירה על טיפות גשם נוצרת קשת בענן."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה עוזר לעפיפון לעוף?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הגשם"
+        },
+        {
+          "id": "b",
+          "text": "הרוח"
+        },
+        {
+          "id": "c",
+          "text": "השלג"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "הרוח דוחפת את העפיפון למעלה."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה כדאי לעשות ביום חם מאוד?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לשתות הרבה מים"
+        },
+        {
+          "id": "b",
+          "text": "לחבוש כובע"
+        },
+        {
+          "id": "c",
+          "text": "ללבוש מעיל חורף"
+        },
+        {
+          "id": "d",
+          "text": "לשבת בשמש בצהריים הרבה זמן"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "ביום חם שותים הרבה וחובשים כובע. מעיל ושמש בצהריים מחממים עוד יותר."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזו עונה יורד בישראל הכי הרבה גשם?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "בקיץ"
+        },
+        {
+          "id": "b",
+          "text": "בחורף"
+        },
+        {
+          "id": "c",
+          "text": "באביב"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "רוב הגשם בישראל יורד בחורף."
+      }
+    }
+  ]
+}

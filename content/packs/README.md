@@ -18,7 +18,7 @@ Set optional `"grade": 4` (כיתה) for parent filtering.
 
 Parents browse the catalog in the app (**לימוד** tab) with search and grade/category filters, then assign packs to kids.
 
-Kids only see packs assigned to them.
+Kids with no assigned packs see the whole library. Once a parent assigns packs, the kid sees only those until all of them are finished; then the rest of the library at the kid's grade (±1) opens up too, and the parents get a push.
 
 ## Example
 

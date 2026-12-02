@@ -1,0 +1,227 @@
+{
+  "id": "math-geometry-4",
+  "version": 1,
+  "title": {
+    "he": "זוויות ומצולעים",
+    "en": "Angles and polygons"
+  },
+  "category": "math",
+  "kind": "quiz",
+  "grade": 4,
+  "tags": [
+    "math",
+    "geometry",
+    "grade-4"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה צלעות יש למשושה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "8"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "משושה: שש צלעות."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו זווית נמצאת בפינה של דף רגיל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חדה"
+        },
+        {
+          "id": "b",
+          "text": "ישרה"
+        },
+        {
+          "id": "c",
+          "text": "קהה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "הפינה של דף היא זווית ישרה, 90 מעלות."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך נקראת זווית קטנה מזווית ישרה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חדה"
+        },
+        {
+          "id": "b",
+          "text": "קהה"
+        },
+        {
+          "id": "c",
+          "text": "שטוחה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "זווית קטנה מ-90 מעלות נקראת חדה."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זוויות ישרות יש למלבן?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "לכל אחת מארבע הפינות של מלבן יש זווית ישרה."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה נכון לגבי משולש שווה צלעות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "כל שלוש הצלעות שוות"
+        },
+        {
+          "id": "b",
+          "text": "תמיד יש לו זווית ישרה"
+        },
+        {
+          "id": "c",
+          "text": "יש לו ארבע צלעות"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "במשולש שווה צלעות כל הצלעות שוות באורכן."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה מעלות יש בזווית ישרה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "45"
+        },
+        {
+          "id": "b",
+          "text": "90"
+        },
+        {
+          "id": "c",
+          "text": "180"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "זווית ישרה היא 90 מעלות."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "לאיזה מצולע יש 8 צלעות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מחומש"
+        },
+        {
+          "id": "b",
+          "text": "משושה"
+        },
+        {
+          "id": "c",
+          "text": "מתומן"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "מתומן: שמונה צלעות, כמו תמרור עצור."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "לאילו צורות יש 4 צלעות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ריבוע"
+        },
+        {
+          "id": "b",
+          "text": "מלבן"
+        },
+        {
+          "id": "c",
+          "text": "משולש"
+        },
+        {
+          "id": "d",
+          "text": "מעוין"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "ריבוע, מלבן ומעוין הם מרובעים. למשולש יש 3 צלעות."
+      }
+    }
+  ]
+}

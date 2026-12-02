@@ -1,0 +1,230 @@
+{
+  "id": "language-roots-4",
+  "version": 1,
+  "title": {
+    "he": "שורשים ומשפחות מילים",
+    "en": "Roots and word families"
+  },
+  "category": "language",
+  "kind": "quiz",
+  "grade": 4,
+  "tags": [
+    "language",
+    "morphology",
+    "grade-4"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה השורש של המילה \"כותב\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "כ-ו-ת"
+        },
+        {
+          "id": "b",
+          "text": "כ-ת-ב"
+        },
+        {
+          "id": "c",
+          "text": "ו-ת-ב"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כותב, כתב, מכתב: כולן מהשורש כ-ת-ב."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו מילה שייכת למשפחה של \"ספר\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ספל"
+        },
+        {
+          "id": "b",
+          "text": "ספרייה"
+        },
+        {
+          "id": "c",
+          "text": "ספה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ספרייה באה מהשורש ס-פ-ר. ספל וספה הן מילים אחרות."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה השורש של המילה \"משחק\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ש-ח-ק"
+        },
+        {
+          "id": "b",
+          "text": "מ-ש-ח"
+        },
+        {
+          "id": "c",
+          "text": "ח-ק-מ"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "משחק, שחקן, שחקנית: השורש הוא ש-ח-ק."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו מילה לא שייכת למשפחה של ל-מ-ד?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "תלמיד"
+        },
+        {
+          "id": "b",
+          "text": "מלמד"
+        },
+        {
+          "id": "c",
+          "text": "לימון"
+        },
+        {
+          "id": "d",
+          "text": "למידה"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "לימון לא בא מהשורש ל-מ-ד, למרות שהוא מתחיל באותן אותיות."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו מילה באה מהשורש ר-ק-ד?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "רקמה"
+        },
+        {
+          "id": "b",
+          "text": "רקדנית"
+        },
+        {
+          "id": "c",
+          "text": "רקיק"
+        },
+        {
+          "id": "d",
+          "text": "רכבת"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "רקדנית רוקדת: השורש ר-ק-ד."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה השורש של המילה \"נסיעה\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "נ-ס-ע"
+        },
+        {
+          "id": "b",
+          "text": "ס-י-ע"
+        },
+        {
+          "id": "c",
+          "text": "נ-ס-י"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "נסיעה, נוסע, מסע: השורש נ-ס-ע."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו מילים באות מהשורש כ-ת-ב?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מכתב"
+        },
+        {
+          "id": "b",
+          "text": "כתובת"
+        },
+        {
+          "id": "c",
+          "text": "כתף"
+        },
+        {
+          "id": "d",
+          "text": "כיתה"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "מכתב וכתובת מהשורש כ-ת-ב. כתף וכיתה לא."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "open_words",
+      "prompt": {
+        "text": "כתבו 3 מילים מהשורש ש-מ-ר."
+      },
+      "count": 3,
+      "accept": [
+        "שומר|שמר|שומרת",
+        "שמירה",
+        "משמר",
+        "שמור|שמורה",
+        "משמרת",
+        "לשמור",
+        "נשמר|נשמרת",
+        "שמרן|שמרנית"
+      ],
+      "explanation": {
+        "he": "למשל: שומר, שמירה, משמר, משמרת, שמור, לשמור."
+      }
+    }
+  ]
+}

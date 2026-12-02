@@ -1,0 +1,224 @@
+{
+  "id": "english-reading-robot-5",
+  "version": 1,
+  "title": {
+    "he": "אנגלית — הרובוט של שרה",
+    "en": "Sara's Robot"
+  },
+  "category": "english",
+  "kind": "reading",
+  "grade": 5,
+  "tags": [
+    "english",
+    "reading",
+    "grade-5"
+  ],
+  "defaultPoints": 8,
+  "passageTitle": {
+    "he": "Sara's Robot"
+  },
+  "passage": {
+    "he": "Sara built a small robot for the school science fair. The robot could walk, turn left and right, and say \"Hello!\" in a funny voice.\n\nOn the morning of the fair, the robot did not move. Sara was worried. Her friend Ben looked inside and found a loose wire. Together they fixed it with tape.\n\nWhen the judges came, the robot walked to them and said \"Hello!\" Everybody laughed. Sara did not win first prize, but she won the prize for the most creative project."
+  },
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה בנתה שרה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מכונית"
+        },
+        {
+          "id": "b",
+          "text": "רובוט קטן"
+        },
+        {
+          "id": "c",
+          "text": "מטוס"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Sara built a small robot."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה הרובוט ידע לעשות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ללכת, לפנות ולהגיד Hello"
+        },
+        {
+          "id": "b",
+          "text": "לעוף"
+        },
+        {
+          "id": "c",
+          "text": "לבשל"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "The robot could walk, turn left and right, and say \"Hello!\""
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה קרה בבוקר של התערוכה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הרובוט לא זז"
+        },
+        {
+          "id": "b",
+          "text": "הרובוט נשבר לחתיכות"
+        },
+        {
+          "id": "c",
+          "text": "שרה איחרה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "On the morning of the fair, the robot did not move."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "Sara was worried. מה פירוש worried?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שמחה"
+        },
+        {
+          "id": "b",
+          "text": "מודאגת"
+        },
+        {
+          "id": "c",
+          "text": "עייפה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "worried = מודאגת."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מצא בן בתוך הרובוט?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "סוללה חדשה"
+        },
+        {
+          "id": "b",
+          "text": "חוט רופף"
+        },
+        {
+          "id": "c",
+          "text": "בורג"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "Ben found a loose wire = חוט רופף."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "במה תיקנו את הרובוט?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "בדבק"
+        },
+        {
+          "id": "b",
+          "text": "בסלוטייפ"
+        },
+        {
+          "id": "c",
+          "text": "במסמר"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "They fixed it with tape."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "באיזה פרס זכתה שרה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "במקום הראשון"
+        },
+        {
+          "id": "b",
+          "text": "בפרס על הפרויקט היצירתי ביותר"
+        },
+        {
+          "id": "c",
+          "text": "היא לא זכתה בכלום"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "She won the prize for the most creative project."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "open_words",
+      "prompt": {
+        "text": "Write 2 action words (verbs) from the story."
+      },
+      "count": 2,
+      "accept": [
+        "built|build",
+        "walk|walked",
+        "turn",
+        "say|said",
+        "move",
+        "looked|look",
+        "found|find",
+        "fixed|fix",
+        "came|come",
+        "laughed|laugh",
+        "won|win"
+      ],
+      "explanation": {
+        "he": "למשל: built, walked, found, fixed, laughed, won."
+      }
+    }
+  ]
+}

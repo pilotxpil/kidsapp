@@ -1,0 +1,231 @@
+{
+  "id": "language-gender-number-3",
+  "version": 1,
+  "title": {
+    "he": "זכר ונקבה, יחיד ורבים",
+    "en": "Gender and number"
+  },
+  "category": "language",
+  "kind": "quiz",
+  "grade": 3,
+  "tags": [
+    "language",
+    "grammar",
+    "grade-3"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך אומרים \"ילד\" בלשון נקבה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ילדים"
+        },
+        {
+          "id": "b",
+          "text": "ילדה"
+        },
+        {
+          "id": "c",
+          "text": "ילדות"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ילד בזכר, ילדה בנקבה."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה צורת הרבים של \"ספר\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ספרות"
+        },
+        {
+          "id": "b",
+          "text": "ספרים"
+        },
+        {
+          "id": "c",
+          "text": "ספרן"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ספר אחד, הרבה ספרים."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "השלימו: \"החתולים ___ חלב\"."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שותה"
+        },
+        {
+          "id": "b",
+          "text": "שותים"
+        },
+        {
+          "id": "c",
+          "text": "שותות"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "החתולים הם רבים בזכר, לכן: שותים."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו מילה היא בלשון נקבה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שולחן"
+        },
+        {
+          "id": "b",
+          "text": "כיסא"
+        },
+        {
+          "id": "c",
+          "text": "מנורה"
+        },
+        {
+          "id": "d",
+          "text": "ארון"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "אומרים \"מנורה אחת\", ולכן היא נקבה. שולחן, כיסא וארון הם זכר."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "השלימו: \"שני ___\"."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ילדים"
+        },
+        {
+          "id": "b",
+          "text": "ילדות"
+        },
+        {
+          "id": "c",
+          "text": "ילדה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "שני ילדים, שתי ילדות."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה צורת הרבים של \"שמלה\"?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שמלים"
+        },
+        {
+          "id": "b",
+          "text": "שמלות"
+        },
+        {
+          "id": "c",
+          "text": "שמלה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "שמלה אחת, הרבה שמלות."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו מילים כתובות ברבים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "עצים"
+        },
+        {
+          "id": "b",
+          "text": "פרחים"
+        },
+        {
+          "id": "c",
+          "text": "ציפור"
+        },
+        {
+          "id": "d",
+          "text": "בתים"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "עצים, פרחים ובתים הם רבים. ציפור היא יחידה."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך אומרים \"רופא\" בלשון נקבה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "רופאות"
+        },
+        {
+          "id": "b",
+          "text": "רופאה"
+        },
+        {
+          "id": "c",
+          "text": "רופאים"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "רופא בזכר, רופאה בנקבה."
+      }
+    }
+  ]
+}

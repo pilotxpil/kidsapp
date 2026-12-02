@@ -1,0 +1,226 @@
+{
+  "id": "science-senses-1",
+  "version": 1,
+  "title": {
+    "he": "חמשת החושים",
+    "en": "The five senses"
+  },
+  "category": "science",
+  "kind": "quiz",
+  "grade": 1,
+  "tags": [
+    "science",
+    "body",
+    "grade-1"
+  ],
+  "defaultPoints": 6,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בעזרת מה אנחנו רואים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "העיניים"
+        },
+        {
+          "id": "b",
+          "text": "האוזניים"
+        },
+        {
+          "id": "c",
+          "text": "האף"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "רואים בעזרת העיניים."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בעזרת מה אנחנו שומעים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הידיים"
+        },
+        {
+          "id": "b",
+          "text": "האוזניים"
+        },
+        {
+          "id": "c",
+          "text": "הלשון"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "שומעים בעזרת האוזניים."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בעזרת מה מריחים פרח?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הלשון"
+        },
+        {
+          "id": "b",
+          "text": "העיניים"
+        },
+        {
+          "id": "c",
+          "text": "האף"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "מריחים בעזרת האף."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בעזרת מה טועמים לימון חמוץ?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הלשון"
+        },
+        {
+          "id": "b",
+          "text": "האוזן"
+        },
+        {
+          "id": "c",
+          "text": "הברך"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "טועמים בעזרת הלשון."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך אפשר לדעת שקרח קר בלי להסתכל עליו?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "מקשיבים לו"
+        },
+        {
+          "id": "b",
+          "text": "נוגעים בו"
+        },
+        {
+          "id": "c",
+          "text": "מריחים אותו"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "חוש המישוש מספר לנו אם משהו חם או קר."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "הטלפון מצלצל בחדר אחר. איזה חוש עוזר לנו לדעת את זה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "שמיעה"
+        },
+        {
+          "id": "b",
+          "text": "ראייה"
+        },
+        {
+          "id": "c",
+          "text": "טעם"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "את הצלצול שומעים, גם כשלא רואים את הטלפון."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה אפשר להרגיש בעזרת חוש המישוש?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "אם משהו חם או קר"
+        },
+        {
+          "id": "b",
+          "text": "אם משהו רך או קשה"
+        },
+        {
+          "id": "c",
+          "text": "איזה צבע יש לו"
+        },
+        {
+          "id": "d",
+          "text": "איזה צליל הוא משמיע"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "במישוש מרגישים חום, קור, רכות וקשיות. צבע רואים, וצליל שומעים."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה חושים יש לנו?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "יש לנו חמישה חושים: ראייה, שמיעה, ריח, טעם ומישוש."
+      }
+    }
+  ]
+}

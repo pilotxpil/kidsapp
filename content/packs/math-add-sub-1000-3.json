@@ -1,0 +1,254 @@
+{
+  "id": "math-add-sub-1000-3",
+  "version": 1,
+  "title": {
+    "he": "חיבור וחיסור עד 1000",
+    "en": "Adding and subtracting to 1000"
+  },
+  "category": "math",
+  "kind": "quiz",
+  "grade": 3,
+  "tags": [
+    "math",
+    "arithmetic",
+    "grade-3"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 345 + 120?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "455"
+        },
+        {
+          "id": "b",
+          "text": "465"
+        },
+        {
+          "id": "c",
+          "text": "475"
+        },
+        {
+          "id": "d",
+          "text": "565"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "300 + 100 = 400, 45 + 20 = 65, ביחד 465."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 600 − 250?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "250"
+        },
+        {
+          "id": "b",
+          "text": "300"
+        },
+        {
+          "id": "c",
+          "text": "350"
+        },
+        {
+          "id": "d",
+          "text": "450"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "600 − 200 = 400, ועוד פחות 50: 350."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 199 + 1?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "190"
+        },
+        {
+          "id": "b",
+          "text": "200"
+        },
+        {
+          "id": "c",
+          "text": "210"
+        },
+        {
+          "id": "d",
+          "text": "1100"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "199 ועוד 1 זה 200."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "בספרייה היו 830 ספרים. הושאלו 230. כמה ספרים נשארו?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "500"
+        },
+        {
+          "id": "b",
+          "text": "600"
+        },
+        {
+          "id": "c",
+          "text": "610"
+        },
+        {
+          "id": "d",
+          "text": "1060"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "830 − 230 = 600."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה מספר הכי גדול?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "709"
+        },
+        {
+          "id": "b",
+          "text": "790"
+        },
+        {
+          "id": "c",
+          "text": "779"
+        },
+        {
+          "id": "d",
+          "text": "97"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "לכולם מלבד 97 יש 7 מאות; אחר כך משווים עשרות: 9 עשרות ב-790 הן הכי הרבה."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "עגלו את 468 למאה הקרובה."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "400"
+        },
+        {
+          "id": "b",
+          "text": "460"
+        },
+        {
+          "id": "c",
+          "text": "470"
+        },
+        {
+          "id": "d",
+          "text": "500"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "he": "ספרת העשרות היא 6, יותר מ-5, ולכן מעגלים למעלה: 500."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "כמה זה 1000 − 1?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "900"
+        },
+        {
+          "id": "b",
+          "text": "999"
+        },
+        {
+          "id": "c",
+          "text": "1001"
+        },
+        {
+          "id": "d",
+          "text": "99"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "המספר שלפני 1000 הוא 999."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו תרגילים שווים ל-500?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "250 + 250"
+        },
+        {
+          "id": "b",
+          "text": "600 − 100"
+        },
+        {
+          "id": "c",
+          "text": "450 + 100"
+        },
+        {
+          "id": "d",
+          "text": "1000 − 400"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "250 + 250 = 500 ו-600 − 100 = 500. השניים האחרים שווים 550 ו-600."
+      }
+    }
+  ]
+}

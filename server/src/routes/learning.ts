@@ -108,6 +108,41 @@ async function getAssignedPackIds(kidId: string): Promise<string[]> {
   return rows.map((r) => r.packId);
 }
 
+/** A pack written for the kid's grade or one next to it (packs without a grade fit everyone). */
+function fitsKidGrade(pack: LearningPack, grade?: number | null): boolean {
+  return !grade || !pack.grade || Math.abs(pack.grade - grade) <= 1;
+}
+
+type PackAccess = {
+  /** null = every pack in the family's library. */
+  allowed: Set<string> | null;
+  assignedIds: string[];
+  /** Every assigned pack is finished, so the rest of the library at the kid's level opened up. */
+  libraryOpened: boolean;
+};
+
+/**
+ * Which packs a kid may see and play. No assignments: the whole library. With assignments: only
+ * those — until the kid has finished all of them; then the packs at their grade (±1) open too, so
+ * a kid who did everything they were given never runs out of things to learn.
+ */
+async function kidPackAccess(kid: { _id: unknown; familyId: unknown; grade?: number }, library?: LearningPack[]): Promise<PackAccess> {
+  const kidId = String(kid._id);
+  const assignedIds = await getAssignedPackIds(kidId);
+  if (!assignedIds.length) return { allowed: null, assignedIds, libraryOpened: false };
+  const packs = library ?? (await loadAllPacksForFamily(String(kid.familyId)));
+  const assigned = packs.filter((p) => assignedIds.includes(p.id));
+  const progress = await LearningProgress.find({ kidId, packId: { $in: assigned.map((p) => p.id) } });
+  const finished = assigned.every((p) => {
+    const row = progress.find((r) => r.packId === p.id);
+    return !!row && (row.completedActivityIds.length >= p.activities.length || !!row.completedAt);
+  });
+  if (!finished) return { allowed: new Set(assignedIds), assignedIds, libraryOpened: false };
+  const allowed = new Set(assignedIds);
+  for (const p of packs) if (fitsKidGrade(p, kid.grade)) allowed.add(p.id);
+  return { allowed, assignedIds, libraryOpened: true };
+}
+
 router.get('/catalog', authenticate, requireParent, async (req: Request, res: Response) => {
   try {
     const search = typeof req.query.search === 'string' ? req.query.search : undefined;
@@ -533,11 +568,10 @@ router.get('/packs', authenticate, async (req: Request, res: Response) => {
     const kid = await ensureKidAccess(req, res, targetKidId);
     if (!kid) return;
 
-    const assignedIds = await getAssignedPackIds(kid._id.toString());
     let packs = await loadAllPacksForFamily(kid.familyId.toString());
-
-    if (assignedIds.length > 0) {
-      const allowed = new Set(assignedIds);
+    const access = await kidPackAccess(kid, packs);
+    if (access.allowed) {
+      const allowed = access.allowed;
       packs = packs.filter((p) => allowed.has(p.id));
     }
 
@@ -555,7 +589,8 @@ router.get('/packs', authenticate, async (req: Request, res: Response) => {
       packs: packs.map((pack) =>
         packToSummary(pack, progressMap.get(pack.id), settingsByPack.get(pack.id))
       ),
-      assignedOnly: assignedIds.length > 0,
+      assignedOnly: access.assignedIds.length > 0 && !access.libraryOpened,
+      libraryOpened: access.libraryOpened,
     });
   } catch (err) {
     console.error(err);
@@ -579,8 +614,8 @@ router.get('/packs/:packId', authenticate, async (req: Request, res: Response) =
       return res.status(404).json({ error: 'חבילת לימוד לא נמצאה' });
     }
 
-    const assignedIds = await getAssignedPackIds(kid._id.toString());
-    if (assignedIds.length > 0 && !assignedIds.includes(packId)) {
+    const access = await kidPackAccess(kid);
+    if (access.allowed && !access.allowed.has(packId)) {
       return res.status(403).json({ error: 'חבילה זו לא שויכה אליך' });
     }
 
@@ -637,8 +672,8 @@ router.post('/packs/:packId/check', authenticate, requireKid, async (req: Reques
       return res.status(404).json({ error: 'ילד לא נמצא' });
     }
 
-    const assignedIds = await getAssignedPackIds(kid._id.toString());
-    if (assignedIds.length > 0 && !assignedIds.includes(packId)) {
+    const access = await kidPackAccess(kid);
+    if (access.allowed && !access.allowed.has(packId)) {
       return res.status(403).json({ error: 'חבילה זו לא שויכה אליך' });
     }
 
@@ -749,6 +784,14 @@ router.post('/packs/:packId/check', authenticate, requireKid, async (req: Reques
       if (packJustCompleted) {
         const { completeHomeworkForPack } = await import('../services/homework');
         await completeHomeworkForPack(kid._id.toString(), kid.familyId.toString(), packId);
+        // That was the last assigned pack: tell the parents (the library has just opened up).
+        if (access.assignedIds.includes(packId) && !access.libraryOpened) {
+          const after = await kidPackAccess(kid);
+          if (after.libraryOpened) {
+            const { pushLearningAllDone } = await import('../services/push');
+            pushLearningAllDone(kid.familyId.toString(), kid.displayName);
+          }
+        }
       }
     }
 

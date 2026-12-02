@@ -1,0 +1,226 @@
+{
+  "id": "general-manners-1",
+  "version": 1,
+  "title": {
+    "he": "נימוס וחברות",
+    "en": "Manners and friendship"
+  },
+  "category": "general",
+  "kind": "quiz",
+  "grade": 1,
+  "tags": [
+    "general",
+    "values",
+    "grade-1"
+  ],
+  "defaultPoints": 6,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה אומרים כשמקבלים מתנה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "תודה"
+        },
+        {
+          "id": "b",
+          "text": "סליחה"
+        },
+        {
+          "id": "c",
+          "text": "לילה טוב"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "כשמקבלים משהו אומרים תודה."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה אומרים כשמבקשים משהו?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "די"
+        },
+        {
+          "id": "b",
+          "text": "בבקשה"
+        },
+        {
+          "id": "c",
+          "text": "שוב"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "בקשה מנומסת מתחילה או נגמרת ב\"בבקשה\"."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "דרכת בטעות על הרגל של חבר. מה אומרים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "תודה"
+        },
+        {
+          "id": "b",
+          "text": "בתיאבון"
+        },
+        {
+          "id": "c",
+          "text": "סליחה"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "כשפוגעים במישהו בטעות מבקשים סליחה."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה אומרים לפני שמתחילים לאכול?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "בתיאבון"
+        },
+        {
+          "id": "b",
+          "text": "מזל טוב"
+        },
+        {
+          "id": "c",
+          "text": "להתראות"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "מאחלים בתיאבון לפני הארוחה."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "חבר נפל ונפגע. מה כדאי לעשות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לצחוק עליו"
+        },
+        {
+          "id": "b",
+          "text": "לעזור לו ולקרוא למבוגר"
+        },
+        {
+          "id": "c",
+          "text": "ללכת משם"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "עוזרים לחבר וקוראים למבוגר שיבדוק אותו."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה עושים כשמישהו אחר מדבר?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "צועקים חזק יותר"
+        },
+        {
+          "id": "b",
+          "text": "מקשיבים ומחכים לתור שלנו"
+        },
+        {
+          "id": "c",
+          "text": "מפריעים לו"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "מקשיבים עד הסוף, ואז מדברים."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "select_all",
+      "prompt": {
+        "text": "מה עוזר לשמור על חברות טובה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לשתף במשחקים"
+        },
+        {
+          "id": "b",
+          "text": "לעזור כשצריך"
+        },
+        {
+          "id": "c",
+          "text": "להעליב"
+        },
+        {
+          "id": "d",
+          "text": "לחטוף צעצועים"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "he": "שיתוף ועזרה מחזקים חברות. העלבה וחטיפה פוגעות בה."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה אומרים לחבר ביום ההולדת שלו?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "רפואה שלמה"
+        },
+        {
+          "id": "b",
+          "text": "מזל טוב"
+        },
+        {
+          "id": "c",
+          "text": "לילה טוב"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ביום הולדת מאחלים מזל טוב."
+      }
+    }
+  ]
+}

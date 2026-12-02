@@ -1,0 +1,227 @@
+{
+  "id": "general-israel-map-3",
+  "version": 1,
+  "title": {
+    "he": "מכירים את ישראל",
+    "en": "Getting to know Israel"
+  },
+  "category": "general",
+  "kind": "quiz",
+  "grade": 3,
+  "tags": [
+    "general",
+    "geography",
+    "grade-3"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת ישראל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "תל אביב"
+        },
+        {
+          "id": "b",
+          "text": "ירושלים"
+        },
+        {
+          "id": "c",
+          "text": "חיפה"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "ירושלים היא בירת ישראל."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזה ים נמצא לאורך החוף המערבי של ישראל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ים המלח"
+        },
+        {
+          "id": "b",
+          "text": "הים התיכון"
+        },
+        {
+          "id": "c",
+          "text": "ים סוף"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "כל החוף המערבי של ישראל פונה לים התיכון."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איזו עיר נמצאת בדרום, על חוף ים סוף?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "אילת"
+        },
+        {
+          "id": "b",
+          "text": "צפת"
+        },
+        {
+          "id": "c",
+          "text": "נהריה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "אילת היא העיר הדרומית ביותר, על חוף ים סוף."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מה מיוחד בים המלח?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "המים מלוחים מאוד ואפשר לצוף בקלות"
+        },
+        {
+          "id": "b",
+          "text": "יש בו הכי הרבה דגים"
+        },
+        {
+          "id": "c",
+          "text": "הוא קופא בחורף"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "בים המלח יש כל כך הרבה מלח שהגוף צף כמעט בלי מאמץ."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך נקרא האגם הגדול של מים מתוקים בצפון ישראל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ים המלח"
+        },
+        {
+          "id": "b",
+          "text": "הכנרת"
+        },
+        {
+          "id": "c",
+          "text": "הים התיכון"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "הכנרת היא אגם של מים מתוקים, ומכונה גם ים כנרת."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "איך נקרא המדבר הגדול בדרום ישראל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הנגב"
+        },
+        {
+          "id": "b",
+          "text": "הכרמל"
+        },
+        {
+          "id": "c",
+          "text": "הגליל"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "הנגב הוא המדבר בדרום. הכרמל הוא רכס הרים והגליל הוא אזור בצפון."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "על איזה הר בצפון יורד לפעמים שלג ואפשר לגלוש?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "הר תבור"
+        },
+        {
+          "id": "b",
+          "text": "הכרמל"
+        },
+        {
+          "id": "c",
+          "text": "החרמון"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "בחרמון יש אתר סקי, ובחורף יורד בו שלג."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו מהן ערים בישראל?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "חיפה"
+        },
+        {
+          "id": "b",
+          "text": "באר שבע"
+        },
+        {
+          "id": "c",
+          "text": "פריז"
+        },
+        {
+          "id": "d",
+          "text": "נתניה"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "חיפה, באר שבע ונתניה בישראל. פריז היא בירת צרפת."
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "id": "general-world-capitals-6",
+  "version": 1,
+  "title": {
+    "he": "בירות ומדינות",
+    "en": "Capitals of the world"
+  },
+  "category": "general",
+  "kind": "quiz",
+  "grade": 6,
+  "tags": [
+    "general",
+    "geography",
+    "grade-6"
+  ],
+  "defaultPoints": 8,
+  "activities": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת צרפת?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ליון"
+        },
+        {
+          "id": "b",
+          "text": "פריז"
+        },
+        {
+          "id": "c",
+          "text": "מרסיי"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "פריז היא בירת צרפת."
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת איטליה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "רומא"
+        },
+        {
+          "id": "b",
+          "text": "מילאנו"
+        },
+        {
+          "id": "c",
+          "text": "ונציה"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "רומא היא בירת איטליה."
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת יפן?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "אוסקה"
+        },
+        {
+          "id": "b",
+          "text": "טוקיו"
+        },
+        {
+          "id": "c",
+          "text": "קיוטו"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "טוקיו היא בירת יפן."
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת מצרים?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "אלכסנדריה"
+        },
+        {
+          "id": "b",
+          "text": "קהיר"
+        },
+        {
+          "id": "c",
+          "text": "לוקסור"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "קהיר היא בירת מצרים."
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת בריטניה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "לונדון"
+        },
+        {
+          "id": "b",
+          "text": "מנצ׳סטר"
+        },
+        {
+          "id": "c",
+          "text": "ליברפול"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "he": "לונדון היא בירת בריטניה."
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת ארצות הברית?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ניו יורק"
+        },
+        {
+          "id": "b",
+          "text": "וושינגטון"
+        },
+        {
+          "id": "c",
+          "text": "לוס אנג׳לס"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "he": "הבירה היא וושינגטון הבירה (Washington, D.C.), לא ניו יורק."
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": {
+        "text": "מהי בירת אוסטרליה?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "סידני"
+        },
+        {
+          "id": "b",
+          "text": "מלבורן"
+        },
+        {
+          "id": "c",
+          "text": "קנברה"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "he": "הבירה היא קנברה, למרות שסידני היא העיר הגדולה ביותר."
+      }
+    },
+    {
+      "id": "q8",
+      "type": "select_all",
+      "prompt": {
+        "text": "אילו מהערים הן בירות של מדינות?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "ברלין"
+        },
+        {
+          "id": "b",
+          "text": "מדריד"
+        },
+        {
+          "id": "c",
+          "text": "ברצלונה"
+        },
+        {
+          "id": "d",
+          "text": "אתונה"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "he": "ברלין (גרמניה), מדריד (ספרד) ואתונה (יוון) הן בירות. ברצלונה היא עיר בספרד."
+      }
+    }
+  ]
+}
