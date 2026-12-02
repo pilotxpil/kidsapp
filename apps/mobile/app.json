@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "com.kidsapp.quest",
-      "versionCode": 33,
+      "versionCode": 34,
       "softwareKeyboardLayoutMode": "resize",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
