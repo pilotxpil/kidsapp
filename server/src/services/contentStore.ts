@@ -45,6 +45,8 @@ function toRiddle(d: InstanceType<typeof ContentRiddle>): DailyRiddleEntry {
     choices: d.choices,
     ...(d.minGrade ? { minGrade: d.minGrade } : {}),
     ...(d.maxGrade ? { maxGrade: d.maxGrade } : {}),
+    ...(d.event ? { event: d.event } : {}),
+    ...(d.champion ? { champion: true } : {}),
   };
 }
 
@@ -99,12 +101,28 @@ export async function startContentStore(refreshMs = 120_000): Promise<void> {
   timer.unref?.();
 }
 
-/** Active riddles of a track that fit the kid's grade (riddles without a grade range fit everyone). */
+function fitGrade(list: DailyRiddleEntry[], grade?: number | null): DailyRiddleEntry[] {
+  if (!grade) return list;
+  const fit = list.filter((r) => (!r.minGrade || grade >= r.minGrade) && (!r.maxGrade || grade <= r.maxGrade));
+  return fit.length ? fit : list;
+}
+
+/**
+ * Active riddles of a track that fit the kid's grade (riddles without a grade range fit everyone).
+ * Seasonal riddles are left out: they are only picked through eventRiddlesFor while their event runs.
+ */
 export function riddlesFor(track: RiddleTrack, grade?: number | null): DailyRiddleEntry[] {
-  const all = snap.riddles.filter((r) => r.track === track);
-  if (!grade) return all;
-  const fit = all.filter((r) => (!r.minGrade || grade >= r.minGrade) && (!r.maxGrade || grade <= r.maxGrade));
-  return fit.length ? fit : all;
+  return fitGrade(snap.riddles.filter((r) => r.track === track && !r.event), grade);
+}
+
+/** Active riddles of a seasonal event for one track, fitted to the grade. */
+export function eventRiddlesFor(event: string, track: RiddleTrack, grade?: number | null): DailyRiddleEntry[] {
+  return fitGrade(snap.riddles.filter((r) => r.track === track && r.event === event), grade);
+}
+
+/** Riddles marked as champion riddles (typed answers), both tracks, fitted to the grade. */
+export function championRiddlesFor(grade?: number | null): DailyRiddleEntry[] {
+  return fitGrade(snap.riddles.filter((r) => r.champion && !r.event), grade);
 }
 
 /** Includes deactivated riddles so a kid's already-pinned riddle still resolves. */

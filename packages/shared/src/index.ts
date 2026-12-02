@@ -2,6 +2,7 @@ export * from './learning';
 export * from './dailyWords';
 export * from './dailyRiddles';
 export * from './plans';
+export * from './play';
 import type { ParentDailyWordKid } from './dailyWords';
 import type { ParentDailyRiddleKid } from './dailyRiddles';
 
@@ -569,6 +570,7 @@ export type PushNotificationType =
   | 'tasks_incomplete_evening'
   | 'family_challenge_complete'
   | 'avatar_shop_gift'
+  | 'weekly_summary'
   | 'daily_word_claimed'
   | 'daily_word_ask'
   | 'daily_word_approved'

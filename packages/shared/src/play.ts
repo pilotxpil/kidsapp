@@ -1,0 +1,382 @@
+/**
+ * Kid "play" layer (2.5): sticker album, Piko the pet, the secret-word game, the daily mini lesson
+ * and the first-week quest. Server and app share these shapes and rules.
+ */
+import type { PublicLearningActivity } from './learning';
+
+// ---------------------------------------------------------------- stickers
+
+export type StickerRarity = 'common' | 'rare' | 'epic';
+
+export interface StickerDef {
+  id: string;
+  emoji: string;
+  name: string;
+  rarity: StickerRarity;
+}
+
+export interface StickerSetDef {
+  id: string;
+  title: string;
+  /** Cover emoji for the album tab. */
+  emoji: string;
+  /** Card color in the album. */
+  color: string;
+  /** Coins for completing the set (paid once). */
+  bonus: number;
+  /** Seasonal set: drops only while that riddle event runs (see RIDDLE_EVENTS). */
+  event?: string;
+  stickers: StickerDef[];
+}
+
+const set = (
+  id: string,
+  title: string,
+  emoji: string,
+  color: string,
+  stickers: Array<[string, string, StickerRarity]>,
+  extra: { bonus?: number; event?: string } = {}
+): StickerSetDef => ({
+  id,
+  title,
+  emoji,
+  color,
+  bonus: extra.bonus ?? 50,
+  ...(extra.event ? { event: extra.event } : {}),
+  stickers: stickers.map(([emoji, name, rarity], i) => ({ id: `${id}-${i + 1}`, emoji, name, rarity })),
+});
+
+export const STICKER_SETS: StickerSetDef[] = [
+  set('ocean', 'מתחת לים', '🐠', '#3EC7F4', [
+    ['🐠', 'דג טרופי', 'common'],
+    ['🐙', 'תמנון', 'common'],
+    ['🦀', 'סרטן', 'common'],
+    ['🐚', 'צדף', 'common'],
+    ['🪼', 'מדוזה', 'common'],
+    ['🐬', 'דולפין', 'rare'],
+    ['🦈', 'כריש', 'rare'],
+    ['🐳', 'לווייתן', 'epic'],
+  ]),
+  set('space', 'החלל', '🚀', '#7B61FF', [
+    ['🌙', 'ירח', 'common'],
+    ['⭐', 'כוכב', 'common'],
+    ['🪐', 'שבתאי', 'common'],
+    ['☄️', 'שביט', 'common'],
+    ['🛰️', 'לוויין', 'common'],
+    ['🚀', 'חללית', 'rare'],
+    ['👽', 'חייזר', 'rare'],
+    ['🌌', 'גלקסיה', 'epic'],
+  ]),
+  set('jungle', 'הג׳ונגל', '🦁', '#2DBE6C', [
+    ['🐒', 'קוף', 'common'],
+    ['🦜', 'תוכי', 'common'],
+    ['🐸', 'צפרדע', 'common'],
+    ['🐍', 'נחש', 'common'],
+    ['🐘', 'פיל', 'common'],
+    ['🐯', 'נמר', 'rare'],
+    ['🦁', 'אריה', 'rare'],
+    ['🦖', 'דינוזאור', 'epic'],
+  ]),
+  set('sweets', 'ארץ הממתקים', '🍭', '#FF6FB5', [
+    ['🍭', 'סוכרייה על מקל', 'common'],
+    ['🍩', 'דונאט', 'common'],
+    ['🧁', 'קאפקייק', 'common'],
+    ['🍪', 'עוגייה', 'common'],
+    ['🍦', 'גלידה', 'common'],
+    ['🍫', 'שוקולד', 'rare'],
+    ['🎂', 'עוגת יום הולדת', 'rare'],
+    ['🦄', 'חד־קרן מסוכר', 'epic'],
+  ]),
+  set('sports', 'אלופי הספורט', '⚽', '#FF8A3D', [
+    ['⚽', 'כדורגל', 'common'],
+    ['🏀', 'כדורסל', 'common'],
+    ['🎾', 'טניס', 'common'],
+    ['🏓', 'פינג־פונג', 'common'],
+    ['🛹', 'סקייטבורד', 'common'],
+    ['🥊', 'כפפת אגרוף', 'rare'],
+    ['🥇', 'מדליית זהב', 'rare'],
+    ['🏆', 'גביע האלופים', 'epic'],
+  ]),
+  set(
+    'hanukkah',
+    'חנוכה',
+    '🕎',
+    '#2F6BFF',
+    [
+      ['🕯️', 'נר', 'common'],
+      ['🍩', 'סופגנייה', 'common'],
+      ['🪙', 'מטבע שוקולד', 'common'],
+      ['🥔', 'לביבה', 'common'],
+      ['🫒', 'פך השמן', 'common'],
+      ['🛡️', 'מגן המכבים', 'rare'],
+      ['✨', 'נס גדול', 'rare'],
+      ['🕎', 'חנוכייה', 'epic'],
+    ],
+    { bonus: 80, event: 'hanukkah' }
+  ),
+];
+
+export const STICKER_BY_ID: Record<string, StickerDef & { setId: string }> = Object.fromEntries(
+  STICKER_SETS.flatMap((s) => s.stickers.map((st) => [st.id, { ...st, setId: s.id }]))
+);
+
+export const STICKER_RARITY_LABELS: Record<StickerRarity, string> = { common: 'רגילה', rare: 'נדירה', epic: 'אגדית' };
+
+/** Coins for a sticker the kid already has. */
+export const STICKER_DUPLICATE_COINS = 3;
+
+/** What earned the sticker; sets the odds (champion and quest drops are never common). */
+export type StickerSource = 'riddle' | 'word' | 'lesson' | 'champion' | 'quest';
+
+export interface StickerDrop {
+  stickerId: string;
+  setId: string;
+  emoji: string;
+  name: string;
+  rarity: StickerRarity;
+  isNew: boolean;
+  /** How many of this sticker the kid has now. */
+  count: number;
+  duplicateCoins?: number;
+  /** The drop finished a set: its bonus was paid. */
+  setCompleted?: { setId: string; title: string; bonus: number };
+}
+
+export interface AlbumSticker extends StickerDef {
+  count: number;
+}
+
+export interface AlbumSet {
+  id: string;
+  title: string;
+  emoji: string;
+  color: string;
+  bonus: number;
+  event?: string;
+  owned: number;
+  total: number;
+  complete: boolean;
+  stickers: AlbumSticker[];
+}
+
+export interface KidStickerAlbum {
+  sets: AlbumSet[];
+  owned: number;
+  total: number;
+}
+
+// ---------------------------------------------------------------- Piko the pet
+
+export interface PetStageDef {
+  stage: number;
+  name: string;
+  /** Pet XP needed to reach this stage. */
+  xp: number;
+}
+
+export const PET_STAGES: PetStageDef[] = [
+  { stage: 0, name: 'ביצה', xp: 0 },
+  { stage: 1, name: 'תינוק', xp: 30 },
+  { stage: 2, name: 'ילד', xp: 100 },
+  { stage: 3, name: 'גיבור', xp: 220 },
+  { stage: 4, name: 'אגדה', xp: 400 },
+];
+
+export const PET_FEED_COST = 10;
+export const PET_FEEDS_PER_DAY = 3;
+export const PET_MAX_NAME = 14;
+export const PET_DEFAULT_NAME = 'פיקו';
+
+/** Pet XP for each kind of daily success. */
+export const PET_XP = { feed: 8, play: 5, riddle: 6, word: 6, lesson: 6, champion: 10 } as const;
+export type PetXpSource = keyof typeof PET_XP;
+
+export type PetMood = 'happy' | 'hungry' | 'sad' | 'excited';
+
+export interface KidPet {
+  name: string;
+  stage: number;
+  stageName: string;
+  xp: number;
+  /** XP where the current stage started and where the next one starts (null at the last stage). */
+  stageXp: number;
+  nextStageXp: number | null;
+  fullness: number;
+  joy: number;
+  mood: PetMood;
+  feedCost: number;
+  feedsLeftToday: number;
+  canPlayToday: boolean;
+}
+
+export interface PetActionResult {
+  pet: KidPet;
+  /** Set when the action made the pet grow. */
+  grewTo?: number;
+  points?: number;
+  level?: number;
+  xp?: number;
+}
+
+export function petStageFor(xp: number): PetStageDef {
+  let current = PET_STAGES[0]!;
+  for (const s of PET_STAGES) if (xp >= s.xp) current = s;
+  return current;
+}
+
+// ---------------------------------------------------------------- secret word
+
+export const WORD_GAME_MAX_GUESSES = 6;
+/** After this many wrong guesses the example sentence (word masked) is shown. */
+export const WORD_GAME_HINT_AFTER = 3;
+
+export type WordMark = 'hit' | 'near' | 'miss';
+export type WordGameStatus = 'open' | 'won' | 'lost';
+
+export interface WordGuess {
+  letters: string[];
+  marks: WordMark[];
+}
+
+export interface KidWordGame {
+  date: string;
+  length: number;
+  definition: string;
+  /** Example sentence with the word masked; shown after WORD_GAME_HINT_AFTER misses. */
+  hint?: string;
+  guesses: WordGuess[];
+  maxGuesses: number;
+  status: WordGameStatus;
+  points: number;
+  /** Revealed when the game is over. */
+  word?: string;
+  example?: string;
+}
+
+const FINALS: Record<string, string> = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const TO_FINAL: Record<string, string> = { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' };
+
+/** Hebrew letters of a word with final forms folded (ם → מ); niqqud, geresh and spaces dropped. */
+export function wordLetters(word: string): string[] {
+  return [...word.replace(/[֑-ׇ]/g, '')]
+    .filter((ch) => /[א-ת]/.test(ch))
+    .map((ch) => FINALS[ch] ?? ch);
+}
+
+/** Display form of a letter row: the last letter takes its final shape. */
+export function withFinalLetter(letters: string[]): string[] {
+  if (!letters.length) return letters;
+  const out = [...letters];
+  const last = out[out.length - 1]!;
+  out[out.length - 1] = TO_FINAL[last] ?? last;
+  return out;
+}
+
+/** Wordle marks: exact letters first, then the remaining letters by count. */
+export function scoreWordGuess(secret: string[], guess: string[]): WordMark[] {
+  const marks: WordMark[] = guess.map(() => 'miss');
+  const left: Record<string, number> = {};
+  secret.forEach((ch, i) => {
+    if (guess[i] === ch) marks[i] = 'hit';
+    else left[ch] = (left[ch] ?? 0) + 1;
+  });
+  guess.forEach((ch, i) => {
+    if (marks[i] === 'hit') return;
+    if ((left[ch] ?? 0) > 0) {
+      marks[i] = 'near';
+      left[ch]! -= 1;
+    }
+  });
+  return marks;
+}
+
+// ---------------------------------------------------------------- daily lesson
+
+export const DAILY_LESSON_SIZE = 3;
+export const DAILY_LESSON_POINTS = 10;
+/** Extra coins per correct answer. */
+export const DAILY_LESSON_POINTS_PER_CORRECT = 5;
+
+export interface DailyLessonAnswer {
+  activityId: string;
+  correct: boolean;
+}
+
+export interface KidDailyLesson {
+  date: string;
+  packId: string;
+  packTitle: string;
+  packIcon: string;
+  activities: PublicLearningActivity[];
+  answers: DailyLessonAnswer[];
+  status: 'open' | 'done';
+  points: number;
+}
+
+export interface DailyLessonAnswerResult {
+  correct: boolean;
+  explanation?: string;
+  /** Correct option texts / words, for the feedback card. */
+  correctAnswer?: string;
+  lesson: KidDailyLesson;
+  /** Present when this answer finished the lesson. */
+  pointsAwarded?: number;
+  sticker?: StickerDrop;
+  points?: number;
+  level?: number;
+  xp?: number;
+}
+
+// ---------------------------------------------------------------- first-week quest
+
+export type WelcomeQuestStepId = 'gift' | 'riddle' | 'task' | 'word' | 'lesson' | 'pet' | 'stickers';
+
+export interface WelcomeQuestStepDef {
+  id: WelcomeQuestStepId;
+  title: string;
+  body: string;
+  emoji: string;
+  coins: number;
+}
+
+/** One new step unlocks each day; finishing all of them opens the chest. */
+export const WELCOME_QUEST_STEPS: WelcomeQuestStepDef[] = [
+  { id: 'gift', title: 'מתנה ראשונה', body: 'פתחו את הכוכב או סובבו את גלגל המזל', emoji: '🎁', coins: 20 },
+  { id: 'riddle', title: 'פותרי חידות', body: 'פתרו חידה יומית אחת', emoji: '🧩', coins: 20 },
+  { id: 'task', title: 'משימה ראשונה', body: 'סמנו משימה שעשיתם ושלחו להורה', emoji: '✅', coins: 25 },
+  { id: 'word', title: 'בלשי מילים', body: 'גלו את המילה הסודית', emoji: '🔤', coins: 25 },
+  { id: 'lesson', title: 'מוח חד', body: 'סיימו את השיעור היומי', emoji: '🧠', coins: 25 },
+  { id: 'pet', title: 'חבר חדש', body: 'האכילו את פיקו', emoji: '🐣', coins: 25 },
+  { id: 'stickers', title: 'אספנים', body: 'אספו 5 מדבקות שונות באלבום', emoji: '📒', coins: 30 },
+];
+
+export const WELCOME_QUEST_CHEST_COINS = 150;
+/** Kids whose account is older than this when they first open 2.5 don't get the quest. */
+export const WELCOME_QUEST_MAX_ACCOUNT_DAYS = 30;
+
+export type WelcomeQuestStepState = 'locked' | 'todo' | 'ready' | 'claimed';
+
+export interface KidWelcomeQuest {
+  /** Day of the quest, 1-based (step N unlocks on day N). */
+  day: number;
+  steps: Array<WelcomeQuestStepDef & { state: WelcomeQuestStepState; unlocksInDays?: number }>;
+  chest: 'locked' | 'ready' | 'claimed';
+  chestCoins: number;
+}
+
+export interface WelcomeQuestClaimResult {
+  quest: KidWelcomeQuest | null;
+  pointsAwarded: number;
+  sticker?: StickerDrop;
+  points: number;
+  level: number;
+  xp: number;
+}
+
+/** The kid home pulls all of the above in one call. */
+export interface KidPlayHub {
+  pet: KidPet;
+  quest: KidWelcomeQuest | null;
+  album: { owned: number; total: number };
+  event?: { id: string; title: string; day: number; days: number };
+}

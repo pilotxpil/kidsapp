@@ -88,6 +88,9 @@ export function validateRiddle(input: unknown): Result<DailyRiddleEntry> {
   if (vis === null) return { ok: false, error: `${id}: visual לא תקין` };
   const grades = gradeRange(raw);
   if (!grades.ok) return { ok: false, error: `${id}: ${grades.error}` };
+  const event = raw.event === undefined || raw.event === null || raw.event === '' ? undefined : String(raw.event).trim();
+  if (event !== undefined && !ID_RE.test(event)) return { ok: false, error: `${id}: event לא תקין` };
+  const champion = raw.champion === true;
   return {
     ok: true,
     value: {
@@ -103,6 +106,8 @@ export function validateRiddle(input: unknown): Result<DailyRiddleEntry> {
       why,
       choices: choices as string[],
       ...grades.value,
+      ...(event ? { event } : {}),
+      ...(champion ? { champion: true } : {}),
     },
   };
 }

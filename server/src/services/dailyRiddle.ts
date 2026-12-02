@@ -1,7 +1,7 @@
 /**
  * Daily riddles: every kid gets two per day, one math and one language (slots).
- * Riddles come from the database through the content store. Riddles the kid never answered
- * come first. A missed riddle (whose answer the kid has already seen) returns only once none
+ * Riddles come from the database through the content store; see pickFromPool for the order.
+ * A missed riddle (whose answer the kid has already seen) returns only once no unanswered ones
  * are left, and a solved one only once every riddle of that track was solved.
  *
  * Backward compatibility: callers that don't pass a slot (app builds before 2.2) get the
@@ -10,6 +10,7 @@
 import {
   DAILY_RIDDLE_POINTS,
   RIDDLE_TRACKS,
+  activeRiddleEvent,
   riddleGuessMatches,
   seededShuffle,
   type BadgeUnlock,
@@ -25,7 +26,7 @@ import { IUser, User } from '../models/User';
 import { DailyRiddleClaim, IDailyRiddleClaim } from '../models/DailyRiddleClaim';
 import { todayString } from '../utils/format';
 import { awardPoints } from './gamification';
-import { riddleById, riddlesFor } from './contentStore';
+import { eventRiddlesFor, riddleById, riddlesFor } from './contentStore';
 import { clientShowsRiddleImages } from '../utils/clientContext';
 
 /** Uploaded pictures go only to apps that can show them (older ones would draw the forest). */
@@ -60,31 +61,74 @@ const FALLBACK: DailyRiddleEntry = {
   choices: ['3', '4', '5', '22'],
 };
 
-/** Riddles a kid already answered (`played`), and the ones among them they solved (`won`). */
-type RiddleHistory = { played: Set<string>; won: Set<string> };
+/** The difficulty follows the kid's latest answers on each track. */
+const ADAPT_WINDOW = 10;
+const ADAPT_MIN_ANSWERS = 6;
 
-const NO_HISTORY: RiddleHistory = { played: new Set(), won: new Set() };
+type ClaimLike = { riddleId: string; status: string; slot?: string | null; date: string };
 
-function addToHistory(history: RiddleHistory, claim: { riddleId: string; status: string }) {
-  history.played.add(claim.riddleId);
-  if (claim.status === 'won') history.won.add(claim.riddleId);
+/**
+ * Riddles a kid already answered (`played`), the ones among them they solved (`won`), and the
+ * latest results per track, newest first.
+ */
+type RiddleHistory = { played: Set<string>; won: Set<string>; recent: Record<RiddleTrack, boolean[]> };
+
+function historyFrom(claims: ClaimLike[]): RiddleHistory {
+  const history: RiddleHistory = { played: new Set(), won: new Set(), recent: { math: [], language: [] } };
+  const newestFirst = [...claims].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  for (const c of newestFirst) {
+    history.played.add(c.riddleId);
+    if (c.status === 'won') history.won.add(c.riddleId);
+    const track = c.slot ?? 'math';
+    if ((track === 'math' || track === 'language') && c.status !== 'open') {
+      const list = history.recent[track];
+      if (list.length < ADAPT_WINDOW) list.push(c.status === 'won');
+    }
+  }
+  return history;
 }
 
+const NO_HISTORY = historyFrom([]);
+
+/** The grade riddles are picked for: one up after a run of wins, one down after a run of misses. */
+export function effectiveGrade(grade: number | undefined | null, recent: boolean[]): number | undefined {
+  if (!grade) return undefined;
+  if (recent.length < ADAPT_MIN_ANSWERS) return grade;
+  const rate = recent.filter(Boolean).length / recent.length;
+  if (rate >= 0.8) return Math.min(6, grade + 1);
+  if (rate <= 0.34) return Math.max(1, grade - 1);
+  return grade;
+}
+
+/**
+ * Today's riddle for a track. While a seasonal event runs, its riddles come first. Otherwise:
+ * never-answered riddles written for the kid's (adapted) level, then any never-answered one,
+ * then missed ones, then everything.
+ */
 function pickFromPool(kid: IUser, date: string, slot: RiddleTrack, history: RiddleHistory): DailyRiddleEntry {
   const showImages = clientShowsRiddleImages();
-  const all = riddlesFor(slot, kid.grade).filter((r) => showImages || r.visual?.kind !== 'image');
+  const visible = (r: DailyRiddleEntry) => showImages || r.visual?.kind !== 'image';
+  const grade = effectiveGrade(kid.grade, history.recent[slot]);
+  const seed = hashUint(kid._id.toString(), date, slot);
+
+  const event = activeRiddleEvent(date);
+  if (event) {
+    const seasonal = eventRiddlesFor(event.id, slot, grade).filter((r) => visible(r) && !history.played.has(r.id));
+    if (seasonal.length) return seasonal[seed % seasonal.length];
+  }
+
+  const all = riddlesFor(slot, grade).filter(visible);
   if (!all.length) return FALLBACK;
   const fresh = all.filter((r) => !history.played.has(r.id));
+  const onLevel = grade && grade >= 4 ? fresh.filter((r) => (r.minGrade ?? 0) >= grade - 1) : [];
   const unsolved = all.filter((r) => !history.won.has(r.id));
-  const source = fresh.length ? fresh : unsolved.length ? unsolved : all;
-  return source[hashUint(kid._id.toString(), date, slot) % source.length];
+  const source = onLevel.length ? onLevel : fresh.length ? fresh : unsolved.length ? unsolved : all;
+  return source[seed % source.length];
 }
 
 async function riddleHistoryFor(kidId: string): Promise<RiddleHistory> {
-  const claims = await DailyRiddleClaim.find({ kidId }).select('riddleId status');
-  const history: RiddleHistory = { played: new Set(), won: new Set() };
-  for (const c of claims) addToHistory(history, c);
-  return history;
+  const claims = await DailyRiddleClaim.find({ kidId }).select('riddleId status slot date');
+  return historyFrom(claims);
 }
 
 function kidAppeal(appeal?: string): DailyRiddleAppeal | undefined {
@@ -121,6 +165,7 @@ function toKidPayload(
     points: DAILY_RIDDLE_POINTS,
     status,
     attempts,
+    ...(entry.event ? { event: entry.event } : {}),
   };
   if (status === 'won' || status === 'missed' || status === 'appealed') {
     payload.why = entry.why;
@@ -187,15 +232,14 @@ export async function listFamilyDailyRiddles(kids: IUser[]): Promise<ParentDaily
   const kidObjectIds = kids.map((k) => k._id);
   const [todayClaims, allClaims] = await Promise.all([
     DailyRiddleClaim.find({ kidId: { $in: kidObjectIds }, date }),
-    DailyRiddleClaim.find({ kidId: { $in: kidObjectIds } }).select('kidId riddleId status'),
+    DailyRiddleClaim.find({ kidId: { $in: kidObjectIds } }).select('kidId riddleId status slot date'),
   ]);
-  const historyByKid = new Map<string, RiddleHistory>();
+  const claimsByKid = new Map<string, ClaimLike[]>();
   for (const c of allClaims) {
     const id = c.kidId.toString();
-    const history = historyByKid.get(id) ?? { played: new Set<string>(), won: new Set<string>() };
-    addToHistory(history, c);
-    historyByKid.set(id, history);
+    claimsByKid.set(id, [...(claimsByKid.get(id) ?? []), c]);
   }
+  const historyByKid = new Map([...claimsByKid].map(([id, list]) => [id, historyFrom(list)]));
 
   const out: ParentDailyRiddleKid[] = [];
   for (const kid of kids) {

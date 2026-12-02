@@ -45,6 +45,29 @@ export interface DailyRiddleEntry {
   alts?: string[];
   why: string;
   choices: string[];
+  /** Seasonal riddle (an id from RIDDLE_EVENTS): only picked while that event runs. */
+  event?: string;
+  /** Can be the champion riddle, answered by typing (so `answer`/`alts` must cover what kids type). */
+  champion?: boolean;
+}
+
+/** A seasonal event: its riddles replace the regular pick on these UTC dates (inclusive). */
+export interface RiddleEvent {
+  id: string;
+  title: string;
+  from: string;
+  to: string;
+}
+
+export const RIDDLE_EVENTS: RiddleEvent[] = [{ id: 'hanukkah', title: 'חנוכה', from: '2026-12-04', to: '2026-12-12' }];
+
+export function activeRiddleEvent(date: string): RiddleEvent | undefined {
+  return RIDDLE_EVENTS.find((e) => date >= e.from && date <= e.to);
+}
+
+/** 1-based day of the event on `date` (Hanukkah: the night's candle count). */
+export function riddleEventDay(event: RiddleEvent, date: string): number {
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${event.from}T00:00:00Z`)) / 86400000) + 1;
 }
 
 export interface KidDailyRiddle {
@@ -67,6 +90,52 @@ export interface KidDailyRiddle {
   hint?: string;
   why?: string;
   answer?: string;
+  /** Set on seasonal riddles (see RIDDLE_EVENTS). */
+  event?: string;
+}
+
+/** Bonus riddle that unlocks once both of today's riddles were answered. Typed answer, no choices. */
+export const CHAMPION_RIDDLE_POINTS = 30;
+export const CHAMPION_MAX_ATTEMPTS = 3;
+
+export type ChampionRiddleStatus = 'locked' | 'open' | 'won' | 'missed';
+
+export interface KidChampionRiddle {
+  date: string;
+  status: ChampionRiddleStatus;
+  points: number;
+  maxAttempts: number;
+  attempts: number;
+  /** Absent while locked. */
+  id?: string;
+  track?: RiddleTrack;
+  cat?: DailyRiddleCat;
+  prompt?: string;
+  extra?: string;
+  visual?: RiddleVisual;
+  /** Shown after the first wrong try. */
+  hint?: string;
+  guesses?: string[];
+  answer?: string;
+  why?: string;
+}
+
+/** This week's riddle scores in the family (week starts Sunday, UTC dates). */
+export interface RiddleBoardKid {
+  kidId: string;
+  displayName: string;
+  avatar: string;
+  /** Riddles solved this week (daily + champion). */
+  solved: number;
+  champions: number;
+  /** Days in a row (ending today or yesterday) with at least one solved riddle. */
+  streak: number;
+  bestStreak: number;
+}
+
+export interface RiddleBoard {
+  weekStart: string;
+  kids: RiddleBoardKid[];
 }
 
 export interface ParentDailyRiddleKid {

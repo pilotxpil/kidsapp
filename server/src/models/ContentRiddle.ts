@@ -16,6 +16,8 @@ export interface IContentRiddle extends Document {
   choices: string[];
   minGrade?: number;
   maxGrade?: number;
+  event?: string;
+  champion?: boolean;
   active: boolean;
   source: 'seed' | 'admin';
   createdAt: Date;
@@ -37,6 +39,8 @@ const schema = new Schema<IContentRiddle>(
     choices: { type: [String], required: true },
     minGrade: { type: Number, min: 1, max: 6 },
     maxGrade: { type: Number, min: 1, max: 6 },
+    event: { type: String },
+    champion: { type: Boolean },
     active: { type: Boolean, default: true },
     source: { type: String, enum: ['seed', 'admin'], default: 'seed' },
   },
