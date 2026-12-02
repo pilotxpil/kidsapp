@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { UI_THEME_IDS, DEFAULT_KID_THEME_ID, MAX_MANUAL_BONUS_POINTS, GRADE_OPTIONS, DEFAULT_SHOP_AVATAR_ID, FREE_AVATAR_ID, isAllowedKidAvatar, isFreeAvatar, AVATARS, resolvedRewardIcon } from '@kidsapp/shared';
+import { resolveKidPlaySettings, UI_THEME_IDS, DEFAULT_KID_THEME_ID, MAX_MANUAL_BONUS_POINTS, GRADE_OPTIONS, DEFAULT_SHOP_AVATAR_ID, FREE_AVATAR_ID, isAllowedKidAvatar, isFreeAvatar, AVATARS, resolvedRewardIcon } from '@kidsapp/shared';
 import { authenticate, requireParent } from '../middleware/auth';
 import { User } from '../models/User';
 import { Task } from '../models/Task';
@@ -174,7 +174,7 @@ router.patch('/:id', authenticate, async (req: Request, res: Response) => {
       return res.status(403).json({ error: 'אין הרשאה' });
     }
 
-    const { uiTheme, avatar, displayName, username, pin, grade } = req.body;
+    const { uiTheme, avatar, displayName, username, pin, grade, playSettings } = req.body;
 
     if (uiTheme !== undefined) {
       if (!UI_THEME_IDS.includes(uiTheme)) {
@@ -237,6 +237,13 @@ router.patch('/:id', authenticate, async (req: Request, res: Response) => {
           return res.status(400).json({ error: 'PIN חייב 4 ספרות' });
         }
         kid.pinHash = await bcrypt.hash(String(pin), 10);
+      }
+      if (playSettings !== undefined) {
+        if (!playSettings || typeof playSettings !== 'object') {
+          return res.status(400).json({ error: 'הגדרות לא תקינות' });
+        }
+        kid.playSettings = resolveKidPlaySettings({ ...resolveKidPlaySettings(kid.playSettings), ...playSettings });
+        kid.markModified('playSettings');
       }
       if (grade !== undefined) {
         if (grade === null || grade === '') {
@@ -880,6 +887,8 @@ router.get('/dashboard', authenticate, requireParent, async (req: Request, res: 
       ]);
     const dailyWords = await listFamilyDailyWords(kids);
     const dailyRiddleSlots = await listFamilyDailyRiddles(kids);
+    const { kidsToday, familyWeek } = await import('../services/parentView');
+    const [today, week] = await Promise.all([kidsToday(kids), familyWeek(kids)]);
     // Builds before 2.2 key this list by kid: keep one entry per kid there.
     const dailyRiddles = kids.flatMap((kid) => {
       const mine = dailyRiddleSlots.filter((r) => r.kidId === kid._id.toString());
@@ -928,6 +937,8 @@ router.get('/dashboard', authenticate, requireParent, async (req: Request, res: 
         dailyRiddles,
         dailyRiddleSlots,
         kids: kids.map(formatUser),
+        kidsToday: today,
+        familyWeek: week,
         stats: {
           totalTasks,
           totalRewards,

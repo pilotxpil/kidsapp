@@ -276,6 +276,8 @@ export interface User {
   hasPassword?: boolean;
   /** Parents only: a Google account is linked. */
   googleLinked?: boolean;
+  /** Kids only: parent controls for the play layer (2.6+). */
+  playSettings?: import('./play').KidPlaySettings;
   createdAt: string;
 }
 
@@ -394,6 +396,9 @@ export interface ParentDashboard {
   /** Both riddles per kid (math + language), 2.2+. */
   dailyRiddleSlots?: ParentDailyRiddleKid[];
   kids: User[];
+  /** 2.6+: each kid's day and the family's week (play layer). */
+  kidsToday?: import('./play').KidToday[];
+  familyWeek?: import('./play').FamilyWeekKid[];
   stats: {
     totalTasks: number;
     totalRewards: number;

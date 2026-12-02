@@ -234,6 +234,9 @@ export type PetEquipped = Partial<Record<PetItemSlot, string>>;
 
 export interface KidPet {
   name: string;
+  /** Parent switched the shop off, and coins left in this week's shop budget (null = no limit). */
+  shopEnabled: boolean;
+  shopBudgetLeft: number | null;
   /** Owned shop items and what is worn in each slot. */
   owned: string[];
   equipped: PetEquipped;
@@ -423,4 +426,67 @@ export interface KidPlayHub {
   quest: KidWelcomeQuest | null;
   album: { owned: number; total: number };
   event?: { id: string; title: string; day: number; days: number };
+}
+
+// ---------------------------------------------------------------- parent view & controls
+
+/** What a parent controls per kid for the play layer. */
+export interface KidPlaySettings {
+  /** The one daily push nudge (only sent if the kid has not played that day). */
+  nudge: boolean;
+  /** Israel-time hour of the nudge. */
+  nudgeHour: number;
+  /** Whether Piko's shop is open. */
+  petShop: boolean;
+  /** Max coins per week (Sun–Sat) in Piko's shop; null = no limit. */
+  petShopWeeklyCap: number | null;
+}
+
+export const DEFAULT_KID_PLAY_SETTINGS: KidPlaySettings = { nudge: true, nudgeHour: 16, petShop: true, petShopWeeklyCap: null };
+export const NUDGE_HOURS = [15, 16, 17, 18] as const;
+export const PET_SHOP_CAPS = [null, 50, 100, 200] as const;
+
+export function resolveKidPlaySettings(raw?: Partial<KidPlaySettings> | null): KidPlaySettings {
+  const r = raw ?? {};
+  return {
+    nudge: r.nudge !== false,
+    nudgeHour: (NUDGE_HOURS as readonly number[]).includes(Number(r.nudgeHour)) ? Number(r.nudgeHour) : DEFAULT_KID_PLAY_SETTINGS.nudgeHour,
+    petShop: r.petShop !== false,
+    petShopWeeklyCap: typeof r.petShopWeeklyCap === 'number' && r.petShopWeeklyCap > 0 ? r.petShopWeeklyCap : null,
+  };
+}
+
+export type ChallengeKey = 'word' | 'math' | 'language' | 'champion' | 'lesson';
+
+/** A kid's day, for the parent home. */
+export interface KidToday {
+  kidId: string;
+  tasksDone: number;
+  tasksTotal: number;
+  challenges: Record<ChallengeKey, boolean>;
+  riddleStreak: number;
+  coinsToday: number;
+  stickers: number;
+  pet?: { name: string; stage: number; stageName: string; mood: PetMood };
+}
+
+/** This week (since Sunday) per kid, for the parent home. */
+export interface FamilyWeekKid {
+  kidId: string;
+  riddles: number;
+  tasks: number;
+  coins: number;
+}
+
+/** Parent learning view of one kid. */
+export interface KidLearningSummary {
+  kidId: string;
+  assignedTotal: number;
+  assignedDone: number;
+  /** Every assigned pack is done, so the library at the kid's level is open. */
+  libraryOpened: boolean;
+  /** Packs the kid finished that a parent did not assign. */
+  selfDone: Array<{ id: string; title: string; icon: string }>;
+  /** Next packs worth assigning (grade fit, not done, subjects the kid did least). */
+  recommended: Array<{ id: string; title: string; icon: string; grade?: number; assignedKidIds: string[] }>;
 }

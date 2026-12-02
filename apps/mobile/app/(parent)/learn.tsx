@@ -50,6 +50,7 @@ import { useTheme } from '../../lib/theme-context';
 import { rtl } from '../../lib/rtl';
 import { t } from '../../lib/i18n';
 import { KidAvatar } from '../../components/KidAvatar';
+import { KidLearningSummaries } from '../../components/parent/KidLearningSummary';
 
 function groupByCategory(items: LearningCatalogItem[]): Map<LearningCategory, LearningCatalogItem[]> {
   const map = new Map<LearningCategory, LearningCatalogItem[]>();
@@ -420,6 +421,7 @@ export default function ParentLearnScreen() {
   return (
     <ThemedScreen tabs>
       <ScrollView contentContainerStyle={[styles.scroll, rtl.scrollContent]}>
+        {kids.length > 0 ? <KidLearningSummaries kids={kids} onAssigned={() => void loadCatalog()} /> : null}
         <SectionHeader title={t('learningCatalog')} icon="📚" />
         <Text style={[styles.hint, rtl.text]}>{t('learningCatalogHint')}</Text>
 

@@ -38,6 +38,7 @@ import {
 import { ApprovalCard } from '../../components/parent/ApprovalCard';
 import { ParentDailyWordList } from '../../components/DailyWord';
 import { ParentDailyRiddleList } from '../../components/DailyRiddle';
+import { FamilyWeekCard, KidTodayCards } from '../../components/parent/KidToday';
 import { AdBanner } from '../../components/AdBanner';
 import { ScreenSkeleton } from '../../components/ScreenSkeleton';
 
@@ -231,32 +232,7 @@ export default function ParentHome() {
       {kids.length > 0 ? (
         <>
           <SectionTitle title={c.parent.kids} action={c.parent.tabFamily} onAction={() => router.push('/(parent)/kids')} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 2, flexDirection: ROW }}>
-            {kids.map((k) => (
-              <Sticker key={k._id} tone="calm" pad={12} onPress={() => router.push({ pathname: '/(parent)/kids', params: { kid: k._id } })} accessibilityLabel={k.displayName}>
-                <View style={{ width: 120, alignItems: 'center', gap: 6 }}>
-                  <AvatarSticker avatar={k.rentalAvatar || k.avatar} size={60} />
-                  <Txt v="title" align="center" numberOfLines={1}>
-                    {k.displayName}
-                  </Txt>
-                  <Row gap={10} justify="center">
-                    <Row gap={3}>
-                      <Coin size={16} />
-                      <Txt v="caption" num>
-                        {formatNum(k.points)}
-                      </Txt>
-                    </Row>
-                    <Row gap={3}>
-                      <Flame size={16} dim={!k.streak} />
-                      <Txt v="caption" num>
-                        {k.streak}
-                      </Txt>
-                    </Row>
-                  </Row>
-                </View>
-              </Sticker>
-            ))}
-          </ScrollView>
+          <KidTodayCards kids={kids} today={dash?.kidsToday ?? []} onOpen={(kid) => router.push({ pathname: '/(parent)/kids', params: { kid } })} />
           <Row gap={10}>
             <QuickAction label={c.parent.quickTask} emoji="✅" onPress={() => router.push({ pathname: '/(parent)/tasks', params: { new: '1' } })} />
             <QuickAction label={c.parent.quickReward} emoji="🎁" onPress={() => router.push({ pathname: '/(parent)/rewards', params: { new: '1' } })} />
@@ -331,6 +307,8 @@ export default function ParentHome() {
           ) : null}
         </>
       )}
+
+      {dash?.familyWeek?.length && kids.length > 0 ? <FamilyWeekCard kids={kids} week={dash.familyWeek} /> : null}
 
       {challenge && kids.length > 0 ? (
         <>

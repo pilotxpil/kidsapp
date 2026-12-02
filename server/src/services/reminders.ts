@@ -1,10 +1,10 @@
 /**
  * Gentle nudges, at most one per kid per day:
- * - 16:30: a kid who has not played today gets one push — Piko is hungry, the riddle streak is at
- *   risk, or today's riddle is waiting (in that order).
+ * - At the hour the parent picked (15:00–18:00, default 16:00): a kid who has not played today gets
+ *   one push — Piko is hungry, the riddle streak is at risk, or today's riddle is waiting (in that order).
  * - 18:00: a parent who registered 1–7 days ago and still has no kid gets one reminder, once.
  */
-import type { PushNotificationType } from '@kidsapp/shared';
+import { resolveKidPlaySettings, type PushNotificationType } from '@kidsapp/shared';
 import { User } from '../models/User';
 import { Family } from '../models/Family';
 import { PushToken } from '../models/PushToken';
@@ -25,9 +25,14 @@ export interface KidNudge {
 }
 
 /** Who gets a nudge today, and which one. Exported for tests. */
-export async function buildKidNudges(now = new Date()): Promise<KidNudge[]> {
+export async function buildKidNudges(hour: number, now = new Date()): Promise<KidNudge[]> {
   const kidIdsWithTokens = await PushToken.distinct('userId');
-  const kids = await User.find({ _id: { $in: kidIdsWithTokens }, role: 'kid' }).select('_id displayName');
+  const all = await User.find({ _id: { $in: kidIdsWithTokens }, role: 'kid' }).select('_id displayName playSettings');
+  // Parents choose the hour (or switch the nudge off) per kid.
+  const kids = all.filter((k) => {
+    const s = resolveKidPlaySettings(k.playSettings);
+    return s.nudge && s.nudgeHour === hour;
+  });
   const today = todayString();
   const dayStart = new Date(`${today}T00:00:00Z`);
   const out: KidNudge[] = [];
@@ -58,12 +63,13 @@ export async function buildKidNudges(now = new Date()): Promise<KidNudge[]> {
 
 let lastKidRun = '';
 
-export async function sendKidNudges(): Promise<void> {
-  const today = todayString();
-  if (lastKidRun === today) return;
-  lastKidRun = today;
-  const nudges = await buildKidNudges();
-  console.log(`[cron] kid nudges: ${nudges.length}`);
+/** Runs at each nudge hour (Israel time); sends to the kids whose parents picked that hour. */
+export async function sendKidNudges(hour: number): Promise<void> {
+  const key = `${todayString()}:${hour}`;
+  if (lastKidRun === key) return;
+  lastKidRun = key;
+  const nudges = await buildKidNudges(hour);
+  console.log(`[cron] kid nudges ${hour}:00: ${nudges.length}`);
   for (const n of nudges) {
     try {
       await notifyUsers([n.kidId], { title: n.title, body: n.body, data: { type: 'kid_daily_reminder' satisfies PushNotificationType } });

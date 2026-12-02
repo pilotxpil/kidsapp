@@ -6,7 +6,7 @@ import { spacing } from '../constants/theme';
 import { useTheme } from '../lib/theme-context';
 import { useType } from '../lib/typography';
 import { rtl } from '../lib/rtl';
-import { t } from '../lib/i18n';
+import { c, t } from '../lib/i18n';
 import { api } from '../lib/api';
 import { BouncyPressable } from './animations/BouncyPressable';
 import { KidAvatar } from './KidAvatar';
@@ -224,42 +224,61 @@ export function ParentDailyWordList({
 }) {
   const styles = useDailyWordStyles();
   const [open, setOpen] = useState(false);
+  const [manual, setManual] = useState<string | null>(null);
+  if (!items.length) return null;
+  const cracked = items.filter((w) => w.status === 'won').length;
 
-  const pending = items.filter((w) => w.status === 'open');
-  if (!pending.length) return null;
+  /** What the parent should know about this kid's secret word today (2.5+: it is a game). */
+  const statusLine = (w: ParentDailyWordKid): string => {
+    if (w.game?.status === 'won') return c.parentPlay.wordWon.replace('{n}', String(w.game.guesses));
+    if (w.game?.status === 'lost') return c.parentPlay.wordLost;
+    if (w.game) return c.parentPlay.wordPlaying.replace('{n}', String(w.game.guesses)).replace('{max}', String(w.game.maxGuesses));
+    if (w.status === 'won') return c.parentPlay.wordExplained;
+    return c.parentPlay.wordNotYet;
+  };
 
   return (
     <ShineShell style={{ marginTop: spacing.md, marginBottom: spacing.md }}>
-      <BouncyPressable
-        onPress={() => {
-          setOpen((v) => !v);
-        }}
-        scaleDown={0.98}
-      >
+      <BouncyPressable onPress={() => setOpen((v) => !v)} scaleDown={0.98}>
         <View style={[styles.header, rtl.row]}>
           <Image source={INGOT} style={styles.ingot} resizeMode="contain" />
           <View style={styles.textCol}>
             <Text style={[styles.kicker, rtl.text]}>{t('dailyWordSecretTitle')}</Text>
             <Text style={[styles.tapHint, rtl.text]}>
+              {c.parentPlay.wordSummary.replace('{n}', String(cracked)).replace('{total}', String(items.length))}
+              {' · '}
               {open ? t('dailyWordTapToClose') : t('dailyWordTapToOpenParent')}
             </Text>
           </View>
         </View>
       </BouncyPressable>
       {open
-        ? pending.map((w) => (
+        ? items.map((w) => (
             <View key={w.kidId} style={styles.kidBlock}>
               <View style={[styles.kidHead, rtl.row]}>
                 <KidAvatar avatar={w.kid?.avatar ?? '🎮'} size={40} />
                 <View style={styles.textCol}>
                   <Text style={[styles.kidName, rtl.text]}>{w.kid?.displayName ?? t('dailyWord')}</Text>
-                  <Text style={[styles.kidMeta, rtl.text]}>{t('dailyWordAskHint')}</Text>
+                  <Text style={[styles.kidMeta, rtl.text]}>{statusLine(w)}</Text>
                 </View>
               </View>
               <Text style={[styles.parentWord, rtl.text]}>{w.word}</Text>
               {w.definition ? <Text style={[styles.definition, rtl.text]}>{w.definition}</Text> : null}
-              {w.hint ? <Text style={[styles.hint, rtl.text]}>{w.hint}</Text> : null}
-              <Button title={t('dailyWordYes')} onPress={() => onApprove(w.kidId)} variant="success" />
+              {w.game?.status === 'lost' || w.game?.status === 'won' ? (
+                <Text style={[styles.hint, rtl.text]}>{c.parentPlay.wordTalk}</Text>
+              ) : null}
+              {!w.game && w.status === 'open' ? (
+                manual === w.kidId ? (
+                  <>
+                    <Text style={[styles.hint, rtl.text]}>{t('dailyWordAskHint')}</Text>
+                    <Button title={t('dailyWordYes')} onPress={() => onApprove(w.kidId)} variant="success" />
+                  </>
+                ) : (
+                  <Text style={[styles.study, rtl.text, { textDecorationLine: 'underline' }]} onPress={() => setManual(w.kidId)}>
+                    {c.parentPlay.wordOldApp}
+                  </Text>
+                )
+              ) : null}
             </View>
           ))
         : null}

@@ -138,11 +138,17 @@ export async function listFamilyDailyWords(kids: IUser[]): Promise<ParentDailyWo
     wonByKid.set(id, set);
   }
 
+  const { WordGame } = await import('../models/KidPlay');
+  const { WORD_GAME_MAX_GUESSES } = await import('@kidsapp/shared');
+  const games = await WordGame.find({ kidId: { $in: kidObjectIds }, date });
+
   return kids.map((kid) => {
     const kidId = kid._id.toString();
     const kidClaims = todayClaims.filter((c) => c.kidId.toString() === kidId);
+    const game = games.find((g) => g.kidId.toString() === kidId);
     const status = statusFromClaims(kidClaims);
-    const entry = entryForKid(kid, date, kidClaims, wonByKid.get(kidId) ?? new Set());
+    const pinned = game ? wordById(game.wordId) : undefined;
+    const entry = pinned ?? entryForKid(kid, date, kidClaims, wonByKid.get(kidId) ?? new Set());
     return {
       kidId,
       date,
@@ -152,6 +158,7 @@ export async function listFamilyDailyWords(kids: IUser[]): Promise<ParentDailyWo
       points: DAILY_WORD_POINTS,
       status,
       kid: { displayName: kid.displayName, avatar: kid.avatar || '🎮' },
+      ...(game ? { game: { status: game.status, guesses: game.guesses.length, maxGuesses: WORD_GAME_MAX_GUESSES } } : {}),
     };
   });
 }

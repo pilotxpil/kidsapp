@@ -137,7 +137,12 @@ async function kidPackAccess(kid: { _id: unknown; familyId: unknown; grade?: num
     const row = progress.find((r) => r.packId === p.id);
     return !!row && (row.completedActivityIds.length >= p.activities.length || !!row.completedAt);
   });
-  if (!finished) return { allowed: new Set(assignedIds), assignedIds, libraryOpened: false };
+  if (!finished) {
+    // Packs the kid already started or finished stay visible too, so a new assignment after the
+    // library opened does not take away what they were in the middle of.
+    const started = await LearningProgress.find({ kidId }).select('packId');
+    return { allowed: new Set([...assignedIds, ...started.map((p) => p.packId)]), assignedIds, libraryOpened: false };
+  }
   const allowed = new Set(assignedIds);
   for (const p of packs) if (fitsKidGrade(p, kid.grade)) allowed.add(p.id);
   return { allowed, assignedIds, libraryOpened: true };
@@ -557,6 +562,61 @@ router.get(
     }
   }
 );
+
+/**
+ * Parent view of one kid's learning: assigned progress, packs done on their own once the library
+ * opened, and three packs worth assigning next (grade fit, not done, subjects done least).
+ */
+router.get('/kid-summary', authenticate, requireParent, async (req: Request, res: Response) => {
+  try {
+    const kid = await ensureKidAccess(req, res, String(req.query.kidId ?? ''));
+    if (!kid) return;
+    const packs = await loadAllPacksForFamily(kid.familyId.toString());
+    const access = await kidPackAccess(kid, packs);
+    const progress = await LearningProgress.find({ kidId: kid._id });
+    const isDone = (p: LearningPack) => {
+      const row = progress.find((r) => r.packId === p.id);
+      return !!row && (row.completedActivityIds.length >= p.activities.length || !!row.completedAt);
+    };
+    const icon = (p: LearningPack) => LEARNING_CATEGORIES[p.category]?.icon ?? '📚';
+    const assigned = packs.filter((p) => access.assignedIds.includes(p.id));
+    const selfDone = packs.filter((p) => !access.assignedIds.includes(p.id) && isDone(p));
+    const doneByCategory = new Map<string, number>();
+    for (const p of packs.filter(isDone)) doneByCategory.set(p.category, (doneByCategory.get(p.category) ?? 0) + 1);
+    const assignments = await LearningAssignment.find({ familyId: kid.familyId });
+    const candidates = packs
+      .filter((p) => !isDone(p) && !access.assignedIds.includes(p.id) && fitsKidGrade(p, kid.grade))
+      .sort(
+        (a, b) =>
+          Number(b.grade === kid.grade) - Number(a.grade === kid.grade) ||
+          (doneByCategory.get(a.category) ?? 0) - (doneByCategory.get(b.category) ?? 0) ||
+          a.title.he.localeCompare(b.title.he, 'he')
+      );
+    // One per subject first, so the three picks are varied.
+    const recommended: LearningPack[] = [];
+    for (const p of candidates) if (recommended.length < 3 && !recommended.some((r) => r.category === p.category)) recommended.push(p);
+    for (const p of candidates) if (recommended.length < 3 && !recommended.includes(p)) recommended.push(p);
+    res.json({
+      summary: {
+        kidId: kid._id.toString(),
+        assignedTotal: assigned.length,
+        assignedDone: assigned.filter(isDone).length,
+        libraryOpened: access.libraryOpened,
+        selfDone: selfDone.map((p) => ({ id: p.id, title: p.title.he, icon: icon(p) })),
+        recommended: recommended.map((p) => ({
+          id: p.id,
+          title: p.title.he,
+          icon: icon(p),
+          ...(p.grade ? { grade: p.grade } : {}),
+          assignedKidIds: assignments.filter((a) => a.packId === p.id).map((a) => a.kidId.toString()),
+        })),
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה בטעינת סיכום הלמידה' });
+  }
+});
 
 router.get('/packs', authenticate, async (req: Request, res: Response) => {
   try {

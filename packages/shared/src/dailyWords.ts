@@ -31,6 +31,8 @@ export interface ParentDailyWordKid {
   points: number;
   status: DailyWordPlayStatus;
   kid?: { displayName: string; avatar: string };
+  /** The secret-word game (2.5+), once the kid started it today. */
+  game?: { status: 'open' | 'won' | 'lost'; guesses: number; maxGuesses: number };
 }
 
 /**

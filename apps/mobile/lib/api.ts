@@ -3,6 +3,8 @@ import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
+  KidPlaySettings,
+  KidLearningSummary,
   KidPlayHub,
   KidStickerAlbum,
   KidPet,
@@ -389,6 +391,7 @@ export const api = {
       username?: string;
       pin?: string;
       grade?: number | null;
+      playSettings?: Partial<KidPlaySettings>;
     }
   ) {
     return request<{ kid: User }>(`/kids/${id}`, {
@@ -471,6 +474,10 @@ export const api = {
   // ---- 2.5 play layer (kid only)
   getPlayHub(id: string) {
     return request<KidPlayHub>(`/kids/${id}/play`);
+  },
+
+  getLearningKidSummary(kidId: string) {
+    return request<{ summary: KidLearningSummary }>(`/learning/kid-summary?kidId=${encodeURIComponent(kidId)}`);
   },
 
   getStickerAlbum(id: string) {

@@ -71,6 +71,17 @@ export function PetShop({
           {pet.stage === 0 ? c.play.shopEggNote.replace('{name}', pet.name) : c.play.shopSub}
         </Txt>
       </View>
+      {!pet.shopEnabled ? (
+        <View style={styles.notice}>
+          <Txt v="strong" align="center">
+            🔒 {c.play.shopClosed}
+          </Txt>
+        </View>
+      ) : pet.shopBudgetLeft != null ? (
+        <Txt v="caption" align="center" color={world.accentDark}>
+          {c.play.shopBudget.replace('{n}', String(pet.shopBudgetLeft))}
+        </Txt>
+      ) : null}
       <Segmented<PetItemSlot>
         options={(['hat', 'color', 'acc'] as PetItemSlot[]).map((s) => ({ value: s, label: PET_SLOT_LABELS[s] }))}
         value={slot}
@@ -87,6 +98,8 @@ export function PetShop({
               disabled={busy}
               onPress={() => {
                 if (owned) void wear(item, !worn);
+                else if (!pet.shopEnabled) toast(c.play.shopClosed, 'info');
+                else if (pet.shopBudgetLeft != null && item.cost > pet.shopBudgetLeft) toast(c.play.shopBudget.replace('{n}', String(pet.shopBudgetLeft)), 'info');
                 else if (locked) handleError(new ApiError(c.play.shopPremium, 402, 'PREMIUM_REQUIRED', 'themes'));
                 else if (points < item.cost) toast(`צריך ${item.cost} מטבעות`, 'error');
                 else setBuying(item);
@@ -156,6 +169,7 @@ const styles = StyleSheet.create({
   },
   art: { height: 50, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 2.5, borderColor: INK },
+  notice: { backgroundColor: '#FFF4CC', borderRadius: 14, borderWidth: 2, borderColor: INK, padding: 10 },
   premium: {
     position: 'absolute',
     top: -8,

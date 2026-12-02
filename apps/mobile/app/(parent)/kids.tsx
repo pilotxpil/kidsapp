@@ -32,6 +32,8 @@ import {
   type IconName,
 } from '../../components/ui';
 import { KidForm, kidDraftFrom, validateKid, type KidDraft } from '../../components/parent/KidForm';
+import { PlaySettingsSheet } from '../../components/parent/PlaySettingsSheet';
+import { c } from '../../lib/i18n';
 import { KidLoginQrModal } from '../../components/KidLoginQrModal';
 import { ScreenSkeleton } from '../../components/ScreenSkeleton';
 
@@ -57,6 +59,7 @@ export default function FamilyScreen() {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const [bonusKid, setBonusKid] = useState<User | null>(null);
+  const [settingsKid, setSettingsKid] = useState<User | null>(null);
   const [bonusAmount, setBonusAmount] = useState('10');
   const [bonusReason, setBonusReason] = useState('');
   const [qrKid, setQrKid] = useState<User | null>(null);
@@ -217,6 +220,11 @@ export default function FamilyScreen() {
             {form ? <KidForm draft={form.draft} editing={!!form.kid} onChange={(d) => setForm((f) => (f ? { ...f, draft: d } : f))} /> : null}
           </Sheet>
 
+          <PlaySettingsSheet
+            kid={settingsKid}
+            onClose={() => setSettingsKid(null)}
+            onSaved={(kid) => setKids((list) => list.map((k) => (k._id === kid._id ? kid : k)))}
+          />
           <Sheet
             visible={!!bonusKid}
             onClose={() => setBonusKid(null)}
@@ -332,6 +340,7 @@ export default function FamilyScreen() {
                 <Row gap={8}>
                   <Action icon="clock" label="היסטוריה" onPress={() => router.push({ pathname: '/(parent)/kid-history', params: { kidId: k._id } })} />
                   <Action icon="gift" label="פרסים שקנו" onPress={() => router.push({ pathname: '/(parent)/kid-gifts', params: { kidId: k._id } })} />
+                  <Action icon="settings" label={c.parentPlay.settingsAction} onPress={() => setSettingsKid(k)} />
                 </Row>
               </View>
             </Sticker>

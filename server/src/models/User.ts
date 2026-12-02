@@ -29,6 +29,8 @@ export interface IUser extends Document {
   goalRewardId?: Types.ObjectId;
   /** Kid school grade 1–6 (כיתה א–ו). */
   grade?: number;
+  /** Kid: parent controls for the play layer (see shared KidPlaySettings). */
+  playSettings?: { nudge?: boolean; nudgeHour?: number; petShop?: boolean; petShopWeeklyCap?: number | null };
   /** Custom line on the home dashboard. */
   heroLine?: string;
   /** Last one-time avatar shop gift campaign notified to this kid. */
@@ -69,6 +71,7 @@ const userSchema = new Schema<IUser>(
     rentalUntilDate: { type: String },
     goalRewardId: { type: Schema.Types.ObjectId, ref: 'Reward' },
     grade: { type: Number, min: 1, max: 6 },
+    playSettings: { type: Schema.Types.Mixed },
     heroLine: { type: String, maxlength: 48 },
     lastAvatarGiftCampaign: { type: String },
     passwordResetHash: { type: String },

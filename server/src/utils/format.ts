@@ -1,4 +1,4 @@
-import { defaultUiThemeForRole, resolvedRewardIcon } from '@kidsapp/shared';
+import { defaultUiThemeForRole, resolveKidPlaySettings, resolvedRewardIcon } from '@kidsapp/shared';
 import type { RewardCategory } from '@kidsapp/shared';
 import { IUser } from '../models/User';
 import { ITask } from '../models/Task';
@@ -33,6 +33,7 @@ export function formatUser(user: IUser) {
     goalRewardId: user.goalRewardId?.toString(),
     grade: user.role === 'kid' ? user.grade ?? undefined : undefined,
     heroLine: user.role === 'kid' && user.heroLine?.trim() ? user.heroLine.trim() : undefined,
+    playSettings: user.role === 'kid' ? resolveKidPlaySettings(user.playSettings) : undefined,
     hasPassword: user.role === 'parent' ? Boolean(user.passwordHash) : undefined,
     googleLinked: user.role === 'parent' ? Boolean(user.googleId) : undefined,
     createdAt: user.createdAt.toISOString(),

@@ -61,7 +61,7 @@ async function sendEveningIncompleteReminders(): Promise<void> {
   }
 }
 
-/** Daily 16:30 kid nudges, 18:00 first-kid reminders, 19:00 task reminders, Friday 12:00 parent summary (Asia/Jerusalem). */
+/** Daily kid nudges at each kid's hour (15–18), 18:00 first-kid reminders, 19:00 task reminders, Friday 12:00 parent summary (Asia/Jerusalem). */
 export function startScheduledJobs(): void {
   if (process.env.CRON_DISABLED === 'true') {
     console.log('[cron] disabled by CRON_DISABLED');
@@ -84,9 +84,10 @@ export function startScheduledJobs(): void {
   );
   console.log('[cron] weekly parent summary scheduled (Friday 12:00 Asia/Jerusalem)');
   cron.schedule(
-    '30 16 * * *',
+    '0 15-18 * * *',
     () => {
-      sendKidNudges().catch((err) => console.error('[cron]', err));
+      const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Jerusalem' }).format(new Date()));
+      sendKidNudges(hour).catch((err) => console.error('[cron]', err));
     },
     { timezone: 'Asia/Jerusalem' }
   );
@@ -97,5 +98,5 @@ export function startScheduledJobs(): void {
     },
     { timezone: 'Asia/Jerusalem' }
   );
-  console.log('[cron] kid nudges 16:30 and first-kid reminders 18:00 scheduled (Asia/Jerusalem)');
+  console.log('[cron] kid nudges 15:00–18:00 (per kid) and first-kid reminders 18:00 scheduled (Asia/Jerusalem)');
 }
