@@ -7,6 +7,7 @@ import {
   AVATARS,
   DEFAULT_PARENT_THEME_ID,
   isAllowedParentAvatar,
+  isRetiredCosmetic,
   MAX_HERO_LINE,
   MIN_PASSWORD_LENGTH,
   isPremiumTheme,
@@ -355,6 +356,9 @@ router.patch('/me', authenticate, async (req: Request, res: Response) => {
     if (avatar !== undefined) {
       if (user.role === 'parent' ? !isAllowedParentAvatar(avatar) : !AVATARS.includes(avatar)) {
         return res.status(400).json({ error: 'אווטאר לא תקין' });
+      }
+      if (isRetiredCosmetic(String(avatar)) && user.avatar !== avatar) {
+        return res.status(400).json({ error: 'הדמות הזאת כבר לא זמינה' });
       }
       user.avatar = avatar;
     }
