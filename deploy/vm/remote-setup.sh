@@ -25,9 +25,22 @@ fi
 [[ -s "$HOME/.nvm/nvm.sh" ]] && source "$HOME/.nvm/nvm.sh"
 
 echo "==> npm install + build..."
-# The VM is an e2-micro (1 GB RAM, shared with other services). Install only what the API needs:
-# a full `npm ci` would also pull the mobile app's React Native tree and push the box into swap.
-npm ci --workspace=server --workspace=@kidsapp/shared --include-workspace-root=false --no-audit --no-fund
+# The VM is an e2-micro (1 GB RAM, no swap, shared with other services). Install only what the API
+# needs: a full `npm ci` would also pull the mobile app's React Native tree.
+# Even the API-only `npm ci` ran out of memory next to the live API on 2026-12-08 and froze the VM
+# (site and SSH down until a reset). So: skip the install when package-lock.json is unchanged since
+# the last good install, and stop the API before installing when it did change.
+LOCK_STAMP="$APP_ROOT/.installed-lock.sha256"
+LOCK_SUM="$(sha256sum package-lock.json | cut -d' ' -f1)"
+if [[ -d node_modules && -f "$LOCK_STAMP" && "$(cat "$LOCK_STAMP")" == "$LOCK_SUM" ]]; then
+  echo "==> package-lock.json unchanged: keeping node_modules"
+else
+  echo "==> package-lock.json changed: stopping the API to free memory, then npm ci"
+  command -v pm2 >/dev/null 2>&1 && pm2 stop kidsquest-api >/dev/null 2>&1 || true
+  rm -f "$LOCK_STAMP"
+  npm ci --workspace=server --workspace=@kidsapp/shared --include-workspace-root=false --no-audit --no-fund
+  echo "$LOCK_SUM" > "$LOCK_STAMP"
+fi
 # deploy.sh compiles on the Mac and ships dist/: tsc on this box gets OOM-killed (exit 137) when
 # the other pm2 app leaves ~300 MB free. Build here only if an older deploy.sh sent no dist.
 if [[ -f packages/shared/dist/index.js && -f server/dist/index.js ]]; then
