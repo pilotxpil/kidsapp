@@ -25,7 +25,7 @@ fi
 [[ -s "$HOME/.nvm/nvm.sh" ]] && source "$HOME/.nvm/nvm.sh"
 
 echo "==> npm install + build..."
-# The VM is an e2-micro (1 GB RAM, no swap, shared with other services). Install only what the API
+# The VM is an e2-micro (1 GB RAM + 1 GB /swapfile since 2026-12-08, shared with other services). Install only what the API
 # needs: a full `npm ci` would also pull the mobile app's React Native tree.
 # Even the API-only `npm ci` ran out of memory next to the live API on 2026-12-08 and froze the VM
 # (site and SSH down until a reset). So: skip the install when package-lock.json is unchanged since
