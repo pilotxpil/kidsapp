@@ -17,6 +17,18 @@ import { FamilyHiddenLearningPack } from '../models/FamilyHiddenLearningPack';
 import { LearningAssignment } from '../models/LearningAssignment';
 import { LearningPackSettings } from '../models/LearningPackSettings';
 import { LearningProgress } from '../models/LearningProgress';
+import { KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest } from '../models/KidPlay';
+
+/** Play-layer (2.5) state: album, pet, word games, daily lessons, first-week quest. */
+function deletePlayData(filter: { kidId: Types.ObjectId } | { familyId: Types.ObjectId }) {
+  return [
+    KidAlbum.deleteMany(filter),
+    KidPet.deleteMany(filter),
+    WordGame.deleteMany(filter),
+    DailyLesson.deleteMany(filter),
+    WelcomeQuest.deleteMany(filter),
+  ];
+}
 
 /** Removes one kid and everything that belongs only to them. */
 export async function deleteKidData(familyId: string, kidId: string) {
@@ -35,6 +47,7 @@ export async function deleteKidData(familyId: string, kidId: string) {
     ShopDailyDeal.deleteMany({ familyId: fid, kidId: kid }),
     LearningAssignment.deleteMany({ familyId: fid, kidId: kid }),
     LearningProgress.deleteMany({ familyId: fid, kidId: kid }),
+    ...deletePlayData({ kidId: kid }),
   ]);
   await User.deleteOne({ _id: kid, familyId: fid, role: 'kid' });
 }
@@ -61,6 +74,7 @@ export async function deleteFamilyData(familyId: string) {
     LearningAssignment.deleteMany({ familyId: fid }),
     LearningPackSettings.deleteMany({ familyId: fid }),
     LearningProgress.deleteMany({ familyId: fid }),
+    ...deletePlayData({ familyId: fid }),
   ]);
   await User.deleteMany({ familyId: fid });
   await Family.deleteOne({ _id: fid });

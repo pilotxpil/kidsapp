@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>KidsQuest תוכן</title>
+<title>KidsQuest ניהול</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,13 +111,14 @@ table.m small{color:var(--ink-soft)}
 @media (max-width:640px){.grid{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item .acts{justify-content:flex-start}.preview .ch{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="/admin/ops.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="piko" viewBox="0 0 120 120"><polygon points="60,22 72.9,48.2 101.8,52.4 80.9,72.8 85.9,101.6 60,88 34.1,101.6 39.1,72.8 18.2,52.4 47.1,48.2" fill="#FFC233" stroke="#241547" stroke-width="7" stroke-linejoin="round"/><ellipse cx="50" cy="62" rx="4.4" ry="5.8" fill="#241547"/><ellipse cx="70" cy="62" rx="4.4" ry="5.8" fill="#241547"/><path d="M52 74 q8 8 16 0" stroke="#241547" stroke-width="3.6" stroke-linecap="round" fill="none"/></symbol></svg>
 
 <div id="login" class="login" hidden>
   <svg class="piko" style="width:72px;height:72px"><use href="#piko"/></svg>
-  <h1 style="margin:6px 0 0;font-size:26px">ניהול תוכן</h1>
+  <h1 style="margin:6px 0 0;font-size:26px">ניהול KidsQuest</h1>
   <p style="color:var(--ink-soft);margin:6px 0 0">הזינו את קוד הניהול (ADMIN_TOKEN מ-server/.env)</p>
   <form id="loginForm"><input id="tokenInput" type="password" autocomplete="current-password" aria-label="קוד ניהול" required><button class="btn primary" type="submit">כניסה</button></form>
   <div class="err" id="loginErr"></div>
@@ -126,17 +127,45 @@ table.m small{color:var(--ink-soft)}
 <div id="app" class="wrap" hidden>
   <header>
     <svg class="piko"><use href="#piko"/></svg>
-    <h1>תוכן KidsQuest</h1>
+    <h1>ניהול KidsQuest</h1>
     <span class="spacer"></span>
     <button class="btn small" id="logout" type="button">יציאה</button>
   </header>
+  <nav class="mainnav" id="mainNav" aria-label="ניווט ראשי"></nav>
+
+  <section data-sec="overview" class="ops" hidden>
+    <div id="sysAlerts"></div>
+    <section id="metricsView" class="io">
+    <div class="kpis" id="kpis"></div>
+    <div>
+      <h3 style="margin:6px 2px 8px">משפך לפי שבוע הרשמה</h3>
+      <div style="overflow-x:auto"><table class="m" id="cohorts"></table></div>
+      <p class="mhint">אחוזים מתוך המשפחות שנרשמו באותו שבוע. "פעילים בשבוע 2" = ילד שיחק בימים 7–13 אחרי ההרשמה (רק למשפחות בנות 14 יום ומעלה). שבוע מתחיל ביום ראשון (UTC).</p>
+    </div>
+    <div>
+      <h3 style="margin:6px 2px 8px">ילדים פעילים בכל שבוע</h3>
+      <div style="overflow-x:auto"><table class="m" id="weekly"></table></div>
+    </div>
+    <div class="card">
+      <h3>בריאות השרת וגיבויים <button class="btn small" id="backupBtn" type="button">גיבוי עכשיו</button></h3>
+      <div class="report" id="health"></div>
+    </div>
+    </section>
+    <div id="sysPanel"></div>
+  </section>
+  <section data-sec="families" class="ops" hidden></section>
+  <section data-sec="family" class="ops" hidden></section>
+  <section data-sec="problems" class="ops" hidden></section>
+  <section data-sec="messages" class="ops" hidden></section>
+  <section data-sec="log" class="ops" hidden></section>
+
+  <section data-sec="content" hidden>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-k="math">חידות חשבון <span class="count" id="c-math"></span></button>
     <button class="tab" role="tab" data-k="language">חידות שפה <span class="count" id="c-language"></span></button>
     <button class="tab" role="tab" data-k="words">מילה יומית <span class="count" id="c-words"></span></button>
     <button class="tab" role="tab" data-k="packs">חבילות לימוד <span class="count" id="c-packs"></span></button>
     <button class="tab" role="tab" data-k="io">ייבוא וייצוא</button>
-    <button class="tab" role="tab" data-k="metrics">מדדים</button>
   </nav>
   <section id="listView">
     <div class="bar">
@@ -161,21 +190,6 @@ table.m small{color:var(--ink-soft)}
       <div class="report" id="importReport"></div>
     </div>
   </section>
-  <section id="metricsView" class="io" hidden>
-    <div class="kpis" id="kpis"></div>
-    <div>
-      <h3 style="margin:6px 2px 8px">משפך לפי שבוע הרשמה</h3>
-      <div style="overflow-x:auto"><table class="m" id="cohorts"></table></div>
-      <p class="mhint">אחוזים מתוך המשפחות שנרשמו באותו שבוע. "פעילים בשבוע 2" = ילד שיחק בימים 7–13 אחרי ההרשמה (רק למשפחות בנות 14 יום ומעלה). שבוע מתחיל ביום ראשון (UTC).</p>
-    </div>
-    <div>
-      <h3 style="margin:6px 2px 8px">ילדים פעילים בכל שבוע</h3>
-      <div style="overflow-x:auto"><table class="m" id="weekly"></table></div>
-    </div>
-    <div class="card">
-      <h3>בריאות השרת וגיבויים <button class="btn small" id="backupBtn" type="button">גיבוי עכשיו</button></h3>
-      <div class="report" id="health"></div>
-    </div>
   </section>
 </div>
 
@@ -211,6 +225,7 @@ $('#logout').addEventListener('click', () => { token = ''; try { sessionStorage.
 
 async function start() {
   $('#login').hidden = true; $('#app').hidden = false;
+  if (window.opsStart) window.opsStart();
   await loadAll(); selectTab(tab);
 }
 
@@ -227,9 +242,8 @@ async function loadAll() {
 function selectTab(k) {
   tab = k;
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));
-  $('#listView').hidden = k === 'io' || k === 'metrics'; $('#ioView').hidden = k !== 'io'; $('#metricsView').hidden = k !== 'metrics';
-  if (k === 'metrics') loadMetrics();
-  else if (k !== 'io') renderList();
+  $('#listView').hidden = k === 'io'; $('#ioView').hidden = k !== 'io';
+  if (k !== 'io') renderList();
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.k)));
 $('#q').addEventListener('input', () => renderList());
@@ -563,5 +577,6 @@ $('#backupBtn').addEventListener('click', async () => {
   finally { btn.disabled = false; }
 });
 </script>
+<script src="/admin/ops.js"></script>
 </body>
 </html>

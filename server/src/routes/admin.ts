@@ -2,7 +2,8 @@
  * Content admin: daily riddles, daily words and built-in learning packs live in MongoDB and are
  * edited here. Protected by ADMIN_TOKEN (server/.env); when it is unset the whole router is off.
  *
- *   GET  /admin                     → the admin page (server/admin/index.html)
+ *   GET  /admin                     → the admin page (server/admin/index.html, + ops.js / ops.css)
+ *   /admin/api/ops/*                → families, users, data checks, messages, server errors (routes/adminOps.ts)
  *   GET  /admin/api/stats
  *   GET  /admin/api/metrics         → growth funnel, active kids, backup and process health
  *   POST /admin/api/backup          → run the database backup now
@@ -35,6 +36,7 @@ import { validateRiddle, validateWord } from '../services/contentValidate';
 import { parseLearningPack } from '../services/learningPacks';
 import { collectMetrics } from '../services/metrics';
 import { runBackup } from '../services/backup';
+import opsRouter from './adminOps';
 
 const router = express.Router();
 
@@ -45,6 +47,11 @@ const wrap =
     fn(req, res).catch(next);
 
 const ADMIN_PAGE = path.resolve(__dirname, '../../admin/index.html');
+/** Static files of the operator console, served next to the page (no secrets in them). */
+const ADMIN_ASSETS: Record<string, string> = {
+  'ops.js': 'application/javascript; charset=utf-8',
+  'ops.css': 'text/css; charset=utf-8',
+};
 
 function tokenMatches(given: string): boolean {
   const expected = process.env.ADMIN_TOKEN || '';
@@ -66,6 +73,16 @@ router.get('/', (_req: Request, res: Response) => {
   res.sendFile(ADMIN_PAGE);
 });
 
+router.get('/:asset', (req: Request, res: Response, next: NextFunction) => {
+  const asset = String(req.params.asset);
+  const type = Object.prototype.hasOwnProperty.call(ADMIN_ASSETS, asset) ? ADMIN_ASSETS[asset] : undefined;
+  if (!type) return next();
+  const file = path.resolve(path.dirname(ADMIN_PAGE), asset);
+  if (!fs.existsSync(file)) return res.status(404).send('missing');
+  res.setHeader('Cache-Control', 'no-store');
+  res.type(type).sendFile(file);
+});
+
 const badTokenLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -81,6 +98,9 @@ router.use('/api', badTokenLimiter, (req: Request, res: Response, next: NextFunc
   if (!tokenMatches(given)) return res.status(401).json({ error: 'קוד ניהול שגוי' });
   next();
 });
+
+// Before the /api/:kind content routes, which would otherwise swallow /api/ops/…
+router.use('/api/ops', opsRouter);
 
 type Kind = 'riddles' | 'words' | 'packs';
 

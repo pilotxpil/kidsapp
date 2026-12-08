@@ -25,7 +25,10 @@ import { migrateRetiredAvatars } from './utils/migrateRetiredAvatars';
 import { startContentStore } from './services/contentStore';
 import { startScheduledJobs } from './services/cron';
 import { startPlayBillingSweep } from './services/playBilling';
+import { installServerLog } from './services/serverLog';
 
+// Keep recent console errors/warnings for the admin console's "problems" page.
+installServerLog();
 dotenv.config();
 
 if (process.env.NODE_ENV === 'production') {

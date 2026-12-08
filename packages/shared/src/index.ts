@@ -582,7 +582,9 @@ export type PushNotificationType =
   | 'daily_word_claimed'
   | 'daily_word_ask'
   | 'daily_word_approved'
-  | 'daily_word_rejected';
+  | 'daily_word_rejected'
+  /** A message sent by the operator from the admin console (one family or a broadcast). */
+  | 'admin_message';
 
 export type PushPlatform = 'ios' | 'android' | 'web' | 'unknown';
 
