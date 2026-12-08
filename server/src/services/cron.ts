@@ -6,6 +6,7 @@ import { getTaskCompletionStatus } from '../utils/taskAvailability';
 import { notifyUsers } from './push';
 import { sendWeeklySummaries } from './weeklySummary';
 import { sendFirstKidReminders, sendKidNudges } from './reminders';
+import { runBackup, scheduleCatchUpBackup } from './backup';
 
 let lastRunDate = '';
 
@@ -61,7 +62,7 @@ async function sendEveningIncompleteReminders(): Promise<void> {
   }
 }
 
-/** Daily kid nudges at each kid's hour (15–18), 18:00 first-kid reminders, 19:00 task reminders, Friday 12:00 parent summary (Asia/Jerusalem). */
+/** Daily kid nudges at each kid's hour (15–18), 18:00 first-kid reminders, 19:00 task reminders, Friday 12:00 parent summary, 03:30 database backup (Asia/Jerusalem). */
 export function startScheduledJobs(): void {
   if (process.env.CRON_DISABLED === 'true') {
     console.log('[cron] disabled by CRON_DISABLED');
@@ -99,4 +100,13 @@ export function startScheduledJobs(): void {
     { timezone: 'Asia/Jerusalem' }
   );
   console.log('[cron] kid nudges 15:00–18:00 (per kid) and first-kid reminders 18:00 scheduled (Asia/Jerusalem)');
+  cron.schedule(
+    '30 3 * * *',
+    () => {
+      void runBackup();
+    },
+    { timezone: 'Asia/Jerusalem' }
+  );
+  scheduleCatchUpBackup();
+  console.log('[cron] database backup scheduled (03:30 Asia/Jerusalem, plus a catch-up 2 min after boot when the last one is over a day old)');
 }

@@ -21,6 +21,7 @@ import { migrateUserIndexes } from './utils/migrateUserIndexes';
 import { migratePlans } from './utils/migratePlans';
 import { migrateContent } from './utils/migrateContent';
 import { migrateRiddleSlots } from './utils/migrateRiddleSlots';
+import { migrateRetiredAvatars } from './utils/migrateRetiredAvatars';
 import { startContentStore } from './services/contentStore';
 import { startScheduledJobs } from './services/cron';
 import { startPlayBillingSweep } from './services/playBilling';
@@ -112,6 +113,7 @@ async function start() {
     await migratePlans();
     await migrateContent();
     await migrateRiddleSlots();
+    await migrateRetiredAvatars();
     await startContentStore();
     startScheduledJobs();
     startPlayBillingSweep();

@@ -34,7 +34,7 @@ header .spacer{flex:1}
 .tab[aria-selected=true]{color:#fff;box-shadow:0 3px 0 var(--ink)}
 .tab[data-k=math][aria-selected=true]{background:var(--math)}
 .tab[data-k=language][aria-selected=true]{background:var(--lang)}
-.tab[data-k=words][aria-selected=true],.tab[data-k=packs][aria-selected=true],.tab[data-k=io][aria-selected=true]{background:var(--ink)}
+.tab[data-k=words][aria-selected=true],.tab[data-k=packs][aria-selected=true],.tab[data-k=io][aria-selected=true],.tab[data-k=metrics][aria-selected=true]{background:var(--ink)}
 .count{font-size:13px;background:rgba(36,21,71,.12);border-radius:999px;padding:1px 8px}
 .tab[aria-selected=true] .count{background:rgba(255,255,255,.25)}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -88,10 +88,24 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:
 .login{max-width:420px;margin:12vh auto 0;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:24px;box-shadow:0 6px 0 var(--ink);text-align:center}
 .login input{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin:14px 0;direction:ltr;text-align:center}
 .io{display:grid;gap:14px}
+.io[hidden]{display:none}
 .io .card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:16px}
 .io h3{margin:0 0 6px}
 .io p{margin:0 0 10px;color:var(--ink-soft)}
 .report{white-space:pre-wrap;font-size:14px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--ink-soft);font-size:13px}
+.kpi.warn{background:#FFE1E2}
+table.m{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;font-variant-numeric:tabular-nums}
+table.m th,table.m td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--paper-deep);font-size:14px}
+table.m th{background:var(--paper-deep);font-weight:600}
+table.m td:first-child,table.m th:first-child{text-align:start;white-space:nowrap}
+table.m tr:last-child td{border-bottom:0}
+table.m small{color:var(--ink-soft)}
+.mhint{color:var(--ink-soft);font-size:13px;margin:6px 2px 0}
+.io h3 .btn{margin-inline-start:10px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media (max-width:640px){.grid{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item .acts{justify-content:flex-start}.preview .ch{grid-template-columns:1fr}}
@@ -122,6 +136,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:
     <button class="tab" role="tab" data-k="words">מילה יומית <span class="count" id="c-words"></span></button>
     <button class="tab" role="tab" data-k="packs">חבילות לימוד <span class="count" id="c-packs"></span></button>
     <button class="tab" role="tab" data-k="io">ייבוא וייצוא</button>
+    <button class="tab" role="tab" data-k="metrics">מדדים</button>
   </nav>
   <section id="listView">
     <div class="bar">
@@ -144,6 +159,22 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:
       <div class="field"><textarea id="importText" class="code" style="min-height:180px" placeholder='{"riddles":[{"id":"…","track":"language",…}]}'></textarea></div>
       <div class="dlg-acts"><button class="btn primary" id="importBtn" type="button">ייבוא</button></div>
       <div class="report" id="importReport"></div>
+    </div>
+  </section>
+  <section id="metricsView" class="io" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div>
+      <h3 style="margin:6px 2px 8px">משפך לפי שבוע הרשמה</h3>
+      <div style="overflow-x:auto"><table class="m" id="cohorts"></table></div>
+      <p class="mhint">אחוזים מתוך המשפחות שנרשמו באותו שבוע. "פעילים בשבוע 2" = ילד שיחק בימים 7–13 אחרי ההרשמה (רק למשפחות בנות 14 יום ומעלה). שבוע מתחיל ביום ראשון (UTC).</p>
+    </div>
+    <div>
+      <h3 style="margin:6px 2px 8px">ילדים פעילים בכל שבוע</h3>
+      <div style="overflow-x:auto"><table class="m" id="weekly"></table></div>
+    </div>
+    <div class="card">
+      <h3>בריאות השרת וגיבויים <button class="btn small" id="backupBtn" type="button">גיבוי עכשיו</button></h3>
+      <div class="report" id="health"></div>
     </div>
   </section>
 </div>
@@ -196,8 +227,9 @@ async function loadAll() {
 function selectTab(k) {
   tab = k;
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));
-  $('#listView').hidden = k === 'io'; $('#ioView').hidden = k !== 'io';
-  if (k !== 'io') renderList();
+  $('#listView').hidden = k === 'io' || k === 'metrics'; $('#ioView').hidden = k !== 'io'; $('#metricsView').hidden = k !== 'metrics';
+  if (k === 'metrics') loadMetrics();
+  else if (k !== 'io') renderList();
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.k)));
 $('#q').addEventListener('input', () => renderList());
@@ -476,6 +508,60 @@ $('#importBtn').addEventListener('click', async () => {
 });
 
 if (token) api('/stats').then(start).catch(() => {}); else showLogin();
+
+// ---- Metrics ----
+const PLAN_NAMES = { free: 'חינם', premium: 'פרימיום', founder: 'מייסדים', none: 'ללא' };
+const pct = (n, d) => (d ? Math.round((n / d) * 100) + '%' : '–');
+const fmtWeek = (w) => { const [y, m, d] = w.split('-'); return d + '.' + m; };
+const kb = (b) => (b == null ? '–' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB');
+function ago(iso) {
+  const h = (Date.now() - Date.parse(iso)) / 36e5;
+  if (h < 1) return 'לפני ' + Math.max(1, Math.round(h * 60)) + ' דק׳';
+  if (h < 48) return 'לפני ' + Math.round(h) + ' שעות';
+  return 'לפני ' + Math.round(h / 24) + ' ימים';
+}
+async function loadMetrics() {
+  $('#kpis').innerHTML = '<div class="empty">טוען…</div>';
+  let m;
+  try { m = await api('/metrics'); } catch (err) { $('#kpis').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; return; }
+  const o = m.overview;
+  const plans = Object.entries(o.plans).map(([k, n]) => (PLAN_NAMES[k] || k) + ' ' + n).join(' · ');
+  // Backup folders exist only for runs that succeeded; the newest one is the last good backup.
+  const last = m.health.backup.folders[0];
+  const lastOkAt = last ? last.name.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z$/, 'T$1:$2:$3.$4Z') : null;
+  const backupOld = !lastOkAt || Date.now() - Date.parse(lastOkAt) > 30 * 36e5;
+  const tiles = [
+    [o.families, 'משפחות', plans],
+    [o.newFamilies7, 'נרשמו ב-7 ימים', o.newFamilies30 + ' ב-30 ימים'],
+    [o.activeKids7, 'ילדים פעילים ב-7 ימים', 'מתוך ' + o.kids + ' · ' + o.activeKids1 + ' ביממה'],
+    [o.activeFamilies7, 'משפחות פעילות ב-7 ימים', pct(o.activeFamilies7, o.families) + ' מכלל המשפחות'],
+    [o.payingNow, 'מנויים משלמים', 'דרך Google Play'],
+  ];
+  $('#kpis').innerHTML = tiles.map(([v, l, sub]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span><br><span>' + esc(sub) + '</span></div>').join('')
+    + '<div class="kpi' + (backupOld ? ' warn' : '') + '"><b>' + (lastOkAt ? esc(ago(lastOkAt)) : 'אין') + '</b><span>גיבוי אחרון</span><br><span>' + m.health.backup.folders.length + ' גיבויים שמורים</span></div>';
+  const head = '<tr><th>שבוע</th><th>נרשמו</th><th>הוסיפו ילד</th><th>ילד שיחק</th><th>משימה אושרה</th><th>פעילים בשבוע 2</th><th>משלמים</th></tr>';
+  $('#cohorts').innerHTML = head + m.cohorts.map((c) => '<tr><td>' + fmtWeek(c.week) + '</td><td>' + c.registered + '</td>'
+    + [c.addedKid, c.kidPlayed, c.taskApproved].map((n) => '<td>' + (c.registered ? pct(n, c.registered) + ' <small>(' + n + ')</small>' : '–') + '</td>').join('')
+    + '<td>' + (c.week2Eligible ? pct(c.week2Active, c.week2Eligible) + ' <small>(' + c.week2Active + '/' + c.week2Eligible + ')</small>' : '–') + '</td>'
+    + '<td>' + (c.registered ? c.paying : '–') + '</td></tr>').join('');
+  $('#weekly').innerHTML = '<tr><th>שבוע</th>' + m.weeklyActiveKids.map((w) => '<th>' + fmtWeek(w.week) + '</th>').join('') + '</tr>'
+    + '<tr><td>ילדים פעילים</td>' + m.weeklyActiveKids.map((w) => '<td>' + w.kids + '</td>').join('') + '</tr>';
+  const h = m.health, b = h.backup, ls = b.last;
+  $('#health').textContent = [
+    'השרת רץ ' + Math.round(h.uptimeSec / 3600) + ' שעות · זיכרון ' + h.rssMb + ' MB · Node ' + h.node,
+    'גרסה שמפורסמת באפליקציה (עדכון): ' + (h.storeVersionAndroid || 'לא מוגדר'),
+    'תיקיית גיבויים: ' + b.dir + (b.freeBytes != null ? ' · פנוי בדיסק ' + kb(b.freeBytes) : ''),
+    ls ? ('ריצה אחרונה: ' + new Date(ls.at).toLocaleString('he-IL') + ' · ' + (ls.ok ? 'הצליחה, ' + ls.documents + ' מסמכים, ' + kb(ls.bytes) : 'נכשלה: ' + ls.error)) : 'עוד לא רץ גיבוי',
+    b.folders.length ? 'שמורים: ' + b.folders.map((f) => f.name.slice(0, 10) + ' (' + kb(f.bytes) + ')').join(', ') : '',
+    'נוצר ' + new Date(m.generatedAt).toLocaleString('he-IL'),
+  ].filter(Boolean).join('\n');
+}
+$('#backupBtn').addEventListener('click', async () => {
+  const btn = $('#backupBtn'); btn.disabled = true;
+  try { const r = await api('/backup', { method: 'POST' }); toast('גיבוי נשמר: ' + r.documents + ' מסמכים'); await loadMetrics(); }
+  catch (err) { toast(err.message); }
+  finally { btn.disabled = false; }
+});
 </script>
 </body>
 </html>

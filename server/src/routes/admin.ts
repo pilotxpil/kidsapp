@@ -4,6 +4,8 @@
  *
  *   GET  /admin                     → the admin page (server/admin/index.html)
  *   GET  /admin/api/stats
+ *   GET  /admin/api/metrics         → growth funnel, active kids, backup and process health
+ *   POST /admin/api/backup          → run the database backup now
  *   GET  /admin/api/export          → every item, in the seed-file format
  *   POST /admin/api/import          → { riddles?, words?, packs? } bulk upsert
  *   GET  /admin/api/:kind           → list (kind = riddles | words | packs)
@@ -31,6 +33,8 @@ import { ContentImage, MAX_CONTENT_IMAGE_BYTES } from '../models/ContentImage';
 import { contentStats, reloadContent } from '../services/contentStore';
 import { validateRiddle, validateWord } from '../services/contentValidate';
 import { parseLearningPack } from '../services/learningPacks';
+import { collectMetrics } from '../services/metrics';
+import { runBackup } from '../services/backup';
 
 const router = express.Router();
 
@@ -185,6 +189,16 @@ router.get('/api/stats', wrap(async (_req: Request, res: Response) => {
     ContentPack.countDocuments(),
   ]);
   res.json({ active: contentStats(), total: { riddles, words, packs } });
+}));
+
+router.get('/api/metrics', wrap(async (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(await collectMetrics());
+}));
+
+router.post('/api/backup', wrap(async (_req: Request, res: Response) => {
+  const status = await runBackup();
+  res.status(status.ok ? 200 : 500).json(status.ok ? status : { ...status, error: `הגיבוי נכשל: ${status.error}` });
 }));
 
 router.get('/api/export', wrap(async (_req: Request, res: Response) => {

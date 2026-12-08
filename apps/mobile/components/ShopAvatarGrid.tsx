@@ -17,7 +17,8 @@ interface ShopAvatarGridProps {
 
 export function ShopAvatarGrid({ selected, onSelect, savingId, ids, caption }: ShopAvatarGridProps) {
   const { colors, borderRadius } = useTheme();
-  const items = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && (!ids || ids.includes(c.id)));
+  // Without an explicit list (parent picker), retired avatars are not offered.
+  const items = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && (ids ? ids.includes(c.id) : !c.retired || c.id === selected));
 
   return (
     <View style={[styles.grid, rtl.tabs]}>

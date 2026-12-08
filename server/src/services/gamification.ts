@@ -197,7 +197,7 @@ export async function processDailyLogin(kid: IUser) {
   };
 }
 
-/** Give classic-noob for free and mark the one-time shop announcement. */
+/** Give the free starter avatar (FREE_AVATAR_ID) and mark the one-time shop announcement. */
 export async function grantStarterAvatarGift(kid: IUser): Promise<{ granted: boolean; notified: boolean }> {
   if (kid.role !== 'kid') return { granted: false, notified: false };
 

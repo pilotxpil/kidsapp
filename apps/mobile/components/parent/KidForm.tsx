@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { User } from '@kidsapp/shared';
-import { FREE_AVATAR_IDS, GRADE_OPTIONS, formatGradeLabel } from '@kidsapp/shared';
+import { FREE_AVATAR_ID, FREE_AVATAR_IDS, GRADE_OPTIONS, SHOP_AVATAR_IDS, formatGradeLabel } from '@kidsapp/shared';
 import { useTheme } from '../../lib/theme-context';
 import { haptic } from '../../lib/haptics';
 import { INK } from '../../constants/themes';
@@ -15,7 +15,7 @@ export function kidDraftFrom(kid?: User | null): KidDraft {
     displayName: kid?.displayName ?? '',
     username: kid?.username ?? '',
     pin: '',
-    avatar: kid?.avatar ?? FREE_AVATAR_IDS[0],
+    avatar: kid?.avatar ?? FREE_AVATAR_ID,
     grade: kid?.grade ?? null,
   };
 }
@@ -33,6 +33,12 @@ export function validateKid(d: KidDraft, editing: boolean): string | null {
 export function KidForm({ draft, onChange, editing }: { draft: KidDraft; onChange: (d: KidDraft) => void; editing?: boolean }) {
   const { world } = useTheme();
   const [userTouched, setUserTouched] = useState(editing ?? false);
+  // Keep the kid's own (bought or retired) avatar selectable next to the free ones.
+  const [avatarIds] = useState(() =>
+    SHOP_AVATAR_IDS.includes(draft.avatar) && !FREE_AVATAR_IDS.includes(draft.avatar)
+      ? [draft.avatar, ...FREE_AVATAR_IDS]
+      : FREE_AVATAR_IDS
+  );
   const set = <K extends keyof KidDraft>(k: K, v: KidDraft[K]) => onChange({ ...draft, [k]: v });
 
   useEffect(() => {
@@ -48,7 +54,7 @@ export function KidForm({ draft, onChange, editing }: { draft: KidDraft; onChang
       <View style={{ gap: 8 }}>
         <Txt v="caption">דמות</Txt>
         <View style={[styles.avatars, { flexDirection: ROW }]}>
-          {FREE_AVATAR_IDS.map((id) => {
+          {avatarIds.map((id) => {
             const on = draft.avatar === id;
             return (
               <Pressable

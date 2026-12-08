@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Sync STORE_VERSION_* in server/.env from apps/mobile/app.json expo.version.
 # Used by deploy.sh so update-check API stays aligned with the app release.
+# STORE_VERSION=2.5.0 overrides it: use it when app.json is already ahead of the version that is
+# live in the store (e.g. the next build is still on internal testing).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -13,10 +15,18 @@ if [[ ! -f "$APP_JSON" ]]; then
   exit 1
 fi
 
-VERSION="$(node -p "require('$APP_JSON').expo.version")"
-if [[ -z "$VERSION" || "$VERSION" == "undefined" ]]; then
-  echo "Could not read expo.version from app.json"
-  exit 1
+if [[ -n "${STORE_VERSION:-}" ]]; then
+  VERSION="$STORE_VERSION"
+  if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "STORE_VERSION must look like 2.5.0 (got '$VERSION')"
+    exit 1
+  fi
+else
+  VERSION="$(node -p "require('$APP_JSON').expo.version")"
+  if [[ -z "$VERSION" || "$VERSION" == "undefined" ]]; then
+    echo "Could not read expo.version from app.json"
+    exit 1
+  fi
 fi
 
 if [[ ! -f "$ENV_FILE" ]]; then

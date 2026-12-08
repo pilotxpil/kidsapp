@@ -37,7 +37,7 @@ export function defaultUiThemeForRole(role: UserRole): UiThemeId {
   return role === 'kid' ? DEFAULT_KID_THEME_ID : DEFAULT_PARENT_THEME_ID;
 }
 
-/** Daily gift star — tap this many times to claim (Brawl Stars–style). */
+/** Daily gift star — tap this many times to claim. */
 export const DAILY_STAR_TAPS = 4;
 /** Possible point amounts for the daily star (picked at claim time). */
 export const DAILY_STAR_REWARDS = [5, 8, 10, 12, 15, 20] as const;
@@ -510,9 +510,9 @@ export interface RewardTemplate {
 
 /** Ready-made rewards for quick parent setup. */
 export const REWARD_TEMPLATES: RewardTemplate[] = [
-  { title: '80 Robux', description: 'רובוקס לרובלוקס', icon: '🎮', cost: 500, category: 'gaming' },
-  { title: 'Brawl Stars Gems', description: '100 ג׳מס לבראול סטארס', icon: '💎', cost: 400, category: 'gaming' },
-  { title: 'Minecraft Coins', description: 'מטבעות למיינקראפט', icon: '🪙', cost: 350, category: 'gaming' },
+  { title: 'מטבעות למשחק', description: 'מטבעות או יהלומים במשחק האהוב', icon: '🎮', cost: 500, category: 'gaming' },
+  { title: 'סקין חדש', description: 'סקין או פריט במשחק', icon: '💎', cost: 400, category: 'gaming' },
+  { title: 'ערב משחקים', description: 'ערב משחק קופסה עם ההורים', icon: '🎲', cost: 350, category: 'gaming' },
   { title: 'הזמנת פיצה', description: 'פיצה מהמסעדה האהובה', icon: '🍕', cost: 800, category: 'food' },
   { title: 'קולה', description: 'בקבוק קולה', icon: '🥤', cost: 80, category: 'food' },
   { title: '30 דק מסך', description: 'זמן מסך בונוס', icon: '📱', cost: 150, category: 'screen' },
@@ -606,52 +606,65 @@ export interface CosmeticItem {
   label: string;
   /** Optional theme affinity for shop grouping. */
   themes?: UiThemeId[];
+  /**
+   * No longer offered (the art was too close to other companies' characters). Kids who already
+   * have it keep it and can still wear it; nobody else can buy, rent or pick it.
+   */
+  retired?: boolean;
 }
 
 /** Cosmetics kids can buy with points (avatars / frames / effects). Sorted cheap → expensive. */
 export const COSMETIC_ITEMS: CosmeticItem[] = [
-  { id: 'classic-noob', type: 'avatar', cost: 0, icon: 'classic-noob', label: 'נוב קלאסי' },
-  { id: 'fedora-flex', type: 'avatar', cost: 0, icon: 'fedora-flex', label: 'פדורה פלקס' },
+  { id: 'peel-ninja', type: 'avatar', cost: 0, icon: 'peel-ninja', label: 'נינג׳ת קליפה' },
   { id: 'stud-builder', type: 'avatar', cost: 0, icon: 'stud-builder', label: 'בנאי סטאד' },
   { id: 'tp-ninja', type: 'avatar', cost: 0, icon: 'tp-ninja', label: 'נינג׳ת נייר' },
   { id: 'sigma-jersey', type: 'avatar', cost: 0, icon: 'sigma-jersey', label: 'סיגמה 67' },
   { id: 'gym-hamster', type: 'avatar', cost: 0, icon: 'gym-hamster', label: 'אוגר חדר כושר' },
-  { id: 'peel-ninja', type: 'avatar', cost: 0, icon: 'peel-ninja', label: 'נינג׳ת קליפה' },
   { id: 'guest-blank', type: 'avatar', cost: 20, icon: 'guest-blank', label: '404 לא נמצא' },
   { id: 'poop-rocket', type: 'avatar', cost: 20, icon: 'poop-rocket', label: 'קקי דחוף' },
   { id: 'fried-brain', type: 'avatar', cost: 20, icon: 'fried-brain', label: 'מוח מטוגן' },
   { id: 'ban-hammer', type: 'avatar', cost: 30, icon: 'ban-hammer', label: 'האמר באן' },
-  { id: 'cam-flush', type: 'avatar', cost: 40, icon: 'cam-flush', label: 'מצלמת הדחה' },
-  { id: 'obby-ninja', type: 'avatar', cost: 50, icon: 'obby-ninja', label: 'גרין נינג׳ה' },
+  { id: 'obby-ninja', type: 'avatar', cost: 50, icon: 'obby-ninja', label: 'נינג׳ת ניאון' },
   { id: 'visor-666', type: 'avatar', cost: 50, icon: 'visor-666', label: 'דארק בוי' },
   { id: 'ice-stare', type: 'avatar', cost: 50, icon: 'ice-stare', label: 'אייס מן' },
   { id: 'robux-tank', type: 'avatar', cost: 100, icon: 'robux-tank', label: 'גולד דיגר' },
   { id: 'glitch-hoodie', type: 'avatar', cost: 100, icon: 'glitch-hoodie', label: 'סייבר גיק' },
-  { id: 'bowl-head', type: 'avatar', cost: 100, icon: 'bowl-head', label: 'ראש-אסלה' },
   { id: 'drip-poop', type: 'avatar', cost: 100, icon: 'drip-poop', label: 'קקי מזוקקי' },
   { id: 'stink-king', type: 'avatar', cost: 100, icon: 'stink-king', label: 'מלך הפוקים' },
-  { id: 'skibidi-sigma', type: 'avatar', cost: 100, icon: 'skibidi-sigma', label: 'סקיבידי סיגמה' },
   { id: 'pizza-face', type: 'avatar', cost: 100, icon: 'pizza-face', label: 'פיצה פייס' },
-  { id: 'chicken-jock', type: 'avatar', cost: 100, icon: 'chicken-jock', label: 'צ׳יקן ג׳וקי' },
+  // Retired: kept for kids who already have them, never offered again.
+  { id: 'classic-noob', type: 'avatar', cost: 0, icon: 'classic-noob', label: 'נוב קלאסי', retired: true },
+  { id: 'fedora-flex', type: 'avatar', cost: 0, icon: 'fedora-flex', label: 'פדורה פלקס', retired: true },
+  { id: 'chicken-jock', type: 'avatar', cost: 100, icon: 'chicken-jock', label: 'צ׳יקן ג׳וקי', retired: true },
+  { id: 'bowl-head', type: 'avatar', cost: 100, icon: 'bowl-head', label: 'ראש-אסלה', retired: true },
+  { id: 'cam-flush', type: 'avatar', cost: 40, icon: 'cam-flush', label: 'מצלמת הדחה', retired: true },
+  { id: 'skibidi-sigma', type: 'avatar', cost: 100, icon: 'skibidi-sigma', label: 'סקיבידי סיגמה', retired: true },
 ];
 
 export const SHOP_AVATAR_IDS = COSMETIC_ITEMS.filter((c) => c.type === 'avatar').map((c) => c.id);
 
-export const FREE_AVATAR_ID = 'classic-noob';
+/** Every kid gets this one (gift on first shop visit) and wears it when nothing else is set. */
+export const FREE_AVATAR_ID = 'peel-ninja';
 export const DEFAULT_SHOP_AVATAR_ID = FREE_AVATAR_ID;
-export const FREE_AVATAR_IDS = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && c.cost === 0).map((c) => c.id);
+/** Free avatars anyone may pick, FREE_AVATAR_ID first. Retired ones are not here. */
+export const FREE_AVATAR_IDS = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && c.cost === 0 && !c.retired).map((c) => c.id);
+export const RETIRED_COSMETIC_IDS = COSMETIC_ITEMS.filter((c) => c.retired).map((c) => c.id);
+
+export function isRetiredCosmetic(id: string): boolean {
+  return RETIRED_COSMETIC_IDS.includes(id);
+}
 
 export function isFreeAvatar(id: string): boolean {
   return FREE_AVATAR_IDS.includes(id);
 }
 
-/** One-time gift + shop announcement (push once per kid). */
+/** One-time gift + shop announcement (push once per kid). The id is historical; changing it re-sends the push to everyone. */
 export const AVATAR_GIFT_CAMPAIGN = 'starter-noob-v1';
 /** Sample paid avatars shown as a teaser in the kid picker. */
-export const SHOP_TEASER_AVATAR_IDS = ['skibidi-sigma', 'pizza-face', 'ban-hammer', 'bowl-head'];
+export const SHOP_TEASER_AVATAR_IDS = ['robux-tank', 'ice-stare', 'pizza-face', 'ban-hammer'];
 
 export function paidCosmeticItems(): CosmeticItem[] {
-  return COSMETIC_ITEMS.filter((c) => c.cost > 0);
+  return COSMETIC_ITEMS.filter((c) => c.cost > 0 && !c.retired);
 }
 
 export const SHOP_FREE_POINTS_MIN = 1;

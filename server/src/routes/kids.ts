@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { resolveKidPlaySettings, UI_THEME_IDS, DEFAULT_KID_THEME_ID, MAX_MANUAL_BONUS_POINTS, GRADE_OPTIONS, DEFAULT_SHOP_AVATAR_ID, FREE_AVATAR_ID, isAllowedKidAvatar, isFreeAvatar, AVATARS, resolvedRewardIcon } from '@kidsapp/shared';
+import { resolveKidPlaySettings, UI_THEME_IDS, DEFAULT_KID_THEME_ID, MAX_MANUAL_BONUS_POINTS, GRADE_OPTIONS, DEFAULT_SHOP_AVATAR_ID, FREE_AVATAR_ID, isAllowedKidAvatar, isFreeAvatar, isRetiredCosmetic, AVATARS, resolvedRewardIcon } from '@kidsapp/shared';
 import { authenticate, requireParent } from '../middleware/auth';
 import { User } from '../models/User';
 import { Task } from '../models/Task';
@@ -100,7 +100,8 @@ router.post('/', authenticate, requireParent, async (req: Request, res: Response
     }
 
     const pinHash = await bcrypt.hash(pin, 10);
-    const starterAvatar = avatar || DEFAULT_SHOP_AVATAR_ID;
+    // Older apps still offer retired avatars in the kid form; they get the current default instead.
+    const starterAvatar = avatar && !isRetiredCosmetic(String(avatar)) ? avatar : DEFAULT_SHOP_AVATAR_ID;
     const owned = [FREE_AVATAR_ID];
     if (starterAvatar !== FREE_AVATAR_ID && isAllowedKidAvatar(String(starterAvatar))) {
       owned.push(String(starterAvatar));
@@ -195,6 +196,9 @@ router.patch('/:id', authenticate, async (req: Request, res: Response) => {
           return res.status(400).json({ error: 'אווטאר לא תקין' });
         }
         const owned = kid.ownedCosmetics ?? [];
+        if (isRetiredCosmetic(avatar) && !owned.includes(avatar) && kid.avatar !== avatar) {
+          return res.status(400).json({ error: 'הדמות הזאת כבר לא זמינה' });
+        }
         if (!owned.includes(avatar) && !AVATARS.includes(avatar)) {
           kid.ownedCosmetics = [...owned, avatar];
         }
@@ -688,9 +692,11 @@ router.get('/cosmetics', authenticate, async (req: Request, res: Response) => {
 
     await expireShopRental(kid);
 
+    const owned = ownedWithRental(kid);
     res.json({
-      items: COSMETIC_ITEMS,
-      owned: ownedWithRental(kid),
+      // Retired items show only for kids who already have them.
+      items: COSMETIC_ITEMS.filter((c) => !c.retired || owned.includes(c.id) || kid.avatar === c.id),
+      owned,
       equippedFrame: kid.equippedFrame,
       equippedEffect: kid.equippedEffect,
       avatar: kid.avatar,
@@ -722,6 +728,9 @@ router.post('/cosmetics/:itemId/buy', authenticate, async (req: Request, res: Re
     const owned = kid.ownedCosmetics ?? [];
     if (owned.includes(item.id)) {
       return res.status(400).json({ error: 'הפריט כבר בבעלותך' });
+    }
+    if (item.retired) {
+      return res.status(400).json({ error: 'הפריט הזה כבר לא נמכר' });
     }
     if (item.cost > 0 && kid.points < item.cost) {
       return res.status(400).json({ error: 'אין מספיק נקודות' });

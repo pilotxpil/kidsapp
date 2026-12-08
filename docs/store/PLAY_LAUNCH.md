@@ -83,5 +83,4 @@ The answers live in `data-safety.csv` (Play's CSV format) and were uploaded with
 
 ## 7. Known follow-ups
 
-- Some shop avatars resemble existing game/meme characters (classic "noob", toilet character). Replace them with original art before heavy promotion; keep them owned for kids who bought them.
-- Reward templates mention Robux / Brawl Stars / Minecraft by name; consider generic wording ("game coins").
+- Done (Dec 8, 2026): the six shop avatars that resembled other companies' characters (Roblox noob and fedora, Minecraft chicken jockey, three Skibidi toilets) are retired: no longer sold, rented or offered, kept only by kids who already have them. The free starter avatar is now `peel-ninja`. Reward templates no longer name Robux / Brawl Stars / Minecraft. Optional later: original replacement art to refill the shop.

@@ -41,7 +41,8 @@ if [[ "${SKIP_STORE_SYNC:-}" == "1" ]]; then
   # installed apps are not told to update to a version the store does not have yet.
   echo "==> SKIP_STORE_SYNC=1: leaving STORE_VERSION_* in server/.env unchanged"
 else
-  echo "==> Syncing STORE_VERSION_* from apps/mobile/app.json..."
+  # STORE_VERSION=x.y.z advertises that version instead of app.json's (app.json ahead of the store).
+  echo "==> Syncing STORE_VERSION_* from ${STORE_VERSION:+STORE_VERSION=$STORE_VERSION, not }apps/mobile/app.json..."
   bash "$SCRIPT_DIR/sync-store-version.sh"
 fi
 

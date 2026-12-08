@@ -5,6 +5,7 @@ import {
   SHOP_FREE_POINTS_MIN,
   SHOP_RENTAL_CHANCE,
   isFreeAvatar,
+  isRetiredCosmetic,
   type ShopFreebies,
 } from '@kidsapp/shared';
 import { ShopDailyDeal, IShopDailyDeal } from '../models/ShopDailyDeal';
@@ -47,8 +48,9 @@ export async function expireShopRental(kid: IUser): Promise<void> {
 }
 
 export function canEquipAvatar(kid: IUser, itemId: string, cost: number): boolean {
-  if (cost === 0) return true;
   if ((kid.ownedCosmetics ?? []).includes(itemId)) return true;
+  if (isRetiredCosmetic(itemId)) return kid.avatar === itemId;
+  if (cost === 0) return true;
   return isRentalActive(kid) && kid.rentalAvatar === itemId;
 }
 
@@ -71,7 +73,7 @@ function pointsFor(kid: IUser, date: string): number {
 
 function pickRentalId(kid: IUser, date: string): string | undefined {
   const owned = new Set(kid.ownedCosmetics ?? []);
-  const pool = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && c.cost > 0 && !owned.has(c.id));
+  const pool = COSMETIC_ITEMS.filter((c) => c.type === 'avatar' && c.cost > 0 && !c.retired && !owned.has(c.id));
   if (pool.length === 0) return undefined;
   if (dailyRoll(kid._id.toString(), date, 'shop-rent') >= SHOP_RENTAL_CHANCE) return undefined;
   const idx = Math.floor(dailyRoll(kid._id.toString(), date, 'shop-rent-id') * pool.length);
