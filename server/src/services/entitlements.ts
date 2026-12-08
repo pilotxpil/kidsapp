@@ -11,29 +11,61 @@ import { Family, IFamily } from '../models/Family';
 import { User } from '../models/User';
 import { Reward } from '../models/Reward';
 import { FamilyLearningPack } from '../models/FamilyLearningPack';
+import { refreshPlayFamily } from './playBilling';
 
 export function familyPlan(family: Pick<IFamily, 'plan'> | null | undefined): FamilyPlan {
   return family?.plan ?? 'free';
 }
 
-export function isFamilyPremium(
-  family: Pick<IFamily, 'plan' | 'premiumUntil'> | null | undefined,
-  now = new Date()
-): boolean {
+/**
+ * How long an auto-renewing Play subscription stays premium past its stored expiry. Google renews at
+ * the end of the period and we only learn the new expiry by re-reading it (loadFamily below, the
+ * billing sweep), so without this a paying family would hit the paywall at every renewal.
+ */
+const PLAY_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
+
+type PlanFields = Pick<IFamily, 'plan' | 'premiumUntil'> & Partial<Pick<IFamily, 'billingSource' | 'premiumWillRenew'>>;
+
+export function isFamilyPremium(family: PlanFields | null | undefined, now = new Date()): boolean {
   if (!family) return false;
   if (family.plan === 'founder') return true;
   if (family.plan !== 'premium') return false;
-  return !family.premiumUntil || family.premiumUntil.getTime() > now.getTime();
+  if (!family.premiumUntil) return true;
+  const grace = family.billingSource === 'play' && family.premiumWillRenew ? PLAY_RENEWAL_GRACE_MS : 0;
+  return family.premiumUntil.getTime() + grace > now.getTime();
+}
+
+/** At most one Google re-read per family per minute (per process), even when Google is failing. */
+const PLAY_RECHECK_MS = 60_000;
+const lastPlayRecheck = new Map<string, number>();
+
+/** Loads a family, first re-reading its Play subscription from Google when the stored period has ended. */
+async function loadFamily(familyId: string): Promise<IFamily | null> {
+  const family = await Family.findById(familyId);
+  const now = Date.now();
+  const ended =
+    family?.billingSource === 'play' &&
+    family.plan === 'premium' &&
+    Boolean(family.premiumUntil) &&
+    family.premiumUntil!.getTime() <= now;
+  if (!family || !ended || now - (lastPlayRecheck.get(familyId) ?? 0) < PLAY_RECHECK_MS) return family;
+  lastPlayRecheck.set(familyId, now);
+  try {
+    await refreshPlayFamily(familyId);
+  } catch (err) {
+    console.error('playBilling refresh', familyId, err);
+    return family;
+  }
+  return Family.findById(familyId);
 }
 
 export async function getFamilyLimits(familyId: string): Promise<{ isPremium: boolean; limits: PlanLimits }> {
-  const family = await Family.findById(familyId).select('plan premiumUntil');
-  const isPremium = isFamilyPremium(family);
+  const isPremium = isFamilyPremium(await loadFamily(familyId));
   return { isPremium, limits: limitsForPlan(isPremium) };
 }
 
 export async function getFamilyEntitlements(familyId: string): Promise<FamilyEntitlements | null> {
-  const family = await Family.findById(familyId);
+  const family = await loadFamily(familyId);
   if (!family) return null;
   const isPremium = isFamilyPremium(family);
   const [kids, activeRewards, customLearningPacks] = await Promise.all([

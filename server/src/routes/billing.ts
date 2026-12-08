@@ -8,7 +8,6 @@
  */
 import { Router, Request, Response } from 'express';
 import { authenticate, requireParent } from '../middleware/auth';
-import { Family } from '../models/Family';
 import { getFamilyEntitlements } from '../services/entitlements';
 import { PlayBillingError, playBillingConfigured, refreshPlayFamily, verifyPlayPurchase } from '../services/playBilling';
 
@@ -26,11 +25,7 @@ async function respond(res: Response, familyId: string) {
 
 router.get('/status', authenticate, async (req: Request, res: Response) => {
   try {
-    // A paid period that just ended may have renewed: re-check before reporting "free".
-    const family = await Family.findById(req.user!.familyId).select('plan premiumUntil billingSource');
-    if (family?.billingSource === 'play' && family.plan === 'premium' && family.premiumUntil && family.premiumUntil.getTime() < Date.now()) {
-      await refreshPlayFamily(req.user!.familyId).catch((e) => console.error('billing status refresh', e));
-    }
+    // getFamilyEntitlements re-reads a Play subscription whose paid period just ended (it may have renewed).
     await respond(res, req.user!.familyId);
   } catch (err) {
     console.error(err);

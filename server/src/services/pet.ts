@@ -23,9 +23,8 @@ import type { IUser } from '../models/User';
 import { KidPet as KidPetModel, type IKidPet } from '../models/KidPlay';
 import { todayString } from '../utils/format';
 import { deductPoints } from './gamification';
-import { Family } from '../models/Family';
 import { PointTransaction } from '../models/PointTransaction';
-import { isFamilyPremium } from './entitlements';
+import { getFamilyLimits } from './entitlements';
 
 const HOUR = 3600_000;
 /** Points lost per hour away (about 20 fullness and 15 joy a day). */
@@ -66,7 +65,7 @@ function moodOf(pet: IKidPet, justActed = false): PetMood {
 }
 
 async function familyIsPremium(familyId: IUser['familyId']): Promise<boolean> {
-  return isFamilyPremium(await Family.findById(familyId));
+  return (await getFamilyLimits(String(familyId))).isPremium;
 }
 
 type ShopState = { premium: boolean; enabled: boolean; budgetLeft: number | null };

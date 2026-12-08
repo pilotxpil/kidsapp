@@ -112,18 +112,21 @@ async function acknowledge(productId: string, purchaseToken: string): Promise<vo
   if (!res.ok && res.status !== 400) console.warn(`playBilling: acknowledge ${res.status}`);
 }
 
-/** States in which the subscriber keeps premium until expiryTime. */
-const ENTITLED = new Set([
-  'SUBSCRIPTION_STATE_ACTIVE',
-  'SUBSCRIPTION_STATE_IN_GRACE_PERIOD',
-  'SUBSCRIPTION_STATE_CANCELED',
-]);
+/**
+ * States in which Google says the subscriber still has access. Right at a renewal Google may report
+ * ACTIVE with the old expiryTime for a moment, so these count even when the expiry has just passed
+ * (entitlements.ts gives such a family a grace window and re-reads it).
+ */
+const STILL_ON = new Set(['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD']);
 
 function applyToFamily(family: IFamily, sub: SubscriptionPurchaseV2, purchaseToken: string): void {
   const item = (sub.lineItems ?? []).find((li) => li.productId && PRODUCT_IDS.has(li.productId));
   const expiry = item?.expiryTime ? new Date(item.expiryTime) : null;
+  const state = sub.subscriptionState ?? '';
   const entitled =
-    Boolean(item) && ENTITLED.has(sub.subscriptionState ?? '') && Boolean(expiry) && expiry!.getTime() > Date.now();
+    Boolean(item) &&
+    Boolean(expiry) &&
+    (STILL_ON.has(state) || (state === 'SUBSCRIPTION_STATE_CANCELED' && expiry!.getTime() > Date.now()));
 
   family.playPurchaseToken = purchaseToken;
   family.billingProductId = item?.productId;
