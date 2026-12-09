@@ -4,7 +4,8 @@
  * named like `2026-12-08T01-30-00-000Z`, holding `<collection>.json.gz` (canonical Extended JSON
  * array) and `<collection>.indexes.json` for every collection. The newest BACKUP_KEEP (14) folders
  * are kept. Restore into a LOCAL database with `npm run backup:restore -w server -- <folder>`;
- * copy the latest one to the Mac with `deploy/vm/pull-backups.sh`.
+ * copy the latest one to the Mac with `deploy/vm/pull-backups.sh`. With BACKUP_GCS_BUCKET set, each
+ * folder is also copied to Cloud Storage (services/offsiteBackup.ts).
  */
 import fs from 'fs';
 import os from 'os';
@@ -12,6 +13,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { pipeline } from 'stream/promises';
 import mongoose from 'mongoose';
+import { uploadBackupFolder, type OffsiteStatus } from './offsiteBackup';
 
 const { EJSON } = mongoose.mongo.BSON;
 
@@ -31,6 +33,8 @@ export interface BackupStatus {
   bytes?: number;
   ms?: number;
   error?: string;
+  /** The copy in Cloud Storage (BACKUP_GCS_BUCKET); absent when no bucket is set. */
+  offsite?: OffsiteStatus;
 }
 
 export interface BackupOverview {
@@ -151,6 +155,9 @@ export async function runBackup(): Promise<BackupStatus> {
       ms: Date.now() - started,
     };
     console.log(`[backup] ${folder}: ${names.length} collections, ${documents} documents, ${Math.round((status.bytes ?? 0) / 1024)} KB`);
+    status.offsite = await uploadBackupFolder(final, folder);
+    if (status.offsite?.ok) console.log(`[backup] copied to gs://${status.offsite.bucket}/${folder}`);
+    else if (status.offsite) console.error('[backup] off-site copy failed:', status.offsite.error);
   } catch (err) {
     fs.rmSync(tmp, { recursive: true, force: true });
     status = { ok: false, at: at.toISOString(), error: err instanceof Error ? err.message : String(err), ms: Date.now() - started };

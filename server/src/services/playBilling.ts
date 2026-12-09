@@ -10,28 +10,18 @@
  *
  * Env: GOOGLE_PLAY_SA_B64 — base64 of the Play service account JSON (needs "View financial data").
  */
-import crypto from 'crypto';
 import { PREMIUM_PRODUCT_IDS } from '@kidsapp/shared';
 import { Family, IFamily } from '../models/Family';
+import { parseServiceAccountB64, serviceAccountToken, type ServiceAccount } from '../utils/googleServiceAccount';
 
 const PACKAGE = process.env.ANDROID_PACKAGE || 'com.kidsapp.quest';
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}`;
 const PRODUCT_IDS = new Set<string>(Object.values(PREMIUM_PRODUCT_IDS));
 
-type ServiceAccount = { client_email: string; private_key: string; token_uri?: string };
-
 let sa: ServiceAccount | null | undefined;
-let cached: { token: string; exp: number } | null = null;
 
 function serviceAccount(): ServiceAccount | null {
-  if (sa !== undefined) return sa;
-  const b64 = process.env.GOOGLE_PLAY_SA_B64;
-  try {
-    sa = b64 ? (JSON.parse(Buffer.from(b64, 'base64').toString('utf8')) as ServiceAccount) : null;
-  } catch {
-    console.error('playBilling: GOOGLE_PLAY_SA_B64 is not valid base64 JSON');
-    sa = null;
-  }
+  if (sa === undefined) sa = parseServiceAccountB64(process.env.GOOGLE_PLAY_SA_B64, 'GOOGLE_PLAY_SA_B64');
   return sa;
 }
 
@@ -40,34 +30,9 @@ export function playBillingConfigured(): boolean {
 }
 
 async function accessToken(): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  if (cached && cached.exp - 60 > now) return cached.token;
   const acct = serviceAccount();
   if (!acct) throw new Error('Play billing is not configured');
-  const b64url = (b: Buffer | string) => Buffer.from(b).toString('base64url');
-  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: acct.client_email,
-      scope: 'https://www.googleapis.com/auth/androidpublisher',
-      aud: acct.token_uri || 'https://oauth2.googleapis.com/token',
-      iat: now,
-      exp: now + 3600,
-    })
-  );
-  const signature = crypto.createSign('RSA-SHA256').update(`${header}.${claims}`).sign(acct.private_key);
-  const res = await fetch(acct.token_uri || 'https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: `${header}.${claims}.${b64url(signature)}`,
-    }),
-  });
-  if (!res.ok) throw new Error(`Google token ${res.status}`);
-  const json = (await res.json()) as { access_token: string; expires_in: number };
-  cached = { token: json.access_token, exp: now + json.expires_in };
-  return json.access_token;
+  return serviceAccountToken(acct, 'https://www.googleapis.com/auth/androidpublisher');
 }
 
 /** Subset of the subscriptionsv2 resource that we use. */

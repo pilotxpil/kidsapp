@@ -544,6 +544,7 @@ async function loadMetrics() {
   const last = m.health.backup.folders[0];
   const lastOkAt = last ? last.name.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z$/, 'T$1:$2:$3.$4Z') : null;
   const backupOld = !lastOkAt || Date.now() - Date.parse(lastOkAt) > 30 * 36e5;
+  const offsite = m.health.backup.last && m.health.backup.last.offsite;
   const tiles = [
     [o.families, 'משפחות', plans],
     [o.newFamilies7, 'נרשמו ב-7 ימים', o.newFamilies30 + ' ב-30 ימים'],
@@ -552,7 +553,7 @@ async function loadMetrics() {
     [o.payingNow, 'מנויים משלמים', 'דרך Google Play'],
   ];
   $('#kpis').innerHTML = tiles.map(([v, l, sub]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span><br><span>' + esc(sub) + '</span></div>').join('')
-    + '<div class="kpi' + (backupOld ? ' warn' : '') + '"><b>' + (lastOkAt ? esc(ago(lastOkAt)) : 'אין') + '</b><span>גיבוי אחרון</span><br><span>' + m.health.backup.folders.length + ' גיבויים שמורים</span></div>';
+    + '<div class="kpi' + (backupOld || (offsite && !offsite.ok) ? ' warn' : '') + '"><b>' + (lastOkAt ? esc(ago(lastOkAt)) : 'אין') + '</b><span>גיבוי אחרון</span><br><span>' + m.health.backup.folders.length + ' גיבויים בשרת' + (offsite ? (offsite.ok ? ' · עותק בענן' : ' · העותק בענן נכשל') : '') + '</span></div>';
   const head = '<tr><th>שבוע</th><th>נרשמו</th><th>הוסיפו ילד</th><th>ילד שיחק</th><th>משימה אושרה</th><th>פעילים בשבוע 2</th><th>משלמים</th></tr>';
   $('#cohorts').innerHTML = head + m.cohorts.map((c) => '<tr><td>' + fmtWeek(c.week) + '</td><td>' + c.registered + '</td>'
     + [c.addedKid, c.kidPlayed, c.taskApproved].map((n) => '<td>' + (c.registered ? pct(n, c.registered) + ' <small>(' + n + ')</small>' : '–') + '</td>').join('')
@@ -566,13 +567,14 @@ async function loadMetrics() {
     'גרסה שמפורסמת באפליקציה (עדכון): ' + (h.storeVersionAndroid || 'לא מוגדר'),
     'תיקיית גיבויים: ' + b.dir + (b.freeBytes != null ? ' · פנוי בדיסק ' + kb(b.freeBytes) : ''),
     ls ? ('ריצה אחרונה: ' + new Date(ls.at).toLocaleString('he-IL') + ' · ' + (ls.ok ? 'הצליחה, ' + ls.documents + ' מסמכים, ' + kb(ls.bytes) : 'נכשלה: ' + ls.error)) : 'עוד לא רץ גיבוי',
+    ls && ls.offsite ? 'עותק בענן: ' + (ls.offsite.ok ? 'gs://' + ls.offsite.bucket + '/' + ls.folder + ' (' + ls.offsite.files + ' קבצים)' : 'נכשל: ' + ls.offsite.error) : (ls && ls.ok ? 'עותק בענן: לא מוגדר (BACKUP_GCS_BUCKET)' : ''),
     b.folders.length ? 'שמורים: ' + b.folders.map((f) => f.name.slice(0, 10) + ' (' + kb(f.bytes) + ')').join(', ') : '',
     'נוצר ' + new Date(m.generatedAt).toLocaleString('he-IL'),
   ].filter(Boolean).join('\n');
 }
 $('#backupBtn').addEventListener('click', async () => {
   const btn = $('#backupBtn'); btn.disabled = true;
-  try { const r = await api('/backup', { method: 'POST' }); toast('גיבוי נשמר: ' + r.documents + ' מסמכים'); await loadMetrics(); }
+  try { const r = await api('/backup', { method: 'POST' }); toast('גיבוי נשמר: ' + r.documents + ' מסמכים' + (r.offsite ? (r.offsite.ok ? ', הועתק לענן' : ', ההעתקה לענן נכשלה') : '')); await loadMetrics(); }
   catch (err) { toast(err.message); }
   finally { btn.disabled = false; }
 });
