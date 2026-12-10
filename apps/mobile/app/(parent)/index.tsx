@@ -297,9 +297,9 @@ export default function ParentHome() {
           {(dash?.dailyRiddleSlots ?? dash?.dailyRiddles)?.length ? (
             <ParentDailyRiddleList
               items={dash?.dailyRiddleSlots ?? dash?.dailyRiddles ?? []}
-              onReviewAppeal={(kidId, action, slot) =>
+              onReviewAppeal={(kidId, action, slot, date) =>
                 api
-                  .reviewDailyRiddleAppeal(kidId, action, slot)
+                  .reviewDailyRiddleAppeal(kidId, action, slot, date)
                   .then(() => load())
                   .catch(onError)
               }

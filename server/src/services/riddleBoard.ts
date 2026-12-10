@@ -6,7 +6,7 @@ import { todayString } from '../utils/format';
 
 const DAY = 86400000;
 
-function addDays(date: string, n: number): string {
+export function addDays(date: string, n: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 }
 

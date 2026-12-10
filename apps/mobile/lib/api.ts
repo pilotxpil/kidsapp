@@ -447,10 +447,11 @@ export const api = {
     });
   },
 
-  reviewDailyRiddleAppeal(id: string, action: 'approve' | 'reject', slot?: RiddleTrack) {
+  /** `date` is the appeal's day: today or up to RIDDLE_APPEAL_DAYS before it. */
+  reviewDailyRiddleAppeal(id: string, action: 'approve' | 'reject', slot?: RiddleTrack, date?: string) {
     return request<{ ok: true; points?: number }>(`/kids/${id}/daily-riddle/appeal/review`, {
       method: 'POST',
-      body: JSON.stringify({ action, slot }),
+      body: JSON.stringify({ action, slot, date }),
     });
   },
 

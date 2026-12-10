@@ -723,7 +723,7 @@ export function ParentDailyRiddleList({
   onReviewAppeal,
 }: {
   items: ParentDailyRiddleKid[];
-  onReviewAppeal?: (kidId: string, action: 'approve' | 'reject', slot?: RiddleTrack) => void | Promise<void>;
+  onReviewAppeal?: (kidId: string, action: 'approve' | 'reject', slot?: RiddleTrack, date?: string) => void | Promise<void>;
 }) {
   const styles = useRiddleStyles();
   const look = usePuzzleLook();
@@ -735,12 +735,21 @@ export function ParentDailyRiddleList({
 
   if (!items.length) return null;
 
-  const keyOf = (item: ParentDailyRiddleKid) => `${item.kidId}-${item.slot ?? 'math'}`;
+  // Today's riddles come first; appeals from earlier days follow, each with its own date.
+  const today = items.reduce((max, item) => (item.date > max ? item.date : max), '');
+  const keyOf = (item: ParentDailyRiddleKid) => `${item.kidId}-${item.slot ?? 'math'}-${item.date}`;
   const slotLabel = (item: ParentDailyRiddleKid) => RIDDLE_TRACK_LABELS[item.slot ?? 'math'];
+  const appealDay = (item: ParentDailyRiddleKid) => {
+    if (item.date >= today) return null;
+    const daysAgo = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${item.date}T00:00:00Z`)) / 86400000);
+    if (daysAgo === 1) return t('dailyRiddleAppealFromYesterday');
+    const day = t('dailyRiddleAppealDays').split(',')[new Date(`${item.date}T00:00:00Z`).getUTCDay()];
+    return t('dailyRiddleAppealFromDay').replace('{day}', day ?? '');
+  };
   const review = (item: ParentDailyRiddleKid, action: 'approve' | 'reject') => {
     if (!onReviewAppeal || busyKid) return;
     setBusyKid(keyOf(item));
-    Promise.resolve(onReviewAppeal(item.kidId, action, item.slot)).finally(() => setBusyKid(null));
+    Promise.resolve(onReviewAppeal(item.kidId, action, item.slot, item.date)).finally(() => setBusyKid(null));
   };
 
   const hint =
@@ -776,7 +785,9 @@ export function ParentDailyRiddleList({
             <KidAvatar avatar={item.kid?.avatar ?? '🎮'} size={40} />
             <View style={styles.textCol}>
               <Text style={[styles.kidName, rtl.text]}>{item.kid?.displayName ?? t('dailyRiddle')}</Text>
-              <Text style={[styles.kidMeta, rtl.text]}>{`${slotLabel(item)} · ${t('dailyRiddleParentAppealHint')}`}</Text>
+              <Text style={[styles.kidMeta, rtl.text]}>
+                {[slotLabel(item), appealDay(item), t('dailyRiddleParentAppealHint')].filter(Boolean).join(' · ')}
+              </Text>
             </View>
           </View>
           <RiddlePrompt prompt={item.prompt} extra={item.extra} visual={item.visual} />

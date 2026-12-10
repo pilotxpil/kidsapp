@@ -30,6 +30,7 @@ import {
   guessDailyRiddle,
   parseSlot,
   listFamilyDailyRiddles,
+  listFamilyOlderAppeals,
   reviewDailyRiddleAppeal,
 } from '../services/dailyRiddle';
 import {
@@ -595,7 +596,11 @@ router.post('/:id/daily-riddle/appeal/review', authenticate, requireParent, asyn
     const action = req.body?.action === 'approve' ? 'approve' : req.body?.action === 'reject' ? 'reject' : null;
     if (!action) return res.status(400).json({ error: 'יש לאשר או לדחות' });
     const slot = req.body?.slot ? parseSlot(req.body.slot) : undefined;
-    const result = await reviewDailyRiddleAppeal(req.user!.familyId, kidId, action, slot);
+    const rawDate = req.body?.date;
+    if (rawDate != null && (typeof rawDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(rawDate))) {
+      return res.status(400).json({ error: 'תאריך לא תקין' });
+    }
+    const result = await reviewDailyRiddleAppeal(req.user!.familyId, kidId, action, slot, rawDate ?? undefined);
     if (!result.ok) return res.status(400).json({ error: result.error });
     res.json({ ok: true, points: result.points });
   } catch (err) {
@@ -895,12 +900,13 @@ router.get('/dashboard', authenticate, requireParent, async (req: Request, res: 
         Reward.countDocuments({ familyId, isActive: true }),
       ]);
     const dailyWords = await listFamilyDailyWords(kids);
-    const dailyRiddleSlots = await listFamilyDailyRiddles(kids);
+    const [todayRiddles, olderAppeals] = await Promise.all([listFamilyDailyRiddles(kids), listFamilyOlderAppeals(kids)]);
+    const dailyRiddleSlots = [...todayRiddles, ...olderAppeals];
     const { kidsToday, familyWeek } = await import('../services/parentView');
     const [today, week] = await Promise.all([kidsToday(kids), familyWeek(kids)]);
     // Builds before 2.2 key this list by kid: keep one entry per kid there.
     const dailyRiddles = kids.flatMap((kid) => {
-      const mine = dailyRiddleSlots.filter((r) => r.kidId === kid._id.toString());
+      const mine = todayRiddles.filter((r) => r.kidId === kid._id.toString());
       const pick = mine.find((r) => r.appeal === 'pending') ?? mine.find((r) => r.slot === 'math') ?? mine[0];
       return pick ? [pick] : [];
     });

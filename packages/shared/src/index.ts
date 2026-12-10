@@ -393,7 +393,10 @@ export interface ParentDashboard {
   dailyWords: ParentDailyWordKid[];
   /** One riddle per kid, for app builds before 2.2 (the slot with a pending appeal, else math). */
   dailyRiddles: ParentDailyRiddleKid[];
-  /** Both riddles per kid (math + language), 2.2+. */
+  /**
+   * Both riddles per kid (math + language) for today, 2.2+, followed by pending appeals from the
+   * last RIDDLE_APPEAL_DAYS days (newest first, each with its own `date`).
+   */
   dailyRiddleSlots?: ParentDailyRiddleKid[];
   kids: User[];
   /** 2.6+: each kid's day and the family's week (play layer). */

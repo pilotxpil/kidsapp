@@ -9,6 +9,7 @@
  */
 import {
   DAILY_RIDDLE_POINTS,
+  RIDDLE_APPEAL_DAYS,
   RIDDLE_TRACKS,
   activeRiddleEvent,
   riddleGuessMatches,
@@ -29,6 +30,7 @@ import { awardPoints } from './gamification';
 import { eventRiddlesFor, riddleById, riddlesFor } from './contentStore';
 import { clientShowsRiddleImages } from '../utils/clientContext';
 import { winExtras, type WinExtras } from './playRewards';
+import { addDays } from './riddleBoard';
 
 /** Uploaded pictures go only to apps that can show them (older ones would draw the forest). */
 function visibleVisual(v: RiddleVisual | undefined): RiddleVisual | undefined {
@@ -233,6 +235,32 @@ export async function getKidDailyRiddles(kid: IUser): Promise<KidDailyRiddle[]> 
   });
 }
 
+function toParentItem(
+  kid: IUser,
+  date: string,
+  slot: RiddleTrack,
+  entry: DailyRiddleEntry,
+  status: DailyRiddlePlayStatus,
+  claim: IDailyRiddleClaim | null
+): ParentDailyRiddleKid {
+  const revealed = status === 'won' || status === 'missed' || status === 'appealed';
+  return {
+    kidId: kid._id.toString(),
+    date,
+    slot,
+    id: entry.id,
+    cat: entry.cat,
+    prompt: entry.prompt,
+    extra: entry.extra,
+    visual: visibleVisual(entry.visual),
+    points: DAILY_RIDDLE_POINTS,
+    status,
+    kid: { displayName: kid.displayName, avatar: kid.avatar || '🎮' },
+    ...(revealed ? { why: entry.why, answer: entry.answer, guess: claim?.guess, appeal: kidAppeal(claim?.appeal) } : {}),
+  };
+}
+
+/** Today's two riddles for every kid. */
 export async function listFamilyDailyRiddles(kids: IUser[]): Promise<ParentDailyRiddleKid[]> {
   const date = todayString();
   if (!kids.length) return [];
@@ -254,22 +282,34 @@ export async function listFamilyDailyRiddles(kids: IUser[]): Promise<ParentDaily
     for (const slot of RIDDLE_TRACKS) {
       const claim = todayClaims.find((c) => c.kidId.toString() === kidId && (c.slot ?? 'math') === slot) ?? null;
       const t = resolveToday(kid, date, slot, claim, historyByKid.get(kidId) ?? NO_HISTORY);
-      const revealed = t.status === 'won' || t.status === 'missed' || t.status === 'appealed';
-      out.push({
-        kidId,
-        date,
-        slot,
-        id: t.entry.id,
-        cat: t.entry.cat,
-        prompt: t.entry.prompt,
-        extra: t.entry.extra,
-        visual: visibleVisual(t.entry.visual),
-        points: DAILY_RIDDLE_POINTS,
-        status: t.status,
-        kid: { displayName: kid.displayName, avatar: kid.avatar || '🎮' },
-        ...(revealed ? { why: t.entry.why, answer: t.entry.answer, guess: claim?.guess, appeal: kidAppeal(claim?.appeal) } : {}),
-      });
+      out.push(toParentItem(kid, date, slot, t.entry, t.status, claim));
     }
+  }
+  return out;
+}
+
+/** The first day whose appeals a parent can still review. */
+function oldestAppealDate(today: string): string {
+  return addDays(today, -RIDDLE_APPEAL_DAYS);
+}
+
+/** Appeals from the last RIDDLE_APPEAL_DAYS days before today that no parent reviewed yet, newest first. */
+export async function listFamilyOlderAppeals(kids: IUser[]): Promise<ParentDailyRiddleKid[]> {
+  if (!kids.length) return [];
+  const today = todayString();
+  const claims = await DailyRiddleClaim.find({
+    kidId: { $in: kids.map((k) => k._id) },
+    date: { $gte: oldestAppealDate(today), $lt: today },
+    status: 'missed',
+    appeal: 'pending',
+  }).sort({ date: -1, createdAt: 1 });
+  const kidById = new Map(kids.map((k) => [k._id.toString(), k]));
+  const out: ParentDailyRiddleKid[] = [];
+  for (const claim of claims) {
+    const kid = kidById.get(claim.kidId.toString());
+    const entry = riddleById(claim.riddleId);
+    if (!kid || !entry || claim.slot === 'champion') continue;
+    out.push(toParentItem(kid, claim.date, claim.slot ?? 'math', entry, 'appealed', claim));
   }
   return out;
 }
@@ -371,24 +411,34 @@ export async function appealDailyRiddle(
   };
 }
 
+/**
+ * A parent accepts or rejects an appeal from today or the last RIDDLE_APPEAL_DAYS days.
+ * 2.6.2+ sends the appeal's `date`. Older apps send none: today's appeal is reviewed first, then
+ * the newest older one, which is the order the dashboard lists them in. Apps before 2.2 send no
+ * slot either: whichever riddle has the pending appeal.
+ */
 export async function reviewDailyRiddleAppeal(
   familyId: string,
   kidId: string,
   action: 'approve' | 'reject',
-  slot?: RiddleTrack
+  slot?: RiddleTrack,
+  date?: string
 ): Promise<{ ok: true; points?: number } | { ok: false; error: string }> {
   const kid = await User.findOne({ _id: kidId, familyId, role: 'kid' });
   if (!kid) return { ok: false, error: 'ילד לא נמצא' };
 
-  const date = todayString();
-  // Older apps don't send a slot: review whichever riddle has the pending appeal.
+  const today = todayString();
+  const oldest = oldestAppealDate(today);
+  if (date && (date < oldest || date > today)) {
+    return { ok: false, error: `אפשר לבדוק ערעור עד ${RIDDLE_APPEAL_DAYS} ימים אחרי שנשלח` };
+  }
   const claim = await DailyRiddleClaim.findOne({
     kidId: kid._id,
     familyId,
-    date,
+    date: date ?? { $gte: oldest, $lte: today },
     appeal: 'pending',
     ...(slot ? { slot } : {}),
-  });
+  }).sort({ date: -1 });
   if (!claim || claim.status === 'won') return { ok: false, error: 'אין ערעור ממתין' };
 
   if (action === 'reject') {

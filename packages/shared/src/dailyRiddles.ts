@@ -5,6 +5,12 @@ export type DailyRiddlePlayStatus = 'open' | 'won' | 'missed' | 'appealed';
 /** Kid asked a parent to accept an answer that was right, but not the exact wording. */
 export type DailyRiddleAppeal = 'pending' | 'rejected';
 
+/**
+ * A kid appeals a missed riddle on its own day; a parent can accept or reject the appeal that day
+ * and for this many days after it.
+ */
+export const RIDDLE_APPEAL_DAYS = 3;
+
 export type DailyRiddleCat = 'pic' | 'odd' | 'idiom' | 'math' | 'logic' | 'word';
 
 /** Each kid gets one riddle per track per day. */
@@ -140,6 +146,7 @@ export interface RiddleBoard {
 
 export interface ParentDailyRiddleKid {
   kidId: string;
+  /** The riddle's day: today, or an earlier day for a pending appeal (up to RIDDLE_APPEAL_DAYS back). */
   date: string;
   slot?: RiddleTrack;
   id: string;
