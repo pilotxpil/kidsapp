@@ -5,6 +5,7 @@ import { RIDDLE_TRACK_LABELS } from '@kidsapp/shared';
 import type {
   BadgeUnlock,
   KidDailyRiddle,
+  ParentChampionRiddleKid,
   ParentDailyRiddleKid,
   RiddleTrack,
   RiddleVisual,
@@ -718,11 +719,68 @@ export function DailyRiddle({
   );
 }
 
+/** A kid's champion riddle on the parent dashboard: the riddle, every typed try, then the answer. */
+function ParentChampionBlock({ item }: { item: ParentChampionRiddleKid }) {
+  const styles = useRiddleStyles();
+  const won = item.status === 'won';
+  const meta =
+    item.status === 'won'
+      ? c.parentPlay.champWon.replace('{n}', String(item.attempts)).replace('{max}', String(item.maxAttempts))
+      : item.status === 'missed'
+        ? c.parentPlay.champMissed.replace('{max}', String(item.maxAttempts))
+        : item.attempts > 0
+          ? c.parentPlay.champPlaying.replace('{n}', String(item.attempts)).replace('{max}', String(item.maxAttempts))
+          : c.parentPlay.champNotYet;
+  const metaStyle = item.status === 'won' ? styles.kidMetaOk : item.status === 'missed' ? styles.kidMetaWrong : styles.kidMeta;
+  return (
+    <View style={styles.kidBlock}>
+      <View style={[styles.kidHead, rtl.row]}>
+        <KidAvatar avatar={item.kid?.avatar ?? '🎮'} size={40} />
+        <View style={styles.textCol}>
+          <Text style={[styles.kidName, rtl.text]}>{item.kid?.displayName ?? c.parentPlay.champLabel}</Text>
+          <Text style={[metaStyle, rtl.text]}>{`${c.parentPlay.champLabel} · ${meta}`}</Text>
+        </View>
+      </View>
+      <RiddlePrompt prompt={item.prompt} extra={item.extra} visual={item.visual} />
+      {item.guesses.length ? (
+        <>
+          <Text style={[styles.label, rtl.text]}>{c.parentPlay.champGuesses}</Text>
+          {item.guesses.map((guess, i) => (
+            <View
+              key={`${i}-${guess}`}
+              style={[styles.choice, won && i === item.guesses.length - 1 ? styles.choiceOk : styles.choiceWrong]}
+            >
+              <Text style={[styles.choiceText, rtl.text]}>{ltrMath(guess)}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
+      {item.answer ? (
+        <>
+          <Text style={[styles.label, rtl.text]}>{t('dailyRiddleOfficialAnswer')}</Text>
+          <View style={[styles.choice, styles.choiceOk]}>
+            <Text style={[styles.choiceText, rtl.text]}>{ltrMath(item.answer)}</Text>
+          </View>
+        </>
+      ) : null}
+      {item.why ? (
+        <>
+          <Text style={[styles.label, rtl.text]}>{t('dailyRiddleWhy')}</Text>
+          <Text style={[styles.why, rtl.text]}>{ltrMath(item.why)}</Text>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
 export function ParentDailyRiddleList({
   items,
+  champions = [],
   onReviewAppeal,
 }: {
   items: ParentDailyRiddleKid[];
+  /** Today's champion riddles (2.6.3+ servers); settled ones follow the settled daily riddles. */
+  champions?: ParentChampionRiddleKid[];
   onReviewAppeal?: (kidId: string, action: 'approve' | 'reject', slot?: RiddleTrack, date?: string) => void | Promise<void>;
 }) {
   const styles = useRiddleStyles();
@@ -732,8 +790,10 @@ export function ParentDailyRiddleList({
   const pending = items.filter((item) => item.status === 'open');
   const appeals = items.filter((item) => item.appeal === 'pending');
   const settled = items.filter((item) => item.status === 'won' || item.status === 'missed');
+  const championsDone = champions.filter((item) => item.status !== 'open');
+  const championsOpen = champions.filter((item) => item.status === 'open');
 
-  if (!items.length) return null;
+  if (!items.length && !champions.length) return null;
 
   // Today's riddles come first; appeals from earlier days follow, each with its own date.
   const today = items.reduce((max, item) => (item.date > max ? item.date : max), '');
@@ -861,6 +921,8 @@ export function ParentDailyRiddleList({
           </View>
         );
       }) : null}
+      {open ? championsDone.map((item) => <ParentChampionBlock key={`champ-${item.kidId}-${item.date}`} item={item} />) : null}
+      {open ? championsOpen.map((item) => <ParentChampionBlock key={`champ-${item.kidId}-${item.date}`} item={item} />) : null}
       {open
         ? pending.map((item) => (
             <View key={`open-${keyOf(item)}`} style={styles.kidBlock}>

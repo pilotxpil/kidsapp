@@ -4,7 +4,7 @@ export * from './dailyRiddles';
 export * from './plans';
 export * from './play';
 import type { ParentDailyWordKid } from './dailyWords';
-import type { ParentDailyRiddleKid } from './dailyRiddles';
+import type { ParentChampionRiddleKid, ParentDailyRiddleKid } from './dailyRiddles';
 
 export type UserRole = 'parent' | 'kid';
 
@@ -398,6 +398,8 @@ export interface ParentDashboard {
    * last RIDDLE_APPEAL_DAYS days (newest first, each with its own `date`).
    */
   dailyRiddleSlots?: ParentDailyRiddleKid[];
+  /** 2.6.3+: today's champion riddle per kid, once it unlocked (kids still locked are left out). */
+  championRiddles?: ParentChampionRiddleKid[];
   kids: User[];
   /** 2.6+: each kid's day and the family's week (play layer). */
   kidsToday?: import('./play').KidToday[];

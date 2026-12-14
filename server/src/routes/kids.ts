@@ -33,6 +33,7 @@ import {
   listFamilyOlderAppeals,
   reviewDailyRiddleAppeal,
 } from '../services/dailyRiddle';
+import { listFamilyChampionRiddles } from '../services/championRiddle';
 import {
   getShopFreebies,
   claimShopPoints,
@@ -900,7 +901,11 @@ router.get('/dashboard', authenticate, requireParent, async (req: Request, res: 
         Reward.countDocuments({ familyId, isActive: true }),
       ]);
     const dailyWords = await listFamilyDailyWords(kids);
-    const [todayRiddles, olderAppeals] = await Promise.all([listFamilyDailyRiddles(kids), listFamilyOlderAppeals(kids)]);
+    const [todayRiddles, olderAppeals, championRiddles] = await Promise.all([
+      listFamilyDailyRiddles(kids),
+      listFamilyOlderAppeals(kids),
+      listFamilyChampionRiddles(kids),
+    ]);
     const dailyRiddleSlots = [...todayRiddles, ...olderAppeals];
     const { kidsToday, familyWeek } = await import('../services/parentView');
     const [today, week] = await Promise.all([kidsToday(kids), familyWeek(kids)]);
@@ -951,6 +956,7 @@ router.get('/dashboard', authenticate, requireParent, async (req: Request, res: 
         dailyWords,
         dailyRiddles,
         dailyRiddleSlots,
+        championRiddles,
         kids: kids.map(formatUser),
         kidsToday: today,
         familyWeek: week,

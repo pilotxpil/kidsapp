@@ -10,6 +10,7 @@ import {
   type BadgeUnlock,
   type DailyRiddleEntry,
   type KidChampionRiddle,
+  type ParentChampionRiddleKid,
 } from '@kidsapp/shared';
 import type { IUser } from '../models/User';
 import { DailyRiddleClaim, type IDailyRiddleClaim } from '../models/DailyRiddleClaim';
@@ -29,8 +30,7 @@ function hashUint(s: string): number {
   return h >>> 0;
 }
 
-async function todayState(kid: IUser, date: string) {
-  const claims = await DailyRiddleClaim.find({ kidId: kid._id, date });
+function stateFrom(claims: IDailyRiddleClaim[]) {
   const answered = (slot: string) => claims.some((c) => (c.slot ?? 'math') === slot && c.status !== 'open');
   return {
     unlocked: answered('math') && answered('language'),
@@ -38,8 +38,15 @@ async function todayState(kid: IUser, date: string) {
   };
 }
 
-async function pickChampion(kid: IUser, date: string): Promise<DailyRiddleEntry | null> {
-  const showImages = clientShowsRiddleImages();
+async function todayState(kid: IUser, date: string) {
+  return stateFrom(await DailyRiddleClaim.find({ kidId: kid._id, date }));
+}
+
+/**
+ * `showImages` defaults to what the calling app can draw. The parent view passes true: every kid
+ * app that has the champion riddle (2.5+) draws uploaded pictures, so it gets the same pick.
+ */
+async function pickChampion(kid: IUser, date: string, showImages = clientShowsRiddleImages()): Promise<DailyRiddleEntry | null> {
   const played = new Set((await DailyRiddleClaim.find({ kidId: kid._id }).select('riddleId')).map((c) => c.riddleId));
   const grade = await kidRiddleGrade(kid);
   const pool = championRiddlesFor(grade).filter((r) => (showImages || r.visual?.kind !== 'image') && !played.has(r.id));
@@ -138,4 +145,39 @@ export async function guessChampionRiddle(
     newBadges,
     ...extras,
   };
+}
+
+/** Parent dashboard: today's champion riddle for every kid who unlocked it, with every try. */
+export async function listFamilyChampionRiddles(kids: IUser[]): Promise<ParentChampionRiddleKid[]> {
+  if (!kids.length) return [];
+  const date = todayString();
+  const claims = await DailyRiddleClaim.find({ kidId: { $in: kids.map((k) => k._id) }, date });
+  const out: ParentChampionRiddleKid[] = [];
+  for (const kid of kids) {
+    const { unlocked, claim } = stateFrom(claims.filter((c) => c.kidId.toString() === kid._id.toString()));
+    if (!unlocked) continue;
+    const entry = claim ? riddleById(claim.riddleId) ?? null : await pickChampion(kid, date, true);
+    if (!entry) continue;
+    const status = claim?.status === 'won' ? 'won' : claim?.status === 'missed' ? 'missed' : 'open';
+    const done = status !== 'open';
+    const visual = entry.visual?.kind === 'image' && !clientShowsRiddleImages() ? undefined : entry.visual;
+    out.push({
+      kidId: kid._id.toString(),
+      date,
+      status,
+      id: entry.id,
+      track: entry.track,
+      cat: entry.cat,
+      prompt: entry.prompt,
+      ...(entry.extra ? { extra: entry.extra } : {}),
+      ...(visual ? { visual } : {}),
+      points: CHAMPION_RIDDLE_POINTS,
+      attempts: claim?.attempts ?? 0,
+      maxAttempts: CHAMPION_MAX_ATTEMPTS,
+      guesses: claim?.guesses?.length ? claim.guesses : claim?.guess ? [claim.guess] : [],
+      kid: { displayName: kid.displayName, avatar: kid.avatar || '🎮' },
+      ...(done ? { answer: entry.answer, why: entry.why } : {}),
+    });
+  }
+  return out;
 }

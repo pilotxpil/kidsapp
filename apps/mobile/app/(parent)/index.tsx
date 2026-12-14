@@ -294,9 +294,10 @@ export default function ParentHome() {
               }
             />
           ) : null}
-          {(dash?.dailyRiddleSlots ?? dash?.dailyRiddles)?.length ? (
+          {(dash?.dailyRiddleSlots ?? dash?.dailyRiddles)?.length || dash?.championRiddles?.length ? (
             <ParentDailyRiddleList
               items={dash?.dailyRiddleSlots ?? dash?.dailyRiddles ?? []}
+              champions={dash?.championRiddles ?? []}
               onReviewAppeal={(kidId, action, slot, date) =>
                 api
                   .reviewDailyRiddleAppeal(kidId, action, slot, date)

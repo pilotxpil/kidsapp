@@ -126,6 +126,29 @@ export interface KidChampionRiddle {
   why?: string;
 }
 
+/** A kid's champion riddle as the parent sees it (2.6.3+): once it unlocked today. */
+export interface ParentChampionRiddleKid {
+  kidId: string;
+  date: string;
+  /** `open`: unlocked, not solved yet (maybe some wrong tries). */
+  status: Exclude<ChampionRiddleStatus, 'locked'>;
+  id: string;
+  track: RiddleTrack;
+  cat: DailyRiddleCat;
+  prompt: string;
+  extra?: string;
+  visual?: RiddleVisual;
+  points: number;
+  attempts: number;
+  maxAttempts: number;
+  /** Every typed try, in order. */
+  guesses: string[];
+  kid?: { displayName: string; avatar: string };
+  /** Only once the kid is done (won or out of tries), like the daily riddles. */
+  answer?: string;
+  why?: string;
+}
+
 /** This week's riddle scores in the family (week starts Sunday, UTC dates). */
 export interface RiddleBoardKid {
   kidId: string;
