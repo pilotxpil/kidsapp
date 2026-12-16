@@ -380,6 +380,35 @@ export type GoogleAuthResponse =
 /** Error code sent when a Google ID token is missing, invalid or expired (sign in with Google again). */
 export const GOOGLE_TOKEN_INVALID_CODE = 'GOOGLE_TOKEN_INVALID';
 
+/** Answers to "how did you hear about us?" on parent signup. Ids are stored; the app owns the labels. */
+export const HEARD_FROM_OPTIONS = [
+  'friend',
+  'class_group',
+  'facebook',
+  'instagram',
+  'tiktok',
+  'google',
+  'school',
+  'other',
+] as const;
+export type HeardFrom = (typeof HEARD_FROM_OPTIONS)[number];
+
+/**
+ * Where a new family came from, sent with POST /auth/parent/register and /auth/google: the signup
+ * answer plus the campaign tags the app saw first (UTM from the web URL, the Play install referrer
+ * on Android). All optional; the server keeps only values it recognises.
+ */
+export interface SignupAttribution {
+  heardFrom?: HeardFrom;
+  source?: string;
+  medium?: string;
+  campaign?: string;
+}
+
+/** Public web address (landing page and web app). Share links and the Play badge start here. */
+export const SITE_URL = 'https://kids.synaboard.com';
+export const ANDROID_PACKAGE = 'com.kidsapp.quest';
+
 export interface KidProfile extends User {
   xpToNextLevel: number;
   xpProgress: number;

@@ -40,6 +40,7 @@ import { ParentDailyWordList } from '../../components/DailyWord';
 import { ParentDailyRiddleList } from '../../components/DailyRiddle';
 import { FamilyWeekCard, KidTodayCards } from '../../components/parent/KidToday';
 import { AdBanner } from '../../components/AdBanner';
+import { ShareAppCard, useShareNudge } from '../../components/ShareAppCard';
 import { ScreenSkeleton } from '../../components/ScreenSkeleton';
 
 type DashCache = { dashboard: ParentDashboard; challenge: FamilyChallenge | null; achievements: FamilyAchievementEntry[] };
@@ -173,6 +174,9 @@ export default function ParentHome() {
   const kids = dash?.kids ?? [];
   const pendingCount = (dash?.pendingCompletions.length ?? 0) + (dash?.pendingRedemptions.length ?? 0);
   const kidById = new Map(kids.map((k) => [k._id, k]));
+  // Ask happy families to tell others: only after real use this week (tasks or riddles).
+  const weekActivity = (dash?.familyWeek ?? []).reduce((n, k) => n + k.tasks + k.riddles, 0);
+  const shareNudge = useShareNudge(weekActivity >= 3);
 
   return (
     <CalmScreen
@@ -310,6 +314,8 @@ export default function ParentHome() {
       )}
 
       {dash?.familyWeek?.length && kids.length > 0 ? <FamilyWeekCard kids={kids} week={dash.familyWeek} /> : null}
+
+      {shareNudge.show ? <ShareAppCard campaign="dashboard" onDismiss={shareNudge.dismiss} /> : null}
 
       {challenge && kids.length > 0 ? (
         <>

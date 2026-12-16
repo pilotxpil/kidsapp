@@ -12,7 +12,7 @@ Monetization setup (RevenueCat, AdMob, SMTP): `../PRODUCTION.md`.
 
 ## 0. Before you start
 
-- [ ] Create the mailbox **support@kids.synaboard.com** (or change `SUPPORT_EMAIL` in `server/.env` and the texts to an address you read). The privacy policy, terms and deletion page point to it.
+- [x] **support@kids.synaboard.com** works since Dec 16, 2026 (Cloudflare Email Routing → the `SUPPORT_EMAIL` gmail). The privacy policy, terms and deletion page point to it.
 - [x] Ads are on from 2.3.0 (AdMob banner on the parent home of free families only), so the "Ads" declaration below is **Yes**.
 
 ## 1. Store listing (Grow → Store presence → Main store listing)

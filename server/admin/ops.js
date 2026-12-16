@@ -17,6 +17,26 @@
   const TX_TYPES = { task: 'משימה', redemption: 'הוצאה', bonus: 'בונוס', streak: 'רצף', daily: 'מתנה יומית' };
   const GRADE_NAMES = ['', "א'", "ב'", "ג'", "ד'", "ה'", "ו'"];
   const AUDIENCE = { parents: 'הורים', kids: 'ילדים', all: 'כולם' };
+  const HEARD_FROM = {
+    friend: 'חבר או חברה',
+    class_group: 'קבוצת הורים בכיתה',
+    facebook: 'פייסבוק',
+    instagram: 'אינסטגרם',
+    tiktok: 'טיקטוק',
+    google: 'חיפוש בגוגל או ב-Play',
+    school: 'מורה או בית ספר',
+    other: 'אחר',
+  };
+  /** Family.signup: the "how did you hear" answer, the UTM tag and the platform (from 2.7.0). */
+  function signupLine(s) {
+    if (!s) return '—';
+    const parts = [];
+    if (s.heardFrom) parts.push(esc(HEARD_FROM[s.heardFrom] || s.heardFrom));
+    const tag = [s.source, s.medium, s.campaign].filter(Boolean).join(' / ');
+    if (tag) parts.push('<span dir="ltr">' + esc(tag) + '</span>');
+    if (s.platform) parts.push(esc(s.platform));
+    return parts.join(' · ') || '—';
+  }
 
   const num = (n) => (n == null ? '—' : Number(n).toLocaleString('he-IL'));
   const date = (iso) => (iso ? new Date(iso).toLocaleDateString('he-IL') : '—');
@@ -352,6 +372,7 @@
         </div>
         <div class="kv" style="margin-top:14px">
           <div><span>נרשמו</span><b>${dateTime(f.createdAt)}</b></div>
+          <div><span>מאיפה הגיעו</span><b>${signupLine(f.signup)}</b></div>
           <div><span>פרימיום</span><b>${premiumLine}</b></div>
           <div><span>מקור החיוב</span><b>${esc(BILLING[f.billingSource] || f.billingSource || '—')}${f.billingProductId ? ` · <span dir="ltr">${esc(f.billingProductId)}</span>` : ''}</b></div>
           <div><span>עדכון חיוב אחרון</span><b>${dateTime(f.billingUpdatedAt)}</b></div>

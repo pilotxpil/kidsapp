@@ -28,6 +28,7 @@ import {
   normalizeInviteCode,
   MAX_PARENTS_PER_FAMILY,
 } from '../utils/inviteCode';
+import { readAttribution, type StoredAttribution } from '../utils/attribution';
 
 const router = Router();
 
@@ -58,6 +59,8 @@ interface NewParentInput {
   familyName?: string;
   /** Joins an existing family instead (takes precedence over familyName). */
   inviteCode?: string;
+  /** Stored on a new family only (a parent joining a family doesn't change where it came from). */
+  signup?: StoredAttribution;
 }
 
 type CreateParentResult = { ok: true; parent: IUser } | { ok: false; error: string };
@@ -104,6 +107,7 @@ async function createParentAccount(input: NewParentInput): Promise<CreateParentR
     parentIds: [parent._id],
     inviteCode: await generateUniqueInviteCode(),
     plan: 'free',
+    ...(input.signup ? { signup: input.signup } : {}),
   });
   parent.familyId = family._id;
   await parent.save();
@@ -152,6 +156,7 @@ router.post('/parent/register', async (req: Request, res: Response) => {
       passwordHash: await bcrypt.hash(String(password), 10),
       familyName: joiningFamily ? undefined : familyName,
       inviteCode: joiningFamily ? String(inviteCode) : undefined,
+      signup: readAttribution(req),
     });
     if (!result.ok) return res.status(400).json({ error: result.error });
 
@@ -215,6 +220,7 @@ router.post('/google', async (req: Request, res: Response) => {
       googleId: identity.googleId,
       familyName: inviteCode ? undefined : familyName,
       inviteCode: inviteCode || undefined,
+      signup: readAttribution(req),
     });
     if (!result.ok) return res.status(400).json({ error: result.error });
 

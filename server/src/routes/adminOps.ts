@@ -430,6 +430,7 @@ router.get('/families/:id', wrap(async (req: Request, res: Response) => {
       hasPlayPurchase: Boolean(family.playPurchaseToken),
       kidReminderAt: iso(family.kidReminderAt),
       parentIds: (family.parentIds ?? []).map(String),
+      signup: family.signup ?? null,
     },
     parents,
     kids,

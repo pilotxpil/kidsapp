@@ -17,6 +17,7 @@ import { FONT_ASSETS } from '../lib/fonts';
 import { consumeNextRoute } from '../lib/next-route';
 import { Piko, ToastHost } from '../components/ui';
 import { markFirstOpen } from '../lib/review';
+import { captureAttribution } from '../lib/attribution';
 
 SplashScreen.preventAutoHideAsync();
 initNativeRTL();
@@ -77,7 +78,7 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: world.paper }, animation: 'fade_from_bottom' }}>
+      <Stack screenOptions={{ headerShown: false, title: 'KidsQuest', contentStyle: { backgroundColor: world.paper }, animation: 'fade_from_bottom' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="kid-login" />
         <Stack.Screen name="parent-login" />
@@ -108,6 +109,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void markFirstOpen();
+    void captureAttribution();
   }, []);
 
   if (!fontsLoaded && !fontError) return null;

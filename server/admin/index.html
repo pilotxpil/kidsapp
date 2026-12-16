@@ -143,6 +143,12 @@ table.m small{color:var(--ink-soft)}
       <p class="mhint">אחוזים מתוך המשפחות שנרשמו באותו שבוע. "פעילים בשבוע 2" = ילד שיחק בימים 7–13 אחרי ההרשמה (רק למשפחות בנות 14 יום ומעלה). שבוע מתחיל ביום ראשון (UTC).</p>
     </div>
     <div>
+      <h3 style="margin:6px 2px 8px">מאיפה הגיעו (8 שבועות)</h3>
+      <div style="overflow-x:auto"><table class="m" id="srcHeard"></table></div>
+      <div style="overflow-x:auto;margin-top:10px"><table class="m" id="srcCampaign"></table></div>
+      <p class="mhint">הטבלה הראשונה: מה ההורה סימן ב"איך שמעתם עלינו" בהרשמה (מ-2.7.0 ובאתר). השנייה: תג הקמפיין (utm) מהקישור שממנו הגיעו לאתר או ל-Google Play. "אין" = נכנסו בלי קישור מתויג או מגרסה ישנה.</p>
+    </div>
+    <div>
       <h3 style="margin:6px 2px 8px">ילדים פעילים בכל שבוע</h3>
       <div style="overflow-x:auto"><table class="m" id="weekly"></table></div>
     </div>
@@ -559,6 +565,15 @@ async function loadMetrics() {
     + [c.addedKid, c.kidPlayed, c.taskApproved].map((n) => '<td>' + (c.registered ? pct(n, c.registered) + ' <small>(' + n + ')</small>' : '–') + '</td>').join('')
     + '<td>' + (c.week2Eligible ? pct(c.week2Active, c.week2Eligible) + ' <small>(' + c.week2Active + '/' + c.week2Eligible + ')</small>' : '–') + '</td>'
     + '<td>' + (c.registered ? c.paying : '–') + '</td></tr>').join('');
+  const HEARD = { friend: 'חבר או חברה', class_group: 'קבוצת הורים בכיתה', facebook: 'פייסבוק', instagram: 'אינסטגרם', tiktok: 'טיקטוק', google: 'חיפוש בגוגל או ב-Play', school: 'מורה או בית ספר', other: 'אחר', unknown: 'לא ענו' };
+  const srcTable = (rows, title, label) => '<tr><th>' + title + '</th><th>נרשמו</th><th>הוסיפו ילד</th><th>ילד שיחק</th><th>משימה אושרה</th><th>פעילים בשבוע 2</th><th>משלמים</th></tr>'
+    + (rows.length ? rows.map((r) => '<tr><td>' + esc(label(r.key)) + '</td><td>' + r.registered + '</td>'
+      + [r.addedKid, r.kidPlayed, r.taskApproved].map((n) => '<td>' + pct(n, r.registered) + ' <small>(' + n + ')</small></td>').join('')
+      + '<td>' + (r.week2Eligible ? pct(r.week2Active, r.week2Eligible) + ' <small>(' + r.week2Active + '/' + r.week2Eligible + ')</small>' : '–') + '</td>'
+      + '<td>' + r.paying + '</td></tr>').join('') : '<tr><td colspan="7">אין הרשמות בתקופה</td></tr>');
+  const src = m.sources || { heardFrom: [], campaigns: [] };
+  $('#srcHeard').innerHTML = srcTable(src.heardFrom, 'איך שמעו עלינו', (k) => HEARD[k] || k);
+  $('#srcCampaign').innerHTML = srcTable(src.campaigns, 'קמפיין (מקור / ערוץ / שם)', (k) => (k === 'none' ? 'אין' : k));
   $('#weekly').innerHTML = '<tr><th>שבוע</th>' + m.weeklyActiveKids.map((w) => '<th>' + fmtWeek(w.week) + '</th>').join('') + '</tr>'
     + '<tr><td>ילדים פעילים</td>' + m.weeklyActiveKids.map((w) => '<td>' + w.kids + '</td>').join('') + '</tr>';
   const h = m.health, b = h.backup, ls = b.last;

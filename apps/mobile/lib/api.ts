@@ -1,9 +1,11 @@
+import { Platform } from 'react-native';
 import { API_URL } from './config';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
   KidPlaySettings,
+  SignupAttribution,
   KidLearningSummary,
   KidPlayHub,
   KidStickerAlbum,
@@ -83,6 +85,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     'Content-Type': 'application/json',
     // Lets the server send only what this build can show (e.g. picture riddles from 2.3.1).
     ...(APP_VERSION ? { 'X-App-Version': APP_VERSION } : {}),
+    // Recorded on new families (where signups come from); android | ios | web.
+    'X-Platform': Platform.OS,
     ...(options.headers as Record<string, string>),
   };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -150,11 +154,12 @@ export const api = {
     password: string,
     displayName: string,
     familyName?: string,
-    inviteCode?: string
+    inviteCode?: string,
+    attribution?: SignupAttribution
   ) {
     return request<AuthResponse>('/auth/parent/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, displayName, familyName, inviteCode }),
+      body: JSON.stringify({ email, password, displayName, familyName, inviteCode, attribution }),
     });
   },
 
@@ -169,7 +174,13 @@ export const api = {
    * Sign in / sign up with a Google ID token. Without family details an unknown Google account
    * comes back as `needsSignup`; send it again with `displayName` + `familyName` or `inviteCode`.
    */
-  googleAuth(body: { credential: string; displayName?: string; familyName?: string; inviteCode?: string }) {
+  googleAuth(body: {
+    credential: string;
+    displayName?: string;
+    familyName?: string;
+    inviteCode?: string;
+    attribution?: SignupAttribution;
+  }) {
     return request<GoogleAuthResponse>('/auth/google', {
       method: 'POST',
       body: JSON.stringify(body),

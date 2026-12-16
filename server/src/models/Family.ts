@@ -23,6 +23,15 @@ export interface IFamily extends Document {
   createdAt: Date;
   /** When the one-time "add your first kid" reminder was sent. */
   kidReminderAt?: Date;
+  /** Where the family came from (set once, at signup; see utils/attribution.ts). */
+  signup?: {
+    heardFrom?: string;
+    source?: string;
+    medium?: string;
+    campaign?: string;
+    /** android | ios | web, from the X-Platform header. */
+    platform?: string;
+  };
 }
 
 const familySchema = new Schema<IFamily>(
@@ -44,6 +53,19 @@ const familySchema = new Schema<IFamily>(
     playPurchaseToken: { type: String, select: false, index: { sparse: true } },
     billingProductId: { type: String },
     billingUpdatedAt: { type: Date },
+    signup: {
+      type: new Schema(
+        {
+          heardFrom: String,
+          source: String,
+          medium: String,
+          campaign: String,
+          platform: String,
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

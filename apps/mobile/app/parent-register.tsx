@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { GOOGLE_TOKEN_INVALID_CODE, MIN_PASSWORD_LENGTH } from '@kidsapp/shared';
+import {
+  GOOGLE_TOKEN_INVALID_CODE,
+  HEARD_FROM_OPTIONS,
+  MIN_PASSWORD_LENGTH,
+  type HeardFrom,
+  type SignupAttribution,
+} from '@kidsapp/shared';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme-context';
@@ -9,7 +15,8 @@ import { c } from '../lib/i18n';
 import { haptic } from '../lib/haptics';
 import { setNextRoute } from '../lib/next-route';
 import { AuthLayout } from '../components/AuthLayout';
-import { Field, Sticker, ToyButton, Txt, Row, Segmented } from '../components/ui';
+import { ChoiceChip, Field, Sticker, ToyButton, Txt, Row, Segmented } from '../components/ui';
+import { readAttribution } from '../lib/attribution';
 import { GoogleButton, useGoogleAvailable } from '../components/google/GoogleButton';
 import { GoogleLogo, OrLine } from '../components/google/GoogleBits';
 import { peekPendingGoogleSignup, setPendingGoogleSignup, type PendingGoogleSignup } from '../lib/google-signup';
@@ -32,6 +39,7 @@ export default function ParentRegisterScreen() {
   const [invite, setInvite] = useState(params.invite ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [heard, setHeard] = useState<HeardFrom | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const familyRef = useRef<TextInput>(null);
@@ -43,6 +51,14 @@ export default function ParentRegisterScreen() {
   const fail = (msg: string) => {
     setError(msg);
     haptic.warn();
+  };
+
+  /** Only a new family records where it came from (a second parent joins an existing one). */
+  const attribution = async (): Promise<SignupAttribution | undefined> => {
+    if (mode !== 'new') return undefined;
+    const tags = await readAttribution();
+    const a: SignupAttribution = { ...(tags ?? {}), ...(heard ? { heardFrom: heard } : {}) };
+    return Object.keys(a).length ? a : undefined;
   };
 
   const next = () => {
@@ -64,7 +80,8 @@ export default function ParentRegisterScreen() {
         password,
         name.trim(),
         mode === 'new' ? familyName.trim() : undefined,
-        mode === 'join' ? invite.trim() : undefined
+        mode === 'join' ? invite.trim() : undefined,
+        await attribution()
       );
       haptic.success();
       setNextRoute(mode === 'new' ? '/(parent)/onboarding' : '/(parent)');
@@ -86,6 +103,7 @@ export default function ParentRegisterScreen() {
         displayName: name.trim(),
         familyName: mode === 'new' ? familyName.trim() : undefined,
         inviteCode: mode === 'join' ? invite.trim() : undefined,
+        attribution: await attribution(),
       });
       if ('needsSignup' in res) throw new Error(c.google.failed);
       haptic.success();
@@ -173,6 +191,24 @@ export default function ParentRegisterScreen() {
                   onSubmitEditing={next}
                 />
               )}
+              {mode === 'new' ? (
+                <View style={{ gap: 8 }}>
+                  <Txt v="strong">{c.register.heardTitle}</Txt>
+                  <Row wrap gap={8}>
+                    {HEARD_FROM_OPTIONS.map((id) => (
+                      <ChoiceChip
+                        key={id}
+                        label={c.heardFrom[id]}
+                        selected={heard === id}
+                        onPress={() => setHeard(heard === id ? null : id)}
+                      />
+                    ))}
+                  </Row>
+                  <Txt v="caption" muted>
+                    {c.register.heardHint}
+                  </Txt>
+                </View>
+              ) : null}
               {error ? <Txt v="strong" color={CORAL}>{error}</Txt> : null}
               <ToyButton title={c.register.next} onPress={next} full icon="forward" />
             </>

@@ -35,6 +35,11 @@ if [[ ! -d dist ]]; then
   exit 1
 fi
 
+# The static render is only the app shell (screens wait for auth), so expo-router's head manager
+# writes an empty <title data-rh> before the title in app/+html.tsx and browsers show the first one.
+# Drop it; on the landing page the client still sets its title through <Head>.
+find dist -name '*.html' -exec perl -pi -e 's#<title data-rh="true"></title>##g' {} +
+
 TMP_TAR="$(mktemp /tmp/kidsapp-web.XXXXXX.tgz)"
 trap 'rm -f "$TMP_TAR"' EXIT
 

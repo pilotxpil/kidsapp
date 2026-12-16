@@ -5,6 +5,8 @@
  * way a kid plays writes one. Weeks start on Sunday 00:00 UTC, like the rest of the server's days.
  * Funnel per weekly signup cohort: registered → added a kid → a kid played → a task was approved →
  * still active in days 7–13 after signup (only for cohorts at least 14 days old) → paying now.
+ * The same funnel is also split by signup source (Family.signup: the "how did you hear" answer and
+ * the UTM campaign tag) for families from those 8 weeks.
  */
 import mongoose from 'mongoose';
 import { Family } from '../models/Family';
@@ -35,6 +37,11 @@ export interface CohortRow {
   week2Eligible: number;
   week2Active: number;
   paying: number;
+}
+
+/** One signup source (answer or campaign tag) over the cohort window, same funnel as CohortRow. */
+export interface SourceRow extends Omit<CohortRow, 'week'> {
+  key: string;
 }
 
 export async function collectMetrics() {
@@ -69,7 +76,10 @@ export async function collectMetrics() {
     ]);
 
   // Signup cohorts.
-  const cohortFamilies = await Family.find({ createdAt: { $gte: since } }, { createdAt: 1, billingSource: 1, premiumUntil: 1 }).lean();
+  const cohortFamilies = await Family.find(
+    { createdAt: { $gte: since } },
+    { createdAt: 1, billingSource: 1, premiumUntil: 1, signup: 1 }
+  ).lean();
   const ids = cohortFamilies.map((f) => f._id);
   const [kidsByFamily, activityByFamily, approvedFamilies] = await Promise.all([
     User.aggregate<{ _id: mongoose.Types.ObjectId }>([
@@ -91,23 +101,46 @@ export async function collectMetrics() {
     const week = dayKey(new Date(since.getTime() + i * 7 * DAY));
     cohorts.set(week, { week, registered: 0, addedKid: 0, kidPlayed: 0, taskApproved: 0, week2Eligible: 0, week2Active: 0, paying: 0 });
   }
+  // Signup sources over the same 8 weeks: the "how did you hear" answer, and the campaign tag.
+  const byHeard = new Map<string, SourceRow>();
+  const byCampaign = new Map<string, SourceRow>();
+  const sourceRow = (map: Map<string, SourceRow>, key: string) => {
+    let row = map.get(key);
+    if (!row) {
+      row = { key, registered: 0, addedKid: 0, kidPlayed: 0, taskApproved: 0, week2Eligible: 0, week2Active: 0, paying: 0 };
+      map.set(key, row);
+    }
+    return row;
+  };
+
   for (const f of cohortFamilies) {
-    const row = cohorts.get(dayKey(weekStart(f.createdAt)));
-    if (!row) continue;
     const id = String(f._id);
     const days = daysBy.get(id) ?? [];
-    row.registered += 1;
-    if (withKid.has(id)) row.addedKid += 1;
-    if (days.length) row.kidPlayed += 1;
-    if (approved.has(id)) row.taskApproved += 1;
-    if (f.billingSource === 'play' && f.premiumUntil && f.premiumUntil > now) row.paying += 1;
-    if (now.getTime() - f.createdAt.getTime() >= 14 * DAY) {
-      row.week2Eligible += 1;
-      const from = dayKey(new Date(f.createdAt.getTime() + 7 * DAY));
-      const to = dayKey(new Date(f.createdAt.getTime() + 14 * DAY));
-      if (days.some((d) => d >= from && d < to)) row.week2Active += 1;
-    }
+    const old = now.getTime() - f.createdAt.getTime() >= 14 * DAY;
+    const from = dayKey(new Date(f.createdAt.getTime() + 7 * DAY));
+    const to = dayKey(new Date(f.createdAt.getTime() + 14 * DAY));
+    const flags = {
+      addedKid: withKid.has(id),
+      kidPlayed: days.length > 0,
+      taskApproved: approved.has(id),
+      paying: f.billingSource === 'play' && !!f.premiumUntil && f.premiumUntil > now,
+      week2Eligible: old,
+      week2Active: old && days.some((d) => d >= from && d < to),
+    };
+    const add = (row: CohortRow | SourceRow | undefined) => {
+      if (!row) return;
+      row.registered += 1;
+      for (const k of Object.keys(flags) as (keyof typeof flags)[]) if (flags[k]) row[k] += 1;
+    };
+    add(cohorts.get(dayKey(weekStart(f.createdAt))));
+    const signup = f.signup ?? {};
+    add(sourceRow(byHeard, signup.heardFrom || 'unknown'));
+    const campaign = signup.source
+      ? [signup.source, signup.medium, signup.campaign].filter(Boolean).join(' / ')
+      : 'none';
+    add(sourceRow(byCampaign, campaign));
   }
+  const sortRows = (map: Map<string, SourceRow>) => [...map.values()].sort((a, b) => b.registered - a.registered);
 
   const weeklyByKey = new Map(weeklyRaw.map((r) => [dayKey(new Date(r._id)), r.kids]));
   const weeklyActiveKids = [...cohorts.keys()].map((week) => ({ week, kids: weeklyByKey.get(week) ?? 0 }));
@@ -128,6 +161,7 @@ export async function collectMetrics() {
       activeFamilies7: activeFamilies7.length,
     },
     cohorts: [...cohorts.values()].reverse(),
+    sources: { heardFrom: sortRows(byHeard), campaigns: sortRows(byCampaign) },
     weeklyActiveKids: weeklyActiveKids.reverse(),
     health: {
       uptimeSec: Math.round(process.uptime()),

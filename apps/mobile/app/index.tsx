@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme-context';
@@ -7,6 +7,7 @@ import { c } from '../lib/i18n';
 import { GOLD, INK, WHITE } from '../constants/themes';
 import { Coin, Icon, Piko, Row, Sticker, Txt, WorldSky, GUTTER } from '../components/ui';
 import { AppVersionLabel } from '../components/AppVersionLabel';
+import { WebLanding } from '../components/landing/WebLanding';
 
 function DoorCard({
   title,
@@ -42,6 +43,28 @@ export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { world } = useTheme();
 
+  const doors = (
+    <>
+      <DoorCard
+        title={c.welcome.kid}
+        sub={c.welcome.kidSub}
+        color={GOLD}
+        art={<Coin size={52} />}
+        onPress={() => router.push('/kid-login')}
+      />
+      <DoorCard
+        title={c.welcome.parent}
+        sub={c.welcome.parentSub}
+        color={WHITE}
+        art={<Piko size={58} mood="wink" />}
+        onPress={() => router.push('/parent-login')}
+      />
+    </>
+  );
+
+  // On the web this page is also what shared links and ads land on.
+  if (Platform.OS === 'web') return <WebLanding doors={doors} />;
+
   return (
     <View style={{ flex: 1, backgroundColor: world.paper }}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} bounces={false}>
@@ -58,20 +81,7 @@ export default function WelcomeScreen() {
         </WorldSky>
 
         <View style={{ paddingHorizontal: GUTTER, gap: 16, marginTop: 4 }}>
-          <DoorCard
-            title={c.welcome.kid}
-            sub={c.welcome.kidSub}
-            color={GOLD}
-            art={<Coin size={52} />}
-            onPress={() => router.push('/kid-login')}
-          />
-          <DoorCard
-            title={c.welcome.parent}
-            sub={c.welcome.parentSub}
-            color={WHITE}
-            art={<Piko size={58} mood="wink" />}
-            onPress={() => router.push('/parent-login')}
-          />
+          {doors}
 
           <Pressable onPress={() => router.push('/parent-register')} accessibilityRole="link" style={styles.link}>
             <Txt v="title" align="center" color={world.accentDark}>

@@ -29,6 +29,7 @@ import { WorldPicker } from '../../components/WorldPicker';
 import { SoundSettings } from '../../components/SoundSettings';
 import { AvatarPickerModal } from '../../components/AvatarPicker';
 import { AppVersionLabel } from '../../components/AppVersionLabel';
+import { ShareAppCard } from '../../components/ShareAppCard';
 import { GoogleButton } from '../../components/google/GoogleButton';
 import { GoogleLogo } from '../../components/google/GoogleBits';
 import { c } from '../../lib/i18n';
@@ -199,6 +200,8 @@ export default function ParentSettings() {
           <Icon name="forward" size={22} color={INK} />
         </Row>
       </Sticker>
+
+      <ShareAppCard campaign="profile" />
 
       <SectionTitle title="עיצוב" />
       <Sticker tone="calm" pad={12}>
