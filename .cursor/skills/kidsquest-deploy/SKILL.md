@@ -151,3 +151,12 @@ EXPO_PUBLIC_API_URL=https://kids.synaboard.com npx expo export --platform web
 | Mobile | Expo Go / dev client | EAS build with `EXPO_PUBLIC_API_URL` |
 
 After server API changes: `./deploy/vm/deploy.sh`. After UI changes for live web: `npm run deploy:web`. After mobile API URL change: new EAS build.
+
+## Store listing texts
+
+Title, short and full description for iw-IL and en-US come from the fenced blocks in `docs/store/LISTING.md`. `--dry-run` prints what would change; without it both listings are patched in one edit and committed (Google reviews listing changes too). Publishing changes public text, so only run it without `--dry-run` once the user has approved the new texts:
+
+```bash
+python3 .cursor/skills/kidsquest-deploy/scripts/publish-listing.py \
+  --key /Users/koby/Downloads/synaboard-482321-ef559c81f342.json --dry-run
+```
