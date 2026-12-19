@@ -403,6 +403,30 @@ export interface SignupAttribution {
   source?: string;
   medium?: string;
   campaign?: string;
+  /** Another family's referral code from a share link (`?ref=`), see `REFERRAL_BONUS_DAYS`. */
+  ref?: string;
+}
+
+/**
+ * Bring-a-family: a share link carries the sharing family's referral code. When the family it
+ * brought starts using the app (a kid earns points for the first time), both families get this many
+ * days of premium. A family is rewarded for at most `REFERRAL_MAX_REWARDS` families it brought.
+ */
+export const REFERRAL_BONUS_DAYS = 30;
+export const REFERRAL_MAX_REWARDS = 12;
+
+/** GET /family/referral (parents). */
+export interface ReferralInfo {
+  /** This family's code; share links add it as `ref`. Not the kids' family code. */
+  code: string;
+  /** Families that signed up with the code. */
+  invited: number;
+  /** Of those, families that started using the app (each one earned a bonus month). */
+  rewarded: number;
+  /** ISO date while bonus premium from referrals runs. */
+  bonusUntil?: string;
+  /** Founders already have everything: the card only offers the invited family's month. */
+  founder: boolean;
 }
 
 /** Public web address (landing page and web app). Share links and the Play badge start here. */
@@ -618,7 +642,9 @@ export type PushNotificationType =
   | 'daily_word_approved'
   | 'daily_word_rejected'
   /** A message sent by the operator from the admin console (one family or a broadcast). */
-  | 'admin_message';
+  | 'admin_message'
+  /** Bring-a-family: a family that used the share link started playing, both got premium days. */
+  | 'referral_reward';
 
 export type PushPlatform = 'ios' | 'android' | 'web' | 'unknown';
 

@@ -14,6 +14,8 @@ import {
   getOrCreateWeeklyChallenge,
 } from '../services/familyChallenge';
 
+import { referralInfo } from '../services/referrals';
+
 const router = Router();
 
 router.get('/invite', authenticate, requireParent, async (req: Request, res: Response) => {
@@ -38,6 +40,16 @@ router.get('/invite', authenticate, requireParent, async (req: Request, res: Res
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'שגיאה בטעינת קוד ההזמנה' });
+  }
+});
+
+/** Bring-a-family: this family's share code and how many families it brought (services/referrals.ts). */
+router.get('/referral', authenticate, requireParent, async (req: Request, res: Response) => {
+  try {
+    res.json(await referralInfo(req.user!.familyId));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה בטעינת קוד השיתוף' });
   }
 });
 

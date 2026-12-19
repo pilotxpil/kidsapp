@@ -164,3 +164,11 @@ export function contentStats() {
     loadedAt: new Date(snap.loadedAt).toISOString(),
   };
 }
+
+/**
+ * Riddles for the public web pages (routes/riddlePages.ts): active, not seasonal, not champion
+ * riddles (their typed answers stay a challenge in the app) and without pictures (drawn by the app).
+ */
+export function publicRiddles(): DailyRiddleEntry[] {
+  return snap.riddles.filter((r) => !r.event && !r.champion && !r.visual);
+}

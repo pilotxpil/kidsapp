@@ -10,27 +10,29 @@ import { toast } from '../components/ui';
  * iPhone) tagged utm_source=share, so /admin counts the families that came through a share.
  * `campaign` names where in the app it was shared from (profile, dashboard).
  */
-export function shareLink(campaign: string): string {
-  return `${SITE_URL}/?utm_source=share&utm_medium=app&utm_campaign=${encodeURIComponent(campaign)}`;
+export function shareLink(campaign: string, ref?: string): string {
+  const r = ref ? `&ref=${encodeURIComponent(ref)}` : '';
+  return `${SITE_URL}/?utm_source=share&utm_medium=app&utm_campaign=${encodeURIComponent(campaign)}${r}`;
 }
 
-function shareMessage(campaign: string): string {
-  return c.share.message.replace('{link}', shareLink(campaign));
+/** With a referral code the message mentions the free month the friend's family gets. */
+function shareMessage(campaign: string, ref?: string): string {
+  return (ref ? c.share.messageGift : c.share.message).replace('{link}', shareLink(campaign, ref));
 }
 
 /** wa.me opens the WhatsApp app when it is installed (Android app link) and WhatsApp Web otherwise. */
-export async function shareOnWhatsApp(campaign: string): Promise<void> {
+export async function shareOnWhatsApp(campaign: string, ref?: string): Promise<void> {
   haptic.tap();
   try {
-    await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(shareMessage(campaign))}`);
+    await Linking.openURL(`https://wa.me/?text=${encodeURIComponent(shareMessage(campaign, ref))}`);
   } catch {
-    await shareElsewhere(campaign);
+    await shareElsewhere(campaign, ref);
   }
 }
 
 /** The system share sheet; on a browser without one, the message is copied instead. */
-export async function shareElsewhere(campaign: string): Promise<void> {
-  const message = shareMessage(campaign);
+export async function shareElsewhere(campaign: string, ref?: string): Promise<void> {
+  const message = shareMessage(campaign, ref);
   try {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.share) throw new Error('no share sheet');
     await Share.share({ message });

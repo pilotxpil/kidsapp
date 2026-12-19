@@ -9,6 +9,14 @@ export interface StoredAttribution {
   platform?: string;
 }
 
+/** Referral codes are 7 characters from REFERRAL_ALPHABET (services/referrals.ts). */
+export function readReferralCode(req: Request): string | undefined {
+  const raw = req.body?.attribution?.ref;
+  if (typeof raw !== 'string') return undefined;
+  const v = raw.trim().toUpperCase();
+  return /^[A-Z0-9]{5,12}$/.test(v) ? v : undefined;
+}
+
 /** UTM values are free text from URLs: keep a short, plain slug so the admin table stays readable. */
 function tag(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;

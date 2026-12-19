@@ -24,11 +24,18 @@ export function familyPlan(family: Pick<IFamily, 'plan'> | null | undefined): Fa
  */
 const PLAY_RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000;
 
-type PlanFields = Pick<IFamily, 'plan' | 'premiumUntil'> & Partial<Pick<IFamily, 'billingSource' | 'premiumWillRenew'>>;
+type PlanFields = Pick<IFamily, 'plan' | 'premiumUntil'> &
+  Partial<Pick<IFamily, 'billingSource' | 'premiumWillRenew' | 'bonusPremiumUntil'>>;
+
+/** Premium from referrals (services/referrals.ts), independent of the plan and of billing. */
+function bonusActive(family: PlanFields, now: Date): boolean {
+  return Boolean(family.bonusPremiumUntil && family.bonusPremiumUntil.getTime() > now.getTime());
+}
 
 export function isFamilyPremium(family: PlanFields | null | undefined, now = new Date()): boolean {
   if (!family) return false;
   if (family.plan === 'founder') return true;
+  if (bonusActive(family, now)) return true;
   if (family.plan !== 'premium') return false;
   if (!family.premiumUntil) return true;
   const grace = family.billingSource === 'play' && family.premiumWillRenew ? PLAY_RENEWAL_GRACE_MS : 0;
@@ -68,6 +75,9 @@ export async function getFamilyEntitlements(familyId: string): Promise<FamilyEnt
   const family = await loadFamily(familyId);
   if (!family) return null;
   const isPremium = isFamilyPremium(family);
+  const paid = family.plan === 'premium' && isFamilyPremium({ ...family.toObject(), bonusPremiumUntil: undefined });
+  // Only referral days: the app shows them like a premium that does not renew.
+  const bonusOnly = family.plan !== 'founder' && !paid && bonusActive(family, new Date());
   const [kids, activeRewards, customLearningPacks] = await Promise.all([
     User.countDocuments({ familyId, role: 'kid' }),
     Reward.countDocuments({ familyId, isActive: true }),
@@ -76,12 +86,16 @@ export async function getFamilyEntitlements(familyId: string): Promise<FamilyEnt
   return {
     plan: familyPlan(family),
     isPremium,
-    ...(family.plan === 'premium' && family.premiumUntil
-      ? { premiumUntil: family.premiumUntil.toISOString() }
-      : {}),
-    ...(family.plan === 'premium' && family.premiumWillRenew !== undefined
-      ? { willRenew: family.premiumWillRenew }
-      : {}),
+    ...(bonusOnly
+      ? { premiumUntil: family.bonusPremiumUntil!.toISOString(), willRenew: false }
+      : {
+          ...(family.plan === 'premium' && family.premiumUntil
+            ? { premiumUntil: family.premiumUntil.toISOString() }
+            : {}),
+          ...(family.plan === 'premium' && family.premiumWillRenew !== undefined
+            ? { willRenew: family.premiumWillRenew }
+            : {}),
+        }),
     limits: limitsForPlan(isPremium),
     usage: { kids, activeRewards, customLearningPacks },
   };

@@ -10,7 +10,7 @@ import { ANDROID_PACKAGE, type SignupAttribution } from '@kidsapp/shared';
  * 30 days and sent with the parent signup, so /admin can split the funnel by channel.
  */
 
-type Tags = Pick<SignupAttribution, 'source' | 'medium' | 'campaign'>;
+type Tags = Pick<SignupAttribution, 'source' | 'medium' | 'campaign' | 'ref'>;
 
 const KEY = 'kidsapp_attribution';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -18,9 +18,11 @@ const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 function parseTags(query: string): Tags | null {
   const params = new URLSearchParams(query.replace(/^[?#]/, ''));
   const pick = (k: string) => params.get(k)?.trim().slice(0, 60) || undefined;
-  const source = pick('utm_source');
+  // `ref` is the sharing family's referral code (lib/share.ts); a link with only `ref` is a share.
+  const ref = pick('ref')?.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || undefined;
+  const source = pick('utm_source') ?? (ref ? 'share' : undefined);
   if (!source) return null;
-  return { source, medium: pick('utm_medium'), campaign: pick('utm_campaign') };
+  return { source, medium: pick('utm_medium'), campaign: pick('utm_campaign'), ...(ref ? { ref } : {}) };
 }
 
 let started = false;
@@ -50,7 +52,7 @@ export async function readAttribution(): Promise<Tags | null> {
     if (!raw) return null;
     const v = JSON.parse(raw) as Tags & { at?: number };
     if (!v.source || !v.at || Date.now() - v.at > MAX_AGE_MS) return null;
-    return { source: v.source, medium: v.medium, campaign: v.campaign };
+    return { source: v.source, medium: v.medium, campaign: v.campaign, ...(v.ref ? { ref: v.ref } : {}) };
   } catch {
     return null;
   }
@@ -66,6 +68,7 @@ export function playStoreUrl(tags?: Tags | null): string {
     `utm_source=${encodeURIComponent(t.source!)}`,
     t.medium ? `utm_medium=${encodeURIComponent(t.medium)}` : '',
     t.campaign ? `utm_campaign=${encodeURIComponent(t.campaign)}` : '',
+    t.ref ? `ref=${encodeURIComponent(t.ref)}` : '',
   ]
     .filter(Boolean)
     .join('&');

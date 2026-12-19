@@ -1,3 +1,4 @@
+import { settleReferral } from './referrals';
 import {
   calculateLevel,
   DAILY_STAR_TAPS,
@@ -381,6 +382,7 @@ export async function awardPoints(
     description,
     referenceId,
   });
+  void settleReferral(kid.familyId.toString()).catch((err) => console.error('settleReferral', err));
 
   return newBadges;
 }

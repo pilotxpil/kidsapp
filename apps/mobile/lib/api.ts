@@ -28,6 +28,7 @@ import type {
   ParentDashboard,
   UiThemeId,
   FamilyInviteInfo,
+  ReferralInfo,
   DailyStarStatus,
   DailyStarClaimResult,
   FortuneWheelStatus,
@@ -623,6 +624,11 @@ export const api = {
 
   getFamilyInvite() {
     return request<FamilyInviteInfo>('/family/invite');
+  },
+
+  /** Bring-a-family code and counts (parents). */
+  getReferral() {
+    return request<ReferralInfo>('/family/referral');
   },
 
   getLearningPacks() {

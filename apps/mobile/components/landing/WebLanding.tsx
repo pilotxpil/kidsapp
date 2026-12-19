@@ -47,13 +47,17 @@ export function WebLanding({ doors }: { doors: React.ReactNode }) {
   const { width } = useWindowDimensions();
   const [iphone, setIphone] = useState(false);
   const [playUrl, setPlayUrl] = useState(() => playStoreUrl(null));
+  const [invited, setInvited] = useState(false);
   const wide = width >= 700;
 
   useEffect(() => {
     setIphone(isIPhone());
     // The root layout stores this visit's UTM tags first; read them once it has.
     const t = setTimeout(() => {
-      void readAttribution().then((tags) => setPlayUrl(playStoreUrl(tags)));
+      void readAttribution().then((tags) => {
+        setPlayUrl(playStoreUrl(tags));
+        setInvited(Boolean(tags?.ref));
+      });
     }, 300);
     return () => clearTimeout(t);
   }, []);
@@ -100,6 +104,13 @@ export function WebLanding({ doors }: { doors: React.ReactNode }) {
             <Txt v="title" color={WHITE} align="center" style={styles.sub}>
               {c.landing.sub}
             </Txt>
+            {invited ? (
+              <Sticker pad={12} color="#FFF6D6">
+                <Txt v="body" align="center">
+                  {c.referral.landingBadge}
+                </Txt>
+              </Sticker>
+            ) : null}
             <View style={[styles.ctaRow, wide && styles.row]}>{iphone ? [web, play] : [play, web]}</View>
           </View>
         </WorldSky>
@@ -219,6 +230,14 @@ export function WebLanding({ doors }: { doors: React.ReactNode }) {
                 </Txt>
               </Pressable>
             </Row>
+            {/* A real <a> to the server-rendered riddle pages (routes/riddlePages.ts), so search engines follow it. */}
+            {React.createElement(
+              'a',
+              { href: '/riddles', style: { textDecoration: 'none' } },
+              <Txt v="caption" muted>
+                {c.landing.riddlesLink}
+              </Txt>
+            )}
             <Pressable onPress={() => void Linking.openURL('mailto:support@kids.synaboard.com?subject=KidsQuest')} accessibilityRole="link">
               <Txt v="caption" muted>
                 {c.landing.contact}

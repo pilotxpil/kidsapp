@@ -16,6 +16,7 @@ import appRoutes from './routes/app';
 import { clientContext } from './utils/clientContext';
 import billingRoutes from './routes/billing';
 import adminRoutes from './routes/admin';
+import riddlePages from './routes/riddlePages';
 import { migrateFamilies } from './utils/migrateFamilies';
 import { migrateUserIndexes } from './utils/migrateUserIndexes';
 import { migratePlans } from './utils/migratePlans';
@@ -90,6 +91,7 @@ app.use('/push', pushRoutes);
 app.use('/app', appRoutes);
 app.use('/billing', billingRoutes);
 app.use('/admin', adminRoutes);
+app.use('/riddles', riddlePages);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'לא נמצא' });

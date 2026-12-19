@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { ReferralInfo } from '@kidsapp/shared';
+import { api } from '../lib/api';
 import { c } from '../lib/i18n';
 import { shareElsewhere, shareOnWhatsApp } from '../lib/share';
 import { useTheme } from '../lib/theme-context';
@@ -10,12 +12,46 @@ const HIDDEN_UNTIL = 'kidsapp_share_card_hidden_until';
 const FIRST_OPEN = 'kidsapp_first_open_at'; // written by lib/review.ts markFirstOpen()
 const DAY = 24 * 3600_000;
 
+/** One fetch per app session; the counts only change when another family starts playing. */
+let referralCache: ReferralInfo | null = null;
+
+function useReferral(): ReferralInfo | null {
+  const [info, setInfo] = useState<ReferralInfo | null>(referralCache);
+  useEffect(() => {
+    let alive = true;
+    api
+      .getReferral()
+      .then((r) => {
+        referralCache = r;
+        if (alive) setInfo(r);
+      })
+      .catch(() => {
+        // Older server or offline: the card still shares, without the gift.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return info;
+}
+
 /**
  * "Know parents this would help?": WhatsApp first (that is where Israeli parents talk), then the
  * system share sheet. `campaign` tags the link so /admin shows which spot brought families.
  */
 export function ShareAppCard({ campaign, onDismiss }: { campaign: string; onDismiss?: () => void }) {
   const { world } = useTheme();
+  const referral = useReferral();
+  const ref = referral?.code;
+  const title = !ref ? c.share.title : referral.founder ? c.share.title : c.share.giftTitle;
+  const body = !ref ? c.share.body : referral.founder ? c.share.founderBody : c.share.giftBody;
+  const stats =
+    referral && !referral.founder && referral.invited > 0
+      ? c.share.stats.replace('{invited}', String(referral.invited)).replace('{months}', String(referral.rewarded))
+      : '';
+  const bonus = referral?.bonusUntil
+    ? c.share.bonusUntil.replace('{date}', new Date(referral.bonusUntil).toLocaleDateString('he-IL'))
+    : '';
   const shared = () => {
     // After a share the dashboard nudge rests for two months (the profile card stays).
     void AsyncStorage.setItem(HIDDEN_UNTIL, String(Date.now() + 60 * DAY)).catch(() => {});
@@ -26,10 +62,20 @@ export function ShareAppCard({ campaign, onDismiss }: { campaign: string; onDism
         <Row gap={12} align="flex-start">
           <Piko size={48} mood="wink" />
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt v="title">{c.share.title}</Txt>
+            <Txt v="title">{title}</Txt>
             <Txt v="caption" muted>
-              {c.share.body}
+              {body}
             </Txt>
+            {stats ? (
+              <Txt v="caption" color={world.accentDark}>
+                {stats}
+              </Txt>
+            ) : null}
+            {bonus ? (
+              <Txt v="caption" color={world.accentDark}>
+                {bonus}
+              </Txt>
+            ) : null}
           </View>
         </Row>
         <Row gap={10} wrap>
@@ -41,7 +87,7 @@ export function ShareAppCard({ campaign, onDismiss }: { campaign: string; onDism
             style={{ flexGrow: 1 }}
             onPress={() => {
               shared();
-              void shareOnWhatsApp(campaign);
+              void shareOnWhatsApp(campaign, ref);
             }}
           />
           <ToyButton
@@ -51,7 +97,7 @@ export function ShareAppCard({ campaign, onDismiss }: { campaign: string; onDism
             style={{ flexGrow: 1 }}
             onPress={() => {
               shared();
-              void shareElsewhere(campaign);
+              void shareElsewhere(campaign, ref);
             }}
           />
         </Row>

@@ -28,7 +28,8 @@ import {
   normalizeInviteCode,
   MAX_PARENTS_PER_FAMILY,
 } from '../utils/inviteCode';
-import { readAttribution, type StoredAttribution } from '../utils/attribution';
+import { readAttribution, readReferralCode, type StoredAttribution } from '../utils/attribution';
+import { referralForSignup } from '../services/referrals';
 
 const router = Router();
 
@@ -61,6 +62,8 @@ interface NewParentInput {
   inviteCode?: string;
   /** Stored on a new family only (a parent joining a family doesn't change where it came from). */
   signup?: StoredAttribution;
+  /** Another family's referral code from the share link (new family only). */
+  referralCode?: string;
 }
 
 type CreateParentResult = { ok: true; parent: IUser } | { ok: false; error: string };
@@ -100,6 +103,7 @@ async function createParentAccount(input: NewParentInput): Promise<CreateParentR
     return { ok: true, parent };
   }
 
+  const referral = await referralForSignup(input.referralCode);
   const parent = await User.create({ ...base, familyId: new Types.ObjectId() });
   const family = await Family.create({
     name: input.familyName,
@@ -108,6 +112,7 @@ async function createParentAccount(input: NewParentInput): Promise<CreateParentR
     inviteCode: await generateUniqueInviteCode(),
     plan: 'free',
     ...(input.signup ? { signup: input.signup } : {}),
+    ...(referral ? { referral } : {}),
   });
   parent.familyId = family._id;
   await parent.save();
@@ -157,6 +162,7 @@ router.post('/parent/register', async (req: Request, res: Response) => {
       familyName: joiningFamily ? undefined : familyName,
       inviteCode: joiningFamily ? String(inviteCode) : undefined,
       signup: readAttribution(req),
+      referralCode: readReferralCode(req),
     });
     if (!result.ok) return res.status(400).json({ error: result.error });
 
@@ -221,6 +227,7 @@ router.post('/google', async (req: Request, res: Response) => {
       familyName: inviteCode ? undefined : familyName,
       inviteCode: inviteCode || undefined,
       signup: readAttribution(req),
+      referralCode: readReferralCode(req),
     });
     if (!result.ok) return res.status(400).json({ error: result.error });
 

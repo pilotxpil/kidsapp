@@ -32,6 +32,20 @@ export interface IFamily extends Document {
     /** android | ios | web, from the X-Platform header. */
     platform?: string;
   };
+  /** This family's code for share links (`?ref=`). Created on first GET /family/referral. */
+  referralCode?: string;
+  /** Set at signup when the family came through another family's share link. */
+  referral?: {
+    byFamilyId: Types.ObjectId;
+    code: string;
+    /** pending until a kid earns points for the first time, then rewarded (see services/referrals.ts). */
+    status: 'pending' | 'rewarded';
+    rewardedAt?: Date;
+  };
+  /** Families this one brought that were rewarded (capped by REFERRAL_MAX_REWARDS). */
+  referralRewards?: number;
+  /** Premium earned through referrals, on top of whatever plan the family has. */
+  bonusPremiumUntil?: Date;
 }
 
 const familySchema = new Schema<IFamily>(
@@ -66,8 +80,25 @@ const familySchema = new Schema<IFamily>(
       ),
       default: undefined,
     },
+    referralCode: { type: String, unique: true, sparse: true },
+    referral: {
+      type: new Schema(
+        {
+          byFamilyId: { type: Schema.Types.ObjectId, ref: 'Family', required: true },
+          code: { type: String, required: true },
+          status: { type: String, enum: ['pending', 'rewarded'], required: true },
+          rewardedAt: Date,
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
+    referralRewards: { type: Number },
+    bonusPremiumUntil: { type: Date },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );
+
+familySchema.index({ 'referral.byFamilyId': 1 }, { sparse: true });
 
 export const Family = mongoose.model<IFamily>('Family', familySchema);
