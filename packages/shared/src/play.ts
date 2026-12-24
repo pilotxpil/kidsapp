@@ -3,6 +3,7 @@
  * and the first-week quest. Server and app share these shapes and rules.
  */
 import type { PublicLearningActivity } from './learning';
+import type { KidPetWorld } from './petWorld';
 
 // ---------------------------------------------------------------- stickers
 
@@ -200,13 +201,15 @@ export interface PetItemDef {
   slot: PetItemSlot;
   name: string;
   cost: number;
+  /** Paid in sparkles (earned in Piko's games) instead of coins. */
+  sparkles?: boolean;
   /** Premium (and founder) families only. */
   premium?: boolean;
   /** Body color for `color` items. */
   color?: string;
 }
 
-/** Piko's shop: hats, body colors and accessories, bought with coins. Drawn by the app (PetView). */
+/** Piko's shop: hats, body colors and accessories, bought with coins or sparkles. Drawn in 3D by the app (lib/pet3d/items.ts). */
 export const PET_ITEMS: PetItemDef[] = [
   { id: 'hat-party', slot: 'hat', name: 'כובע מסיבה', cost: 40 },
   { id: 'hat-beanie', slot: 'hat', name: 'כובע צמר', cost: 50 },
@@ -224,6 +227,14 @@ export const PET_ITEMS: PetItemDef[] = [
   { id: 'acc-bow', slot: 'acc', name: 'פפיון', cost: 50 },
   { id: 'acc-scarf', slot: 'acc', name: 'צעיף', cost: 70 },
   { id: 'acc-headphones', slot: 'acc', name: 'אוזניות', cost: 120, premium: true },
+  // 2.8: bought with sparkles, 3D only (older apps ignore ids they don't know)
+  { id: 'hat-chef', slot: 'hat', name: 'כובע שף', cost: 90, sparkles: true },
+  { id: 'hat-viking', slot: 'hat', name: 'קסדת ויקינג', cost: 160, sparkles: true },
+  { id: 'hat-propeller', slot: 'hat', name: 'כובע פרופלור', cost: 220, sparkles: true },
+  { id: 'hat-halo', slot: 'hat', name: 'הילה', cost: 350, sparkles: true },
+  { id: 'acc-medal', slot: 'acc', name: 'מדליה', cost: 100, sparkles: true },
+  { id: 'acc-wings', slot: 'acc', name: 'כנפיים', cost: 260, sparkles: true },
+  { id: 'acc-jetpack', slot: 'acc', name: 'תרמיל סילון', cost: 400, sparkles: true },
 ];
 
 export const PET_ITEM_BY_ID: Record<string, PetItemDef> = Object.fromEntries(PET_ITEMS.map((i) => [i.id, i]));
@@ -254,6 +265,8 @@ export interface KidPet {
   feedCost: number;
   feedsLeftToday: number;
   canPlayToday: boolean;
+  /** 2.8: endless levels, sparkles, characters, places, games and missions. */
+  world: KidPetWorld;
 }
 
 export interface PetActionResult {
@@ -440,9 +453,11 @@ export interface KidPlaySettings {
   petShop: boolean;
   /** Max coins per week (Sun–Sat) in Piko's shop; null = no limit. */
   petShopWeeklyCap: number | null;
+  /** Whether Piko's 3D mini games are open. */
+  petGames: boolean;
 }
 
-export const DEFAULT_KID_PLAY_SETTINGS: KidPlaySettings = { nudge: true, nudgeHour: 16, petShop: true, petShopWeeklyCap: null };
+export const DEFAULT_KID_PLAY_SETTINGS: KidPlaySettings = { nudge: true, nudgeHour: 16, petShop: true, petShopWeeklyCap: null, petGames: true };
 export const NUDGE_HOURS = [15, 16, 17, 18] as const;
 export const PET_SHOP_CAPS = [null, 50, 100, 200] as const;
 
@@ -453,6 +468,7 @@ export function resolveKidPlaySettings(raw?: Partial<KidPlaySettings> | null): K
     nudgeHour: (NUDGE_HOURS as readonly number[]).includes(Number(r.nudgeHour)) ? Number(r.nudgeHour) : DEFAULT_KID_PLAY_SETTINGS.nudgeHour,
     petShop: r.petShop !== false,
     petShopWeeklyCap: typeof r.petShopWeeklyCap === 'number' && r.petShopWeeklyCap > 0 ? r.petShopWeeklyCap : null,
+    petGames: r.petGames !== false,
   };
 }
 
@@ -467,7 +483,7 @@ export interface KidToday {
   riddleStreak: number;
   coinsToday: number;
   stickers: number;
-  pet?: { name: string; stage: number; stageName: string; mood: PetMood };
+  pet?: { name: string; stage: number; stageName: string; mood: PetMood; level: number };
 }
 
 /** This week (since Sunday) per kid, for the parent home. */

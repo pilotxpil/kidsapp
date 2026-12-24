@@ -30,7 +30,7 @@ export interface IUser extends Document {
   /** Kid school grade 1–6 (כיתה א–ו). */
   grade?: number;
   /** Kid: parent controls for the play layer (see shared KidPlaySettings). */
-  playSettings?: { nudge?: boolean; nudgeHour?: number; petShop?: boolean; petShopWeeklyCap?: number | null };
+  playSettings?: { nudge?: boolean; nudgeHour?: number; petShop?: boolean; petShopWeeklyCap?: number | null; petGames?: boolean };
   /** Custom line on the home dashboard. */
   heroLine?: string;
   /** Last one-time avatar shop gift campaign notified to this kid. */

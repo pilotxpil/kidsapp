@@ -3,6 +3,7 @@ export * from './dailyWords';
 export * from './dailyRiddles';
 export * from './plans';
 export * from './play';
+export * from './petWorld';
 import type { ParentDailyWordKid } from './dailyWords';
 import type { ParentChampionRiddleKid, ParentDailyRiddleKid } from './dailyRiddles';
 

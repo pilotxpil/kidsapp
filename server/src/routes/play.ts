@@ -9,6 +9,7 @@ import { User, type IUser } from '../models/User';
 import { getPlayHub } from '../services/playHub';
 import { getStickerAlbum } from '../services/stickers';
 import { buyPetItem, equipPetItem, feedPet, getPet, playWithPet, renamePet } from '../services/pet';
+import { getPetWorld, openPetGifts, reportPetRun, setPetLook } from '../services/petGames';
 import { sendPremiumRequired } from '../services/entitlements';
 import { getChampionRiddle, guessChampionRiddle } from '../services/championRiddle';
 import { getRiddleBoard } from '../services/riddleBoard';
@@ -69,6 +70,14 @@ router.post('/:id/pet/equip', authenticate, kidRoute('שגיאה בהלבשה', 
   const r = await equipPetItem(kid, req.body?.slot, req.body?.itemId);
   return r.ok ? res.json(r.result) : res.status(400).json({ error: r.error });
 }));
+
+// Piko's world (2.8): endless levels, mini games, characters and places
+router.get('/:id/pet/world', authenticate, kidRoute('שגיאה בטעינת העולם של פיקו', async (kid, _req, res) => res.json(await getPetWorld(kid))));
+router.post('/:id/pet/run', authenticate, kidRoute('שגיאה בשמירת המשחק', async (kid, req, res) => send(res, await reportPetRun(kid, req.body))));
+router.post('/:id/pet/gifts', authenticate, kidRoute('שגיאה בפתיחת המתנות', async (kid, _req, res) => send(res, await openPetGifts(kid))));
+router.post('/:id/pet/look', authenticate, kidRoute('שגיאה בהחלפה', async (kid, req, res) =>
+  send(res, await setPetLook(kid, req.body?.kind, req.body?.id, req.body?.buy === true))
+));
 
 router.get('/:id/champion-riddle', authenticate, kidRoute('שגיאה בטעינת חידת האלוף', async (kid, _req, res) => res.json({ champion: await getChampionRiddle(kid) })));
 router.post('/:id/champion-riddle/guess', authenticate, kidRoute('שגיאה בבדיקת התשובה', async (kid, req, res) => send(res, await guessChampionRiddle(kid, req.body?.guess))));

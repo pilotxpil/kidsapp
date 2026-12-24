@@ -83,7 +83,8 @@ export function KidTodayCards({ kids, today, onOpen }: { kids: User[]; today: Ki
                     </Txt>
                     {t.pet ? (
                       <Txt v="tiny" numberOfLines={1} color={t.pet.mood === 'hungry' || t.pet.mood === 'sad' ? '#CC2C3D' : INK_SOFT}>
-                        {STAGE_EMOJI[t.pet.stage]} {c.parentPlay.petMood[t.pet.mood]}
+                        {STAGE_EMOJI[t.pet.stage]} {t.pet.level ? `${c.parentPlay.petLevel.replace('{n}', String(t.pet.level))} · ` : ''}
+                        {c.parentPlay.petMood[t.pet.mood]}
                       </Txt>
                     ) : null}
                   </Row>

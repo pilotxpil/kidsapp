@@ -19,7 +19,7 @@ function SettingRow({ title, body, value, onChange }: { title: string; body: str
   );
 }
 
-/** Parent controls for one kid's play layer: the daily nudge and Piko's shop. */
+/** Parent controls for one kid's play layer: the daily nudge, Piko's games and Piko's shop. */
 export function PlaySettingsSheet({ kid, onClose, onSaved }: { kid: User | null; onClose: () => void; onSaved: (kid: User) => void }) {
   const [draft, setDraft] = useState<KidPlaySettings>(resolveKidPlaySettings(kid?.playSettings));
   const [saving, setSaving] = useState(false);
@@ -62,6 +62,8 @@ export function PlaySettingsSheet({ kid, onClose, onSaved }: { kid: User | null;
           </Row>
         </View>
       ) : null}
+      <Divider />
+      <SettingRow title={c.parentPlay.petGames} body={c.parentPlay.petGamesBody} value={draft.petGames} onChange={(v) => set('petGames', v)} />
       <Divider />
       <SettingRow title={c.parentPlay.petShop} body={c.parentPlay.petShopBody} value={draft.petShop} onChange={(v) => set('petShop', v)} />
       {draft.petShop ? (

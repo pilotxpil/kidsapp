@@ -15,6 +15,7 @@ export const ScreenCacheKey = {
   kidTasks: 'kid-tasks',
   kidShop: 'kid-shop',
   kidLearn: 'kid-learn',
+  kidPet: 'kid-pet',
 } as const;
 
 export function readScreenCache<T>(key: string): T | undefined {

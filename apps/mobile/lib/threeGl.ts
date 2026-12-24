@@ -1,8 +1,17 @@
 import type { ExpoWebGLRenderingContext } from 'expo-gl';
+import { Platform } from 'react-native';
 import * as THREE from 'three';
 
 /** Create a Three.js renderer bound to an Expo GL context (three ≤0.162). */
 export function createExpoThreeRenderer(gl: ExpoWebGLRenderingContext): THREE.WebGLRenderer {
+  // expo-gl supports only UNPACK_FLIP_Y and logs a line for every other parameter three sets.
+  if (Platform.OS !== 'web') {
+    const pixelStorei = gl.pixelStorei.bind(gl);
+    gl.pixelStorei = (name, value) => {
+      if (name === gl.UNPACK_FLIP_Y_WEBGL) pixelStorei(name, value);
+    };
+  }
+
   const fakeCanvas = {
     width: gl.drawingBufferWidth,
     height: gl.drawingBufferHeight,

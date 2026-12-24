@@ -1,5 +1,5 @@
 /** Parent home (2.6): each kid's day in the play layer, and the family's week. */
-import { PET_STAGES, petStageFor, type FamilyWeekKid, type KidToday, type PetMood } from '@kidsapp/shared';
+import { PET_STAGES, petLevelFor, petStageFor, type FamilyWeekKid, type KidToday, type PetMood } from '@kidsapp/shared';
 import type { IUser } from '../models/User';
 import { Task } from '../models/Task';
 import { TaskCompletion } from '../models/TaskCompletion';
@@ -19,7 +19,7 @@ function petPeek(pet: { name: string; xp: number; fullness: number; joy: number;
   const joy = pet.joy - hours * (15 / 24);
   const mood: PetMood = fullness < 35 ? 'hungry' : joy < 35 ? 'sad' : 'happy';
   const stage = petStageFor(pet.xp);
-  return { name: pet.name, stage: stage.stage, stageName: PET_STAGES[stage.stage]!.name, mood };
+  return { name: pet.name, stage: stage.stage, stageName: PET_STAGES[stage.stage]!.name, mood, level: petLevelFor(pet.xp).level };
 }
 
 export async function kidsToday(kids: IUser[]): Promise<KidToday[]> {

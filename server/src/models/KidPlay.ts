@@ -4,6 +4,7 @@
  * where it is a daily game).
  */
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import type { PetCharId, PetGameId, PetMissionKind, PetPlaceId } from '@kidsapp/shared';
 
 export interface IKidAlbum extends Document {
   kidId: Types.ObjectId;
@@ -25,6 +26,18 @@ const albumSchema = new Schema<IKidAlbum>(
 );
 export const KidAlbum = mongoose.model<IKidAlbum>('KidAlbum', albumSchema);
 
+/** One UTC day of Piko's games and missions; replaced when the date changes. */
+export interface PetDay {
+  date: string;
+  /** Sparkles and pet XP the games paid today (both capped). */
+  sparkles: number;
+  xp: number;
+  missions: Array<{ id: PetMissionKind; target: number; progress: number }>;
+  /** Which games were played today (for the all_games mission). */
+  played: PetGameId[];
+  bonusPaid: boolean;
+}
+
 export interface IKidPet extends Document {
   kidId: Types.ObjectId;
   familyId: Types.ObjectId;
@@ -42,6 +55,20 @@ export interface IKidPet extends Document {
   /** Shop items the kid bought, and what Piko wears (slot -> item id). */
   ownedItems: string[];
   equipped: { hat?: string; color?: string; acc?: string };
+  // ---- 2.8 Piko's world
+  sparkles: number;
+  char: PetCharId;
+  chars: PetCharId[];
+  /** Name per character; `name` is always the current one's. */
+  charNames: Partial<Record<PetCharId, string>>;
+  place: PetPlaceId;
+  places: PetPlaceId[];
+  /** Highest level whose gift was opened. */
+  claimedLevel: number;
+  best: Partial<Record<PetGameId, number>>;
+  /** Best scores of one week (key = its Sunday, UTC date). */
+  weekBest: { week?: string } & Partial<Record<PetGameId, number>>;
+  day?: PetDay;
 }
 
 const petSchema = new Schema<IKidPet>(
@@ -59,9 +86,20 @@ const petSchema = new Schema<IKidPet>(
     fedEver: { type: Boolean, default: false },
     ownedItems: { type: [String], default: [] },
     equipped: { type: Schema.Types.Mixed, default: {} },
+    sparkles: { type: Number, default: 0 },
+    char: { type: String, default: 'star' },
+    chars: { type: [String], default: ['star'] },
+    charNames: { type: Schema.Types.Mixed, default: {} },
+    place: { type: String, default: 'home' },
+    places: { type: [String], default: ['home'] },
+    claimedLevel: { type: Number, default: 1 },
+    best: { type: Schema.Types.Mixed, default: {} },
+    weekBest: { type: Schema.Types.Mixed, default: {} },
+    day: { type: Schema.Types.Mixed },
   },
   { timestamps: true }
 );
+petSchema.index({ familyId: 1 });
 export const KidPet = mongoose.model<IKidPet>('KidPet', petSchema);
 
 export interface IWordGame extends Document {

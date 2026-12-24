@@ -11,6 +11,10 @@ import type {
   KidStickerAlbum,
   KidPet,
   PetActionResult,
+  PetFamilyBoard,
+  PetGift,
+  PetRunReport,
+  PetRunResult,
   KidChampionRiddle,
   RiddleBoard,
   KidWordGame,
@@ -519,6 +523,27 @@ export const api = {
 
   renamePet(id: string, name: string) {
     return request<{ pet: KidPet }>(`/kids/${id}/pet`, { method: 'PATCH', body: JSON.stringify({ name }) });
+  },
+
+  /** Piko's world: the pet with everything in it, and the family's weekly game board. */
+  getPetWorld(id: string) {
+    return request<{ pet: KidPet; board: PetFamilyBoard }>(`/kids/${id}/pet/world`);
+  },
+
+  reportPetRun(id: string, run: PetRunReport) {
+    return request<{ pet: KidPet; board: PetFamilyBoard; result: PetRunResult; grewTo?: number }>(`/kids/${id}/pet/run`, {
+      method: 'POST',
+      body: JSON.stringify(run),
+    });
+  },
+
+  openPetGifts(id: string) {
+    return request<{ pet: KidPet; gifts: PetGift[] }>(`/kids/${id}/pet/gifts`, { method: 'POST' });
+  },
+
+  /** Switch to a character or place; `buy` pays its sparkles first. */
+  setPetLook(id: string, kind: 'char' | 'place', lookId: string, buy = false) {
+    return request<{ pet: KidPet }>(`/kids/${id}/pet/look`, { method: 'POST', body: JSON.stringify({ kind, id: lookId, buy }) });
   },
 
   getChampionRiddle(id: string) {

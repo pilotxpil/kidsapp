@@ -38,7 +38,7 @@ import {
   formatNum,
 } from '../../components/ui';
 import { KidSkyHeader } from '../../components/kid/KidSky';
-import { World3D } from '../../components/kid/World3D';
+import { PetStage, type PetStageHandle } from '../../components/pet/PetStage';
 import { QuestCard } from '../../components/kid/QuestCard';
 import { useCompleteTask } from '../../components/kid/CompleteTaskSheet';
 import { DailyStar } from '../../components/DailyStar';
@@ -138,6 +138,7 @@ export default function KidHomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [giftKey, setGiftKey] = useState(0);
   const [avatarGift, setAvatarGift] = useState(false);
+  const petStage = useRef<PetStageHandle>(null);
   const knownLevel = useRef<number | null>(user?.level ?? null);
   const level = user?.level ?? 1;
 
@@ -230,6 +231,8 @@ export default function KidHomeScreen() {
     { key: 'lesson', emoji: '🧠', label: c.play.chipLesson, done: play.lesson?.status === 'done', show: !!play.lesson },
   ].filter((x) => x.show);
 
+  // `world` is missing only when the API is older than the app
+  const pet = play.hub?.pet.world ? play.hub.pet : null;
   const points = profile?.points ?? user?.points ?? 0;
   const streak = profile?.streak ?? user?.streak ?? 0;
   const xp = profile?.xp ?? user?.xp ?? 0;
@@ -256,7 +259,8 @@ export default function KidHomeScreen() {
             line={user?.heroLine}
             onAvatar={() => router.push('/(kid)/avatar-shop')}
           />
-          <World3D height={200} />
+          {/* wait for the pet, so the kid's own character is the first thing on the island */}
+          {pet || ready ? <PetStage ref={petStage} pet={pet} height={230} /> : <View style={{ height: 230 }} />}
         </View>
       }
       overlay={
@@ -302,10 +306,12 @@ export default function KidHomeScreen() {
         <WelcomeQuestCard kidId={userId} quest={play.hub.quest} onQuest={(quest) => patchPlay({ hub: play.hub ? { ...play.hub, quest } : null })} onPoints={applyPoints} />
       ) : null}
 
-      {userId && play.hub ? (
+      {userId && pet ? (
         <PetCard
           kidId={userId}
-          pet={play.hub.pet}
+          pet={pet}
+          onFed={() => petStage.current?.feed()}
+          onEnter={() => router.push('/(kid)/piko')}
           points={points}
           onChange={(pet, result) => {
             patchPlay({ hub: play.hub ? { ...play.hub, pet } : null });

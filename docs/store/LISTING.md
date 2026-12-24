@@ -23,7 +23,7 @@ KidsQuest: טבלת משימות לילדים
 טבלת משימות ופרסים לילדים: משימות בבית, חידה יומית, מטבעות ופרסים שאתם בוחרים
 ```
 
-**תיאור מלא** (1530/4000)
+**תיאור מלא** (1579/4000)
 
 ```
 KidsQuest היא טבלת משימות ופרסים לילדים, בצורה של משחק. הילדים עושים משימות בבית ושיעורי בית, צוברים מטבעות ומחליפים אותם בפרסים שאתם בוחרים. אתם מאשרים בלחיצה אחת. בלי ויכוחים, ובמקום טבלת התנהגות עם מדבקות על המקרר.
@@ -37,7 +37,8 @@ KidsQuest היא טבלת משימות ופרסים לילדים, בצורה ש�
 • שתי חידות ביום, חשבון ושפה, שמתאימות את עצמן לכיתה ולרמה של הילד
 • המילה הסודית: מנחשים מילה בעברית בכמה ניסיונות
 • שיעור קצר של שלוש שאלות, ועוד 67 חבילות לימוד לפי כיתה (א׳–ו׳)
-• פיקו, כוכב קטן שגדל איתם, אלבום מדבקות, תגים, רצף ימים ומתנה יומית
+• פיקו, חבר בתלת ממד שגדל איתם: 8 דמויות לבחירה, 3 משחקונים, בגדים ומקומות
+• אלבום מדבקות, תגים, רצף ימים ומתנה יומית
 • 5 עולמות לבחירה: אוקיינוס, הר געש, ג׳ונגל, חלל וממתקים, לכל אחד מוזיקה ועיצוב משלו
 
 👨‍👩‍👧 בנוי להורים
@@ -73,7 +74,7 @@ KidsQuest: Kids Chore Chart
 A chore chart kids love: tasks, daily riddles, coins and rewards you choose
 ```
 
-**Full description** (1833/4000)
+**Full description** (1895/4000)
 
 ```
 KidsQuest is a chore chart and reward system for kids that plays like a game. Kids do chores and homework, earn coins and trade them for rewards you choose. You approve with one tap. No arguments, no sticker chart on the fridge.
@@ -87,7 +88,8 @@ KidsQuest is a chore chart and reward system for kids that plays like a game. Ki
 • Two riddles a day, math and language, that adapt to your child's grade and level
 • The secret word: guess a Hebrew word in a few tries
 • A short three-question lesson, plus 67 learning packs by grade (1–6)
-• Piko, a little star who grows with them, a sticker album, badges, streaks and a daily gift
+• Piko, a 3D friend who grows with them: 8 characters to choose from, 3 mini games, outfits and places
+• A sticker album, badges, streaks and a daily gift
 • 5 worlds to choose from: Ocean, Volcano, Jungle, Space and Candy, each with its own music and look
 
 👨‍👩‍👧 Built for parents
