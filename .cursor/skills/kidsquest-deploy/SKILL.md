@@ -126,10 +126,10 @@ Phone screenshots for a listing language (2–8 PNGs, 1080×1920). The current s
 
 ```bash
 python3 .cursor/skills/kidsquest-deploy/scripts/publish-screenshots.py \
-  --key /Users/koby/Downloads/synaboard-482321-ef559c81f342.json --lang iw-IL docs/store/screenshots/2.6/0*.png
+  --key /Users/koby/Downloads/synaboard-482321-ef559c81f342.json --lang iw-IL docs/store/screenshots/2.8/0*.png
 ```
 
-The 2.6 set was captured from a made-up demo family on a local DB copy (never real kids' data), framed with a Hebrew headline, and lives in `docs/store/screenshots/2.6/`.
+The 2.6 set was captured from a made-up demo family on a local DB copy (never real kids' data), framed with a Hebrew headline, and lives in `docs/store/screenshots/2.6/`; the 2.8 set in `screenshots/2.8/` keeps five of them and adds the 3D pet home, characters and games.
 
 ## Web production build
 

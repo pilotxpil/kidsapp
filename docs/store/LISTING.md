@@ -1,7 +1,7 @@
 # KidsQuest — Google Play store listing
 
 Copy-paste ready. Hebrew is the default listing language (iw-IL in the Play API); English is the `en-US` translation.
-Graphics are in this folder: `screenshots/2.6/*.png` (1080×1920, the live set) and `feature-graphic.png` (1024×500).
+Graphics are in this folder: `screenshots/2.8/*.png` (1080×1920, the live set) and `feature-graphic.png` (1024×500).
 
 The 2.7 texts below lead with the words Israeli parents search for ("טבלת משימות", "טבלת התנהגות", "חיזוק חיובי")
 and describe the 2.5–2.6 play layer (riddles, secret word, daily lesson, Piko, album). Counts: 67 learning packs,
