@@ -27,6 +27,8 @@ export interface StickerSetDef {
   bonus: number;
   /** Seasonal set: drops only while that riddle event runs (see RIDDLE_EVENTS). */
   event?: string;
+  /** Which album the set belongs to (1 = the first five sets). Albums open one after the other. */
+  volume: number;
   stickers: StickerDef[];
 }
 
@@ -36,13 +38,14 @@ const set = (
   emoji: string,
   color: string,
   stickers: Array<[string, string, StickerRarity]>,
-  extra: { bonus?: number; event?: string } = {}
+  extra: { bonus?: number; event?: string; volume?: number } = {}
 ): StickerSetDef => ({
   id,
   title,
   emoji,
   color,
   bonus: extra.bonus ?? 50,
+  volume: extra.volume ?? 1,
   ...(extra.event ? { event: extra.event } : {}),
   stickers: stickers.map(([emoji, name, rarity], i) => ({ id: `${id}-${i + 1}`, emoji, name, rarity })),
 });
@@ -115,7 +118,291 @@ export const STICKER_SETS: StickerSetDef[] = [
     ],
     { bonus: 80, event: 'hanukkah' }
   ),
+  // ---- album 2
+  set(
+    'farm',
+    'החווה',
+    '🐮',
+    '#7BC74D',
+    [
+      ['🐮', 'פרה', 'common'],
+      ['🐔', 'תרנגולת', 'common'],
+      ['🐑', 'כבשה', 'common'],
+      ['🐷', 'חזרזיר', 'common'],
+      ['🐴', 'סוס', 'common'],
+      ['🦆', 'ברווז', 'rare'],
+      ['🚜', 'טרקטור', 'rare'],
+      ['🦚', 'טווס', 'epic'],
+    ],
+    { volume: 2 }
+  ),
+  set(
+    'wheels',
+    'על גלגלים',
+    '🏎️',
+    '#FF5A5A',
+    [
+      ['🚗', 'מכונית', 'common'],
+      ['🚌', 'אוטובוס', 'common'],
+      ['🚲', 'אופניים', 'common'],
+      ['🛴', 'קורקינט', 'common'],
+      ['🚕', 'מונית', 'common'],
+      ['🚒', 'כבאית', 'rare'],
+      ['🚓', 'ניידת משטרה', 'rare'],
+      ['🏎️', 'מכונית מרוץ', 'epic'],
+    ],
+    { volume: 2 }
+  ),
+  set(
+    'music',
+    'הלהקה',
+    '🎸',
+    '#A45CFF',
+    [
+      ['🥁', 'תוף', 'common'],
+      ['🎹', 'פסנתר', 'common'],
+      ['🎺', 'חצוצרה', 'common'],
+      ['🎤', 'מיקרופון', 'common'],
+      ['🎧', 'אוזניות', 'common'],
+      ['🎻', 'כינור', 'rare'],
+      ['🎷', 'סקסופון', 'rare'],
+      ['🎸', 'גיטרה חשמלית', 'epic'],
+    ],
+    { volume: 2 }
+  ),
+  set(
+    'garden',
+    'הגינה הסודית',
+    '🌻',
+    '#F5A623',
+    [
+      ['🐝', 'דבורה', 'common'],
+      ['🐞', 'חיפושית', 'common'],
+      ['🐌', 'חילזון', 'common'],
+      ['🐛', 'זחל', 'common'],
+      ['🌻', 'חמנייה', 'common'],
+      ['🦋', 'פרפר', 'rare'],
+      ['🦔', 'קיפוד', 'rare'],
+      ['🌈', 'קשת בענן', 'epic'],
+    ],
+    { volume: 2 }
+  ),
+  set(
+    'kitchen',
+    'המסעדה',
+    '🍕',
+    '#E8743B',
+    [
+      ['🍕', 'פיצה', 'common'],
+      ['🍔', 'המבורגר', 'common'],
+      ['🍟', 'צ׳יפס', 'common'],
+      ['🌮', 'טאקו', 'common'],
+      ['🥨', 'בייגלה', 'common'],
+      ['🍣', 'סושי', 'rare'],
+      ['🥞', 'פנקייק', 'rare'],
+      ['👨‍🍳', 'שף ראשי', 'epic'],
+    ],
+    { volume: 2 }
+  ),
+  // ---- album 3
+  set(
+    'polar',
+    'ארץ הקרח',
+    '🐧',
+    '#5BB8E8',
+    [
+      ['🐧', 'פינגווין', 'common'],
+      ['⛄', 'איש שלג', 'common'],
+      ['❄️', 'פתית שלג', 'common'],
+      ['🧣', 'צעיף', 'common'],
+      ['🛷', 'מזחלת', 'common'],
+      ['🐻', 'דוב', 'rare'],
+      ['⛷️', 'גולש שלג', 'rare'],
+      ['🏔️', 'הר מושלג', 'epic'],
+    ],
+    { volume: 3 }
+  ),
+  set(
+    'castle',
+    'הממלכה',
+    '🏰',
+    '#C2578F',
+    [
+      ['🗝️', 'מפתח עתיק', 'common'],
+      ['📜', 'מגילה', 'common'],
+      ['🛡️', 'מגן', 'common'],
+      ['🏹', 'חץ וקשת', 'common'],
+      ['🐎', 'סוס מלכותי', 'common'],
+      ['👸', 'נסיכה', 'rare'],
+      ['🤴', 'נסיך', 'rare'],
+      ['🏰', 'ארמון', 'epic'],
+    ],
+    { volume: 3 }
+  ),
+  set(
+    'magic',
+    'עולם הקסם',
+    '🔮',
+    '#6A4BD8',
+    [
+      ['🎩', 'כובע קוסם', 'common'],
+      ['🃏', 'קלף קסמים', 'common'],
+      ['🧪', 'שיקוי', 'common'],
+      ['🦉', 'ינשוף חכם', 'common'],
+      ['🔮', 'כדור בדולח', 'common'],
+      ['🧚', 'פיה', 'rare'],
+      ['🧙', 'קוסם', 'rare'],
+      ['🐉', 'דרקון', 'epic'],
+    ],
+    { volume: 3 }
+  ),
+  set(
+    'desert',
+    'המדבר',
+    '🐪',
+    '#D9A441',
+    [
+      ['🐪', 'גמל', 'common'],
+      ['🌵', 'קקטוס', 'common'],
+      ['🦎', 'לטאה', 'common'],
+      ['🌞', 'שמש', 'common'],
+      ['⛺', 'אוהל', 'common'],
+      ['🦂', 'עקרב', 'rare'],
+      ['🦅', 'נשר', 'rare'],
+      ['🏜️', 'נווה מדבר', 'epic'],
+    ],
+    { volume: 3 }
+  ),
+  set(
+    'funfair',
+    'הלונה פארק',
+    '🎡',
+    '#FF5FA2',
+    [
+      ['🎈', 'בלון', 'common'],
+      ['🍿', 'פופקורן', 'common'],
+      ['🎠', 'קרוסלה', 'common'],
+      ['🎯', 'קליעה למטרה', 'common'],
+      ['🎪', 'קרקס', 'common'],
+      ['🎡', 'גלגל ענק', 'rare'],
+      ['🤹', 'להטוטן', 'rare'],
+      ['🎢', 'רכבת הרים', 'epic'],
+    ],
+    { volume: 3 }
+  ),
+  // ---- album 4
+  set(
+    'lab',
+    'המעבדה',
+    '🔬',
+    '#1FA98C',
+    [
+      ['🔬', 'מיקרוסקופ', 'common'],
+      ['🧲', 'מגנט', 'common'],
+      ['🔋', 'סוללה', 'common'],
+      ['💡', 'נורה', 'common'],
+      ['🧬', 'דנ״א', 'common'],
+      ['🔭', 'טלסקופ', 'rare'],
+      ['🧠', 'מוח', 'rare'],
+      ['🤖', 'רובוט', 'epic'],
+    ],
+    { volume: 4 }
+  ),
+  set(
+    'heroes',
+    'גיבורים אמיתיים',
+    '🚑',
+    '#3F7BE0',
+    [
+      ['👩‍🏫', 'מורה', 'common'],
+      ['👷', 'בנאי', 'common'],
+      ['👩‍🌾', 'חקלאית', 'common'],
+      ['👨‍⚕️', 'רופא', 'common'],
+      ['👮', 'שוטר', 'common'],
+      ['👨‍🚒', 'כבאי', 'rare'],
+      ['👩‍✈️', 'טייסת', 'rare'],
+      ['👩‍🚀', 'אסטרונאוטית', 'epic'],
+    ],
+    { volume: 4 }
+  ),
+  set(
+    'sky',
+    'בשמיים',
+    '✈️',
+    '#4DA3FF',
+    [
+      ['☁️', 'ענן', 'common'],
+      ['🪁', 'עפיפון', 'common'],
+      ['🐦', 'ציפור', 'common'],
+      ['✈️', 'מטוס', 'common'],
+      ['🚁', 'מסוק', 'common'],
+      ['🪂', 'מצנח', 'rare'],
+      ['⚡', 'ברק', 'rare'],
+      ['🛸', 'צלחת מעופפת', 'epic'],
+    ],
+    { volume: 4 }
+  ),
+  set(
+    'art',
+    'הסטודיו',
+    '🎨',
+    '#FF7E67',
+    [
+      ['🖍️', 'צבע פנדה', 'common'],
+      ['✂️', 'מספריים', 'common'],
+      ['🧵', 'חוט ומחט', 'common'],
+      ['🧶', 'כדור צמר', 'common'],
+      ['📷', 'מצלמה', 'common'],
+      ['🎭', 'תיאטרון', 'rare'],
+      ['🎬', 'קולנוע', 'rare'],
+      ['🎨', 'יצירת מופת', 'epic'],
+    ],
+    { volume: 4 }
+  ),
+  set(
+    'treasure',
+    'אי המטמון',
+    '🏝️',
+    '#1E9FB3',
+    [
+      ['🧭', 'מצפן', 'common'],
+      ['🗺️', 'מפת אוצר', 'common'],
+      ['⚓', 'עוגן', 'common'],
+      ['🥥', 'קוקוס', 'common'],
+      ['🌴', 'דקל', 'common'],
+      ['⛵', 'מפרשית', 'rare'],
+      ['💰', 'שק מטבעות', 'rare'],
+      ['💎', 'יהלום', 'epic'],
+    ],
+    { volume: 4 }
+  ),
 ];
+
+/** The albums, in order. The next one opens once enough of the current one was found. */
+export const STICKER_VOLUMES: Array<{ volume: number; title: string }> = [
+  { volume: 1, title: 'האלבום הראשון' },
+  { volume: 2, title: 'האלבום השני' },
+  { volume: 3, title: 'האלבום השלישי' },
+  { volume: 4, title: 'האלבום הרביעי' },
+];
+
+/** Different stickers of an album (out of 40) that open the next one. */
+export const STICKER_VOLUME_UNLOCK = 32;
+
+/** Highest album open to a kid. Derived from what they own, so nothing is stored. */
+export function openStickerVolume(has: (stickerId: string) => boolean): number {
+  let open = 1;
+  while (open < STICKER_VOLUMES.length) {
+    const own = STICKER_SETS.filter((s) => !s.event && s.volume === open).reduce((n, s) => n + s.stickers.filter((st) => has(st.id)).length, 0);
+    if (own < STICKER_VOLUME_UNLOCK) break;
+    open += 1;
+  }
+  return open;
+}
+
+/** This many of the same sticker turn it gold, which pays sparkles (never coins). */
+export const STICKER_GOLD_COUNT = 5;
+export const STICKER_GOLD_SPARKLES = 15;
 
 export const STICKER_BY_ID: Record<string, StickerDef & { setId: string }> = Object.fromEntries(
   STICKER_SETS.flatMap((s) => s.stickers.map((st) => [st.id, { ...st, setId: s.id }]))
@@ -141,6 +428,10 @@ export interface StickerDrop {
   duplicateCoins?: number;
   /** The drop finished a set: its bonus was paid. */
   setCompleted?: { setId: string; title: string; bonus: number };
+  /** This copy turned the sticker gold: sparkles paid. */
+  goldSparkles?: number;
+  /** This sticker opened the next album. */
+  openedVolume?: number;
 }
 
 export interface AlbumSticker extends StickerDef {
@@ -154,6 +445,7 @@ export interface AlbumSet {
   color: string;
   bonus: number;
   event?: string;
+  volume?: number;
   owned: number;
   total: number;
   complete: boolean;
@@ -164,6 +456,10 @@ export interface KidStickerAlbum {
   sets: AlbumSet[];
   owned: number;
   total: number;
+  /** Stickers that turned gold. */
+  gold?: number;
+  /** The next album and how many more stickers of the current one open it. */
+  next?: { volume: number; left: number };
 }
 
 // ---------------------------------------------------------------- Piko the pet

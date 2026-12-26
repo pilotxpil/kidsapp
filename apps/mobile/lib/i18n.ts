@@ -817,6 +817,13 @@ export const c = {
     albumMissing: 'עוד לא נמצאה',
     albumHow: 'כל ניצחון יומי = מדבקה',
     albumEvent: 'מיוחד לחנוכה',
+    albumNext: 'עוד {n} מדבקות חדשות והאלבום הבא נפתח!',
+    albumGold: '{n} מדבקות זהב',
+    albumGoldHow: 'אוספים 5 מאותה מדבקה והיא הופכת לזהב, עם {n} נצנצים לפיקו',
+    albumGoldLeft: 'עוד {n} כאלה והיא תהפוך לזהב',
+    albumGoldDone: 'מדבקת זהב!',
+    revealGold: 'המדבקה הפכה לזהב! +{n} נצנצים',
+    revealVolume: 'נפתח אלבום חדש: {title}!',
     // sticker reveal
     revealNew: 'חדשה!',
     revealDup: 'כבר יש לכם · +{n} מטבעות',

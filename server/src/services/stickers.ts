@@ -1,11 +1,18 @@
 /**
  * Sticker album: every daily success drops a random sticker. Duplicates pay a few coins, and the
  * first time a set is complete its bonus is paid. Seasonal sets only drop while their event runs.
+ * The regular sets are grouped into albums that open one after the other, and the fifth copy of a
+ * sticker turns it gold, so duplicates still lead somewhere once an album is full.
  */
 import {
   STICKER_DUPLICATE_COINS,
+  STICKER_GOLD_COUNT,
+  STICKER_GOLD_SPARKLES,
   STICKER_SETS,
+  STICKER_VOLUMES,
+  STICKER_VOLUME_UNLOCK,
   activeRiddleEvent,
+  openStickerVolume,
   type KidStickerAlbum,
   type StickerDef,
   type StickerDrop,
@@ -14,9 +21,10 @@ import {
   type StickerSource,
 } from '@kidsapp/shared';
 import type { IUser } from '../models/User';
-import { KidAlbum, type IKidAlbum } from '../models/KidPlay';
+import { KidAlbum, KidPet, type IKidAlbum } from '../models/KidPlay';
 import { todayString } from '../utils/format';
 import { awardPoints } from './gamification';
+import { petFor } from './pet';
 
 const ODDS: Record<StickerSource, Record<StickerRarity, number>> = {
   riddle: { common: 0.72, rare: 0.24, epic: 0.04 },
@@ -56,7 +64,8 @@ async function albumFor(kid: IUser): Promise<IKidAlbum> {
 function draw(source: StickerSource, date: string, owned: Map<string, number>): { sticker: StickerDef; set: StickerSetDef } {
   const event = activeRiddleEvent(date);
   const seasonal = event ? STICKER_SETS.filter((s) => s.event === event.id) : [];
-  const regular = STICKER_SETS.filter((s) => !s.event);
+  const open = openStickerVolume((id) => (owned.get(id) ?? 0) > 0);
+  const regular = STICKER_SETS.filter((s) => !s.event && s.volume <= open);
   const sets = seasonal.length && Math.random() < EVENT_SHARE ? seasonal : regular;
   const rarity = rollRarity(source);
   const candidates = sets.flatMap((set) => set.stickers.filter((st) => st.rarity === rarity).map((sticker) => ({ sticker, set })));
@@ -88,11 +97,21 @@ export async function dropSticker(kid: IUser, source: StickerSource): Promise<St
     count,
   };
 
+  if (count === STICKER_GOLD_COUNT) {
+    const pet = await petFor(kid);
+    await KidPet.updateOne({ _id: pet._id }, { $inc: { sparkles: STICKER_GOLD_SPARKLES } });
+    drop.goldSparkles = STICKER_GOLD_SPARKLES;
+  }
+
   if (count > 1) {
     drop.duplicateCoins = STICKER_DUPLICATE_COINS;
     await awardPoints(kid, STICKER_DUPLICATE_COINS, 'bonus', 'מדבקה כפולה');
     return drop;
   }
+
+  const before = openStickerVolume((id) => (album.stickers.get(id) ?? 0) > 0);
+  const after = openStickerVolume((id) => (updated?.stickers.get(id) ?? 0) > 0);
+  if (after > before) drop.openedVolume = after;
 
   const complete = set.stickers.every((st) => (updated?.stickers.get(st.id) ?? 0) > 0);
   if (complete) {
@@ -113,7 +132,9 @@ export async function getStickerAlbum(kid: IUser): Promise<KidStickerAlbum> {
   const album = await KidAlbum.findOne({ kidId: kid._id });
   const owned = album?.stickers ?? new Map<string, number>();
   const event = activeRiddleEvent(todayString());
+  const open = openStickerVolume((id) => (owned.get(id) ?? 0) > 0);
   const sets = STICKER_SETS
+    .filter((s) => s.event || s.volume <= open)
     // A seasonal set shows while its event runs, and afterwards only to kids who own part of it.
     .filter((s) => !s.event || s.event === event?.id || s.stickers.some((st) => owned.get(st.id)))
     .map((s) => {
@@ -125,17 +146,20 @@ export async function getStickerAlbum(kid: IUser): Promise<KidStickerAlbum> {
         emoji: s.emoji,
         color: s.color,
         bonus: s.bonus,
-        ...(s.event ? { event: s.event } : {}),
+        ...(s.event ? { event: s.event } : { volume: s.volume }),
         owned: have,
         total: stickers.length,
         complete: have === stickers.length,
         stickers,
       };
     });
+  const inOpen = sets.reduce((n, s) => n + ('volume' in s && s.volume === open ? s.owned : 0), 0);
   return {
     sets,
     owned: sets.reduce((n, s) => n + s.owned, 0),
     total: sets.reduce((n, s) => n + s.total, 0),
+    gold: sets.reduce((n, s) => n + s.stickers.filter((st) => st.count >= STICKER_GOLD_COUNT).length, 0),
+    ...(open < STICKER_VOLUMES.length ? { next: { volume: open + 1, left: Math.max(1, STICKER_VOLUME_UNLOCK - inOpen) } } : {}),
   };
 }
 

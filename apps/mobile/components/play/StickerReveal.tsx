@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { STICKER_RARITY_LABELS, STICKER_SETS, type StickerDrop } from '@kidsapp/shared';
+import { STICKER_RARITY_LABELS, STICKER_GOLD_COUNT, STICKER_SETS, STICKER_VOLUMES, type StickerDrop } from '@kidsapp/shared';
 import { GOLD, INK, WHITE } from '../../constants/themes';
 import { c } from '../../lib/i18n';
 import { haptic } from '../../lib/haptics';
@@ -84,7 +84,7 @@ export function StickerReveal({
       haptic.press();
       playSfx('star2', { volume: 0.7 });
     }
-    if (drop.setCompleted) banner.value = withDelay(900, withSpring(1, { damping: 11 }));
+    if (drop.setCompleted || drop.goldSparkles || drop.openedVolume) banner.value = withDelay(900, withSpring(1, { damping: 11 }));
   };
 
   const cardStyle = useAnimatedStyle(() => ({
@@ -106,10 +106,17 @@ export function StickerReveal({
 
   if (!drop) return null;
 
+  const opened = STICKER_VOLUMES.find((v) => v.volume === drop.openedVolume);
+  const banners = [
+    ...(drop.setCompleted ? [c.play.revealSet.replace('{title}', drop.setCompleted.title).replace('{n}', String(drop.setCompleted.bonus))] : []),
+    ...(drop.goldSparkles ? [c.play.revealGold.replace('{n}', String(drop.goldSparkles))] : []),
+    ...(opened ? [c.play.revealVolume.replace('{title}', opened.title)] : []),
+  ];
+
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.backdrop}>
-        <Confetti active={flipped && (drop.rarity === 'epic' || !!drop.setCompleted)} count={60} />
+        <Confetti active={flipped && (drop.rarity === 'epic' || !!drop.setCompleted || !!drop.goldSparkles || !!drop.openedVolume)} count={60} />
         <Txt v="h1" color={WHITE} align="center" style={{ marginBottom: 30 }}>
           {flipped ? (drop.isNew ? c.play.revealGot : drop.name) : c.play.revealTap}
         </Txt>
@@ -146,7 +153,7 @@ export function StickerReveal({
                   </Txt>
                 </View>
               ) : null}
-              <StickerDisc emoji={drop.emoji} rarity={drop.rarity} size={132} />
+              <StickerDisc emoji={drop.emoji} rarity={drop.rarity} size={132} gold={drop.count >= STICKER_GOLD_COUNT} />
               <Txt v="h2" align="center" style={{ marginTop: 14 }}>
                 {drop.name}
               </Txt>
@@ -159,18 +166,20 @@ export function StickerReveal({
           </Animated.View>
         </Pressable>
 
-        <View style={{ minHeight: 64, marginTop: 18, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ minHeight: 64, marginTop: 18, marginBottom: 12, gap: 8, alignItems: 'center', justifyContent: 'center' }}>
           {flipped && !drop.isNew && drop.duplicateCoins ? (
             <Row gap={6} style={styles.dup}>
               <Coin size={20} />
               <Txt v="strong">{c.play.revealDup.replace('{n}', String(drop.duplicateCoins))}</Txt>
             </Row>
           ) : null}
-          {drop.setCompleted ? (
+          {banners.length ? (
             <Animated.View style={[styles.setBanner, bannerStyle]}>
-              <Txt v="title" color={INK} align="center">
-                {c.play.revealSet.replace('{title}', drop.setCompleted.title).replace('{n}', String(drop.setCompleted.bonus))}
-              </Txt>
+              {banners.map((text) => (
+                <Txt key={text} v="title" color={INK} align="center">
+                  {text}
+                </Txt>
+              ))}
             </Animated.View>
           ) : null}
         </View>

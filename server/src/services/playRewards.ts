@@ -12,15 +12,14 @@ export interface WinExtras {
 
 export async function winExtras(kid: IUser, source: StickerSource & PetXpSource): Promise<WinExtras> {
   // A failure here must never cost the kid the win they already got.
-  const [sticker, petGrewTo] = await Promise.all([
-    dropSticker(kid, source).catch((err) => {
-      console.error('[play] sticker drop failed', err);
-      return undefined;
-    }),
-    petCheer(kid, source).catch((err) => {
-      console.error('[play] pet cheer failed', err);
-      return undefined;
-    }),
-  ]);
+  // One after the other: a gold sticker adds sparkles to the same pet document petCheer saves.
+  const sticker = await dropSticker(kid, source).catch((err) => {
+    console.error('[play] sticker drop failed', err);
+    return undefined;
+  });
+  const petGrewTo = await petCheer(kid, source).catch((err) => {
+    console.error('[play] pet cheer failed', err);
+    return undefined;
+  });
   return { ...(sticker ? { sticker } : {}), ...(petGrewTo != null ? { petGrewTo } : {}) };
 }

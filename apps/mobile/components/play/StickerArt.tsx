@@ -3,7 +3,7 @@ import { View, type ViewStyle } from 'react-native';
 import Svg, { Path, Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import type { StickerRarity } from '@kidsapp/shared';
-import { INK, WHITE } from '../../constants/themes';
+import { GOLD, INK, WHITE } from '../../constants/themes';
 import { Txt } from '../ui';
 
 /** Rarity look shared by the reveal, the album and the drop toasts. */
@@ -50,12 +50,15 @@ export function StickerDisc({
   rarity,
   size = 64,
   owned = true,
+  gold = false,
   style,
 }: {
   emoji: string;
   rarity: StickerRarity;
   size?: number;
   owned?: boolean;
+  /** Five copies collected: a gold disc with a star. */
+  gold?: boolean;
   style?: ViewStyle;
 }) {
   const look = RARITY_LOOK[rarity];
@@ -66,7 +69,7 @@ export function StickerDisc({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: owned ? look.bg : '#EFEDF7',
+          backgroundColor: !owned ? '#EFEDF7' : gold ? GOLD : look.bg,
           borderWidth: Math.max(2, size * 0.045),
           borderColor: owned ? INK : '#CFC9E6',
           alignItems: 'center',
@@ -76,7 +79,7 @@ export function StickerDisc({
         style,
       ]}
     >
-      {owned && rarity !== 'common' ? (
+      {owned && (gold || rarity !== 'common') ? (
         <View
           style={{
             position: 'absolute',
@@ -86,13 +89,18 @@ export function StickerDisc({
             bottom: size * 0.05,
             borderRadius: size,
             borderWidth: Math.max(2, size * 0.05),
-            borderColor: look.ring,
+            borderColor: gold ? '#FFF1B8' : look.ring,
           }}
         />
       ) : null}
       <Txt size={size * 0.5} align="center" style={{ lineHeight: size * 0.62, opacity: owned ? 1 : 0.18 }}>
         {owned ? emoji : '?'}
       </Txt>
+      {owned && gold ? (
+        <Txt size={size * 0.24} style={{ position: 'absolute', bottom: -size * 0.06, lineHeight: size * 0.3 }}>
+          ⭐
+        </Txt>
+      ) : null}
     </View>
   );
 }
