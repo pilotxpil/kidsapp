@@ -18,11 +18,13 @@ import { LearningAssignment } from '../models/LearningAssignment';
 import { LearningPackSettings } from '../models/LearningPackSettings';
 import { LearningProgress } from '../models/LearningProgress';
 import { KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest } from '../models/KidPlay';
+import { BossWeek, Duel, FamilyRiddle, StickerTrade } from '../models/FamilyPlay';
 
 /** Play-layer (2.5) state: album, pet, word games, daily lessons, first-week quest. */
 function deletePlayData(filter: { kidId: Types.ObjectId } | { familyId: Types.ObjectId }) {
   return [
     KidAlbum.deleteMany(filter),
+    FamilyRiddle.deleteMany(filter),
     KidPet.deleteMany(filter),
     WordGame.deleteMany(filter),
     DailyLesson.deleteMany(filter),
@@ -47,6 +49,8 @@ export async function deleteKidData(familyId: string, kidId: string) {
     ShopDailyDeal.deleteMany({ familyId: fid, kidId: kid }),
     LearningAssignment.deleteMany({ familyId: fid, kidId: kid }),
     LearningProgress.deleteMany({ familyId: fid, kidId: kid }),
+    Duel.deleteMany({ familyId: fid, $or: [{ fromId: kid }, { toId: kid }] }),
+    StickerTrade.deleteMany({ familyId: fid, $or: [{ fromId: kid }, { toId: kid }] }),
     ...deletePlayData({ kidId: kid }),
   ]);
   await User.deleteOne({ _id: kid, familyId: fid, role: 'kid' });
@@ -69,6 +73,9 @@ export async function deleteFamilyData(familyId: string) {
     DailyRiddleClaim.deleteMany({ familyId: fid }),
     ShopDailyDeal.deleteMany({ familyId: fid }),
     FamilyChallenge.deleteMany({ familyId: fid }),
+    Duel.deleteMany({ familyId: fid }),
+    StickerTrade.deleteMany({ familyId: fid }),
+    BossWeek.deleteMany({ familyId: fid }),
     FamilyLearningPack.deleteMany({ familyId: fid }),
     FamilyHiddenLearningPack.deleteMany({ familyId: fid }),
     LearningAssignment.deleteMany({ familyId: fid }),

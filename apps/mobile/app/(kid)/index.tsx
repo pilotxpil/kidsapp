@@ -48,6 +48,7 @@ import { notifyPlayChanged, presentLevelUp, subscribePlayChanged } from '../../l
 import { PetCard } from '../../components/play/PetCard';
 import { SecretWordCard } from '../../components/play/SecretWord';
 import { ChampionCard } from '../../components/play/ChampionCard';
+import { BossCard, FamilyNotices, FamilyRiddleCard } from '../../components/play/FamilyCards';
 import { DailyLessonCard } from '../../components/play/DailyLesson';
 import { AlbumCard, EventBanner, RiddleBoardCard, TodayChallenges, WelcomeQuestCard } from '../../components/play/HomeCards';
 import { AvatarGiftModal } from '../../components/AvatarGiftModal';
@@ -233,6 +234,7 @@ export default function KidHomeScreen() {
 
   // `world` is missing only when the API is older than the app
   const pet = play.hub?.pet.world ? play.hub.pet : null;
+  const family = play.hub?.family ?? null;
   const points = profile?.points ?? user?.points ?? 0;
   const streak = profile?.streak ?? user?.streak ?? 0;
   const xp = profile?.xp ?? user?.xp ?? 0;
@@ -318,6 +320,26 @@ export default function KidHomeScreen() {
             if (result?.points != null && result.level != null && result.xp != null) applyPoints({ points: result.points, level: result.level, xp: result.xp });
           }}
         />
+      ) : null}
+
+      {userId && family ? (
+        <>
+          <FamilyNotices family={family} onDuels={() => router.push('/(kid)/piko')} onTrades={() => router.push('/(kid)/album')} />
+          {family.riddles.map((r) => (
+            <FamilyRiddleCard
+              key={r.id}
+              kidId={userId}
+              riddle={r}
+              onRiddle={(next) =>
+                setPlay((p) =>
+                  p.hub?.family ? { ...p, hub: { ...p.hub, family: { ...p.hub.family, riddles: p.hub.family.riddles.map((x) => (x.id === next.id ? next : x)) } } } : p
+                )
+              }
+              onWon={applyPoints}
+            />
+          ))}
+          {family.boss ? <BossCard boss={family.boss} onOpen={() => router.push('/(kid)/boss')} /> : null}
+        </>
       ) : null}
 
       <SectionTitle

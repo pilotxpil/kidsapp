@@ -7,6 +7,7 @@ import {
   PET_GAME_SPARKLES_PER_RUN,
   PET_MISSIONS_BONUS_SPARKLES,
   PET_MISSION_SPARKLES,
+  type DuelResult,
   petMissionText,
   type KidPet,
   type PetBoostId,
@@ -16,7 +17,8 @@ import {
   type PetRunResult,
 } from '@kidsapp/shared';
 import { GOLD, INK, MINT, WHITE } from '../../constants/themes';
-import { api } from '../../lib/api';
+import { api, type DuelReport, type DuelRun } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
 import { ROW } from '../../lib/dir';
 import { c } from '../../lib/i18n';
 import { haptic } from '../../lib/haptics';
@@ -24,6 +26,7 @@ import { PET_CHAR_IMAGE, PET_GAME_IMAGE } from '../../lib/pet-images';
 import { playSfx } from '../../lib/sfx';
 import { disposeTree } from '../../lib/pet3d/kit';
 import { createPetGame } from '../../lib/pet3d/games';
+import { RunGame, type GhostRun } from '../../lib/pet3d/games';
 import type { GameStatus, PetGame, Swipe } from '../../lib/pet3d/games/base';
 import { Confetti } from '../animations/Confetti';
 import { ProgressBar, Row, ToyButton, Txt, formatNum, toast } from '../ui';
@@ -33,6 +36,16 @@ import { SparkleChip, SparkleIcon } from './PetBits';
 
 type Phase = 'menu' | 'count' | 'play' | 'pause' | 'over';
 type Report = { pet: KidPet; board: PetFamilyBoard; result: PetRunResult; grewTo?: number };
+
+/** A race against a sibling: the same seed for both, and their ghost when answering. */
+export interface DuelSetup {
+  rival: string;
+  seed: number;
+  ghost?: GhostRun;
+  /** Their distance, when answering. */
+  target?: number;
+  submit: (run: DuelRun, trace: number[]) => Promise<DuelReport>;
+}
 
 const START: GameStatus = { score: 0, sparkles: 0, shield: false, magnet: false };
 const SWIPE_PX = 22;
@@ -47,6 +60,7 @@ export function PetGameModal({
   game,
   pet,
   board,
+  duel,
   onReport,
   onClose,
 }: {
@@ -54,9 +68,11 @@ export function PetGameModal({
   game: PetGameDef;
   pet: KidPet;
   board: PetFamilyBoard | null;
+  duel?: DuelSetup;
   onReport: (r: Report) => void;
   onClose: () => void;
 }) {
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [failed, setFailed] = useState(!canUse3D());
   const [phase, setPhase] = useState<Phase>('menu');
@@ -65,6 +81,7 @@ export function PetGameModal({
   const [shout, setShout] = useState<{ text: string; n: number } | null>(null);
   const [boosts, setBoosts] = useState<PetBoostId[]>([]);
   const [result, setResult] = useState<PetRunResult | null>(null);
+  const [duelResult, setDuelResult] = useState<DuelResult | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const run = useRef<PetGame | null>(null);
@@ -75,6 +92,7 @@ export function PetGameModal({
   const size = useRef({ w: 390, h: 760 });
   const phaseRef = useRef<Phase>('menu');
   phaseRef.current = phase;
+  const swipes = game.id === 'run' || game.id === 'gates';
   const cap = Math.min(PET_GAME_SPARKLES_PER_RUN, pet.world.gameSparklesLeft);
 
   const send = useCallback(async () => {
@@ -83,11 +101,16 @@ export function PetGameModal({
     setSaving(true);
     setSaveFailed(false);
     try {
-      const res = await api.reportPetRun(kidId, body);
+      const g = run.current;
+      const { score, sparkles, seconds } = body;
+      const res: Report & { duel?: DuelResult } = duel
+        ? await duel.submit({ score, sparkles, seconds }, g instanceof RunGame ? g.trace : [])
+        : await api.reportPetRun(kidId, body);
       report.current = null;
+      if (res.duel) setDuelResult(res.duel);
       setResult(res.result);
       onReport(res);
-      if (res.result.newRecord) {
+      if (res.duel ? res.duel.outcome === 'win' : res.result.newRecord) {
         playSfx('cheer');
         haptic.success();
       } else {
@@ -99,7 +122,7 @@ export function PetGameModal({
     } finally {
       setSaving(false);
     }
-  }, [kidId, onReport]);
+  }, [kidId, onReport, duel]);
 
   const end = useCallback(() => {
     const g = run.current;
@@ -125,6 +148,8 @@ export function PetGameModal({
           aspect: size.current.w / size.current.h,
           boosts: withBoosts,
           sparkleCap: cap,
+          grade: user?.grade,
+          ...(duel ? { seed: duel.seed, ghost: duel.ghost } : {}),
           hooks: {
             status: setStatus,
             shout: (text) => setShout((s) => ({ text, n: (s?.n ?? 0) + 1 })),
@@ -149,7 +174,7 @@ export function PetGameModal({
         setFailed(true);
       }
     },
-    [failed, game.id, pet, cap]
+    [failed, game.id, pet, cap, duel, user?.grade]
   );
 
   useEffect(() => {
@@ -223,7 +248,7 @@ export function PetGameModal({
       const dir = SWIPES[e.key];
       if (!dir) return;
       e.preventDefault();
-      if (game.id === 'run') {
+      if (swipes) {
         if (!e.repeat) run.current?.swipe(dir);
       } else if (dir === 'left' || dir === 'right') steer.current = dir === 'left' ? -1 : 1;
     };
@@ -236,7 +261,7 @@ export function PetGameModal({
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, [game.id, pause]);
+  }, [swipes, pause]);
 
   const pan = useMemo(() => {
     let x = 0;
@@ -253,7 +278,7 @@ export function PetGameModal({
       onPanResponderMove: (_e, g) => {
         const dx = g.dx - x;
         const dy = g.dy - y;
-        if (game.id !== 'run') {
+        if (!swipes) {
           run.current?.drag(dx / size.current.w);
           x = g.dx;
           return;
@@ -266,10 +291,10 @@ export function PetGameModal({
         y = g.dy;
       },
       onPanResponderRelease: () => {
-        if (game.id === 'run' && !swiped) run.current?.swipe('up');
+        if (swipes && !swiped) run.current?.swipe('up');
       },
     });
-  }, [game.id]);
+  }, [swipes]);
 
   const leave = () => {
     if (phase === 'play' || phase === 'count') pause();
@@ -355,7 +380,7 @@ export function PetGameModal({
               </Row>
             </Row>
             <Row gap={8} style={{ marginTop: 10 }} pointerEvents="none">
-              {status.hearts != null ? <Txt size={24}>{'❤️'.repeat(Math.max(0, status.hearts)) + '🖤'.repeat(Math.max(0, 2 - status.hearts))}</Txt> : null}
+              {status.hearts != null ? <Txt size={24}>{'❤️'.repeat(Math.max(0, status.hearts)) + '🖤'.repeat(Math.max(0, (status.maxHearts ?? 2) - status.hearts))}</Txt> : null}
               {status.bar != null ? (
                 <View style={{ width: 150, gap: 2 }}>
                   <ProgressBar value={status.bar} color={status.bar < 0.3 ? '#FF4D5E' : '#FF9F1C'} height={18} />
@@ -371,6 +396,22 @@ export function PetGameModal({
                 </View>
               ) : null}
             </Row>
+            {status.question && phase !== 'pause' ? (
+              <View pointerEvents="none" style={styles.question}>
+                <Txt v="display" num size={38} align="center" style={{ lineHeight: 48 }}>
+                  {`\u2066${status.question} = ?\u2069`}
+                </Txt>
+              </View>
+            ) : null}
+            {status.ghost ? (
+              <View pointerEvents="none" style={[styles.hudChip, { alignSelf: 'center', marginTop: 8, backgroundColor: status.ghost.gap > 0 ? '#FFE3E6' : '#E6FAF1' }]}>
+                <Txt v="caption" num>
+                  {(status.ghost.gap > 0 ? c.fam.ghostAhead : status.ghost.gap < 0 ? c.fam.ghostBehind : c.fam.ghostEven)
+                    .replace('{name}', status.ghost.name)
+                    .replace('{n}', String(Math.abs(status.ghost.gap)))}
+                </Txt>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -393,7 +434,7 @@ export function PetGameModal({
 
         {phase === 'menu' || phase === 'pause' || phase === 'over' ? (
           <Animated.View entering={FadeIn.duration(200)} style={[StyleSheet.absoluteFill, styles.dim]}>
-            <Confetti active={phase === 'over' && !!result?.newRecord} count={46} />
+            <Confetti active={phase === 'over' && (duel ? duelResult?.outcome === 'win' : !!result?.newRecord)} count={46} />
             <ScrollView
               contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 18, paddingTop: insets.top + 18, paddingBottom: insets.bottom + 18 }}
               showsVerticalScrollIndicator={false}
@@ -403,10 +444,14 @@ export function PetGameModal({
                   <>
                     <Image source={PET_GAME_IMAGE[game.id]} style={styles.poster} resizeMode="cover" />
                     <Txt v="display" align="center">
-                      {game.name}
+                      {duel ? c.fam.duelTitle.replace('{name}', duel.rival) : game.name}
                     </Txt>
-                    <Txt v="body" align="center" muted>
-                      {failed ? c.pet.noGl : game.how}
+                    <Txt v="body" align="center" muted num>
+                      {failed
+                        ? c.pet.noGl
+                        : duel
+                          ? (duel.ghost ? c.fam.duelAnswerHow : c.fam.duelSendHow).replace('{name}', duel.rival).replace('{n}', formatNum(duel.target ?? 0))
+                          : game.how}
                     </Txt>
                     <Row justify="center" gap={10}>
                       <SparkleChip value={pet.world.sparkles} />
@@ -414,7 +459,13 @@ export function PetGameModal({
                         🏆 {pet.world.best[game.id] ? c.pet.record.replace('{n}', formatNum(pet.world.best[game.id])) : c.pet.noRecord}
                       </Txt>
                     </Row>
-                    {boostPicker}
+                    {duel ? (
+                      <Txt v="caption" align="center" muted>
+                        {c.fam.duelNoBoosts}
+                      </Txt>
+                    ) : (
+                      boostPicker
+                    )}
                     <ToyButton title={c.pet.start} variant="gold" full disabled={failed} onPress={start} sound="star3" />
                     <ToyButton title={c.pet.exit} variant="ghost" size="sm" full onPress={onClose} />
                   </>
@@ -439,10 +490,15 @@ export function PetGameModal({
                     pet={pet}
                     board={board}
                     kidId={kidId}
+                    duel={duel}
+                    duelResult={duelResult}
                     onRetry={send}
                   >
-                    {result ? boostPicker : null}
-                    <ToyButton title={c.pet.again} variant="gold" full icon="repeat" disabled={saving} onPress={start} sound="star3" />
+                    {result && !duel ? boostPicker : null}
+                    {/* a race is run once; only a run that wasn't accepted can be repeated */}
+                    {duel && !saveFailed ? null : (
+                      <ToyButton title={duel ? c.fam.duelAgain : c.pet.again} variant="gold" full icon="repeat" disabled={saving} onPress={start} sound="star3" />
+                    )}
                     <ToyButton title={c.pet.exit} variant="ghost" size="sm" full disabled={saving} onPress={onClose} />
                   </Results>
                 )}
@@ -464,6 +520,8 @@ function Results({
   pet,
   board,
   kidId,
+  duel,
+  duelResult,
   onRetry,
   children,
 }: {
@@ -475,16 +533,27 @@ function Results({
   pet: KidPet;
   board: PetFamilyBoard | null;
   kidId: string;
+  duel?: DuelSetup;
+  duelResult: DuelResult | null;
   onRetry: () => void;
   children: React.ReactNode;
 }) {
   const [title] = useState(() => c.pet.over[Math.floor(Math.random() * c.pet.over.length)]!);
   const rows = board?.[game.id] ?? [];
   const record = !!result?.newRecord;
+  const outcome = duelResult?.outcome;
+  const duelTitle =
+    outcome && duel
+      ? { sent: c.fam.duelSent, win: `🏆 ${c.fam.duelWin}`, lose: c.fam.duelLose, draw: c.fam.duelDraw }[outcome].replace('{name}', duel.rival)
+      : null;
   return (
     <>
       <Image source={PET_CHAR_IMAGE[pet.world.char]} style={{ width: 92, height: 92, alignSelf: 'center', marginTop: -4 }} resizeMode="contain" />
-      {record ? (
+      {duelTitle ? (
+        <Txt v="h1" align="center">
+          {duelTitle}
+        </Txt>
+      ) : record ? (
         <View style={styles.record}>
           <Txt v="title" align="center">
             🏆 {c.pet.newRecord}
@@ -501,9 +570,27 @@ function Results({
         </Txt>
         <Txt v="h2">{game.unit}</Txt>
       </Row>
+      {outcome === 'sent' ? (
+        <Txt v="body" align="center" muted>
+          {c.fam.duelSentSub}
+        </Txt>
+      ) : null}
+      {duel?.target != null && duelResult ? (
+        <Txt v="title" align="center" num>
+          {duel.rival}: {formatNum(duel.target)} {game.unit}
+        </Txt>
+      ) : null}
+      {duelResult?.sparkles ? (
+        <View style={[styles.gain, { alignSelf: 'center', backgroundColor: '#FFF4CC' }]}>
+          <Txt v="title" num>
+            ⚔️ {c.fam.duelPrize} +{duelResult.sparkles}
+          </Txt>
+          <SparkleIcon size={20} />
+        </View>
+      ) : null}
       {result ? (
         <>
-          {record ? null : (
+          {record && !duel ? null : (
             <Txt v="caption" align="center" muted num>
               {c.pet.best.replace('{n}', formatNum(result.best))}
             </Txt>
@@ -542,7 +629,7 @@ function Results({
               🎉 {c.pet.missionsAll.replace('{n}', String(PET_MISSIONS_BONUS_SPARKLES))}
             </Txt>
           ) : null}
-          {rows.length > 1 ? <FamilyBoardList rows={rows.slice(0, 4)} meId={kidId} unit={game.unit} /> : null}
+          {rows.length > 1 && !duel ? <FamilyBoardList rows={rows.slice(0, 4)} meId={kidId} unit={game.unit} /> : null}
         </>
       ) : saveFailed ? (
         <ToyButton title={c.pet.retry} variant="primary" size="sm" icon="refresh" loading={saving} onPress={onRetry} style={{ alignSelf: 'center' }} />
@@ -557,6 +644,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', paddingBottom: 160 },
   big: { color: WHITE, lineHeight: 130, textShadowColor: INK, textShadowRadius: 1, textShadowOffset: { width: 0, height: 5 } },
   shout: { backgroundColor: WHITE, borderWidth: 3, borderColor: INK, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 8, transform: [{ rotate: '-3deg' }], boxShadow: `0px 4px 0px ${INK}` } as ViewStyle,
+  question: { alignSelf: 'center', marginTop: 12, backgroundColor: WHITE, borderWidth: 3, borderColor: INK, borderRadius: 22, paddingHorizontal: 24, paddingVertical: 4, boxShadow: `0px 4px 0px ${INK}` } as ViewStyle,
   score: { backgroundColor: WHITE, borderWidth: 2.5, borderColor: INK, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 2, boxShadow: `0px 3px 0px ${INK}` } as ViewStyle,
   hudChip: { flexDirection: ROW, alignItems: 'center', gap: 5, backgroundColor: WHITE, borderWidth: 2.5, borderColor: INK, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   card: { width: '100%', maxWidth: 400, backgroundColor: WHITE, borderRadius: 28, borderWidth: 3, borderColor: INK, padding: 18, gap: 12, boxShadow: `0px 6px 0px ${INK}` } as ViewStyle,

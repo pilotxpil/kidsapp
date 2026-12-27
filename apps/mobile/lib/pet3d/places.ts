@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { PetPlaceId } from '@kidsapp/shared';
+import { DEFAULT_ROOM, type PetPlaceId, type PetRoom } from '@kidsapp/shared';
 import type { Scenery } from '../../constants/themes';
+import { roomIsland } from './furniture';
 import type { Kit } from './kit';
 
 /** The floating islands Piko lives on. The top of every island is y = 0. */
@@ -311,8 +312,10 @@ function discoIsland(kit: Kit, movers: THREE.Object3D[]) {
   return g;
 }
 
-export function buildPlace(kit: Kit, place: PetPlaceId, scenery: Scenery, movers: THREE.Object3D[]): THREE.Group {
+export function buildPlace(kit: Kit, place: PetPlaceId, scenery: Scenery, movers: THREE.Object3D[], room?: PetRoom): THREE.Group {
   switch (place) {
+    case 'room':
+      return roomIsland(kit, room ?? DEFAULT_ROOM, movers);
     case 'snow':
       return snowIsland(kit, movers);
     case 'soccer':
@@ -328,6 +331,7 @@ export function buildPlace(kit: Kit, place: PetPlaceId, scenery: Scenery, movers
 
 /** Sky behind the pet for places that are not the kid's own world (top → bottom). */
 export const PLACE_SKY: Partial<Record<PetPlaceId, readonly [string, string]>> = {
+  room: ['#6A5BD8', '#C9B8FF'],
   snow: ['#4E8FE0', '#BFE6FF'],
   soccer: ['#2E9BE8', '#A9E8FF'],
   castle: ['#7A6BE8', '#FFC3E0'],
@@ -372,6 +376,15 @@ export function animatePlace(movers: THREE.Object3D[], t: number) {
     } else if (u.kind === 'tile') {
       const k = Math.floor(t * u.speed + (u.phase ?? 0)) % DISCO.length;
       ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(DISCO[k]!);
+    } else if (u.kind === 'fish') {
+      const a = t * u.speed + (u.phase ?? 0);
+      m.position.x = Math.sin(a) * 0.26;
+      m.position.y = (u.base ?? 0) + Math.sin(a * 2.3) * 0.02;
+      m.rotation.y = Math.cos(a) >= 0 ? 0 : Math.PI;
+    } else if (u.kind === 'hand') {
+      m.rotation.z = -(t * u.speed + (u.phase ?? 0));
+    } else if (u.kind === 'pulse') {
+      m.scale.setScalar(1 + Math.sin(t * u.speed) * 0.05);
     } else if (u.kind === 'beam') {
       m.rotation.z = (u.x0 ?? 0) + Math.sin(t * u.speed + (u.phase ?? 0)) * 0.4;
     }

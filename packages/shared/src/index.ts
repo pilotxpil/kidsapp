@@ -4,6 +4,9 @@ export * from './dailyRiddles';
 export * from './plans';
 export * from './play';
 export * from './petWorld';
+export * from './petRoom';
+export * from './mathGates';
+export * from './family';
 import type { ParentDailyWordKid } from './dailyWords';
 import type { ParentChampionRiddleKid, ParentDailyRiddleKid } from './dailyRiddles';
 
@@ -645,7 +648,16 @@ export type PushNotificationType =
   /** A message sent by the operator from the admin console (one family or a broadcast). */
   | 'admin_message'
   /** Bring-a-family: a family that used the share link started playing, both got premium days. */
-  | 'referral_reward';
+  | 'referral_reward'
+  /** Between siblings (2.9): a race to answer, its result, a sticker swap offer and its answer. */
+  | 'duel_challenge'
+  | 'duel_result'
+  | 'trade_offer'
+  | 'trade_done'
+  /** The family beat this week's boss. */
+  | 'boss_beaten'
+  /** A parent wrote a riddle for the kid. */
+  | 'family_riddle';
 
 export type PushPlatform = 'ios' | 'android' | 'web' | 'unknown';
 

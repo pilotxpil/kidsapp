@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PetBoostId } from '@kidsapp/shared';
 import type { SfxName } from '../../sfx';
 import { PetAnimator } from '../anim';
+import type { GhostRun } from './ghost';
 import { buildPet, type CharLook, type Rig } from '../characters';
 import { buildSparkle } from '../food';
 import { addLights, makeKit, type Kit } from '../kit';
@@ -9,8 +10,13 @@ import { addLights, makeKit, type Kit } from '../kit';
 export type GameStatus = {
   score: number;
   sparkles: number;
-  /** Lives left (run). */
+  /** Lives left (run, gates). */
   hearts?: number;
+  maxHearts?: number;
+  /** Gates: the exercise to solve. */
+  question?: string;
+  /** Races: whose ghost it is, and how many metres it is ahead (below 0: behind). */
+  ghost?: { name: string; gap: number };
   /** 0–1 (catch: the hunger bar). */
   bar?: number;
   combo?: number;
@@ -35,6 +41,11 @@ export interface GameOptions {
   /** Sparkles this run can still pay; past it pickups only add score. */
   sparkleCap: number;
   hooks: GameHooks;
+  /** Gates: the kid's school grade. */
+  grade?: number;
+  /** A race: this seed builds the course, and the score is the distance alone. */
+  seed?: number;
+  ghost?: GhostRun;
 }
 
 export type Swipe = 'left' | 'right' | 'up' | 'down';
@@ -129,7 +140,7 @@ export abstract class PetGame {
   protected pickSparkle(at: THREE.Vector3) {
     const full = this.sparkles >= this.cap;
     this.sparkles = Math.min(this.cap, this.sparkles + (this.double ? 2 : 1));
-    if (full) this.score += 2;
+    if (full && this.opts.seed == null) this.score += 2;
     this.burst(at, 5);
     this.hooks.sfx('coin', 0.5);
     this.hooks.haptic('tap');

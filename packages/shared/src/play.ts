@@ -3,6 +3,7 @@
  * and the first-week quest. Server and app share these shapes and rules.
  */
 import type { PublicLearningActivity } from './learning';
+import type { PlayHubFamily } from './family';
 import type { KidPetWorld } from './petWorld';
 
 // ---------------------------------------------------------------- stickers
@@ -117,6 +118,41 @@ export const STICKER_SETS: StickerSetDef[] = [
       ['🕎', 'חנוכייה', 'epic'],
     ],
     { bonus: 80, event: 'hanukkah' }
+  ),
+  // ---- seasonal
+  set(
+    'tubishvat',
+    'ט״ו בשבט',
+    '🌳',
+    '#5DAA3F',
+    [
+      ['🌱', 'שתיל', 'common'],
+      ['🍇', 'ענבים', 'common'],
+      ['🫒', 'זיתים', 'common'],
+      ['🌾', 'שיבולים', 'common'],
+      ['🥜', 'בוטנים', 'common'],
+      ['🌳', 'עץ ענק', 'rare'],
+      ['🍯', 'דבש תמרים', 'rare'],
+      ['🌸', 'שקדייה פורחת', 'epic'],
+    ],
+    { bonus: 80, event: 'tubishvat' }
+  ),
+  set(
+    'purim',
+    'פורים',
+    '🎭',
+    '#D94FB2',
+    [
+      ['🥁', 'רעשן', 'common'],
+      ['🎁', 'משלוח מנות', 'common'],
+      ['🎭', 'מסכות', 'common'],
+      ['🍬', 'ממתקים', 'common'],
+      ['🎉', 'קונפטי', 'common'],
+      ['🤡', 'ליצן', 'rare'],
+      ['🦸', 'גיבור־על', 'rare'],
+      ['👑', 'הכתר של אסתר', 'epic'],
+    ],
+    { bonus: 80, event: 'purim' }
   ),
   // ---- album 2
   set(
@@ -503,6 +539,8 @@ export interface PetItemDef {
   premium?: boolean;
   /** Body color for `color` items. */
   color?: string;
+  /** Costume of a seasonal event (RIDDLE_EVENTS id): sold only while it runs, kept forever. */
+  event?: string;
 }
 
 /** Piko's shop: hats, body colors and accessories, bought with coins or sparkles. Drawn in 3D by the app (lib/pet3d/items.ts). */
@@ -531,6 +569,11 @@ export const PET_ITEMS: PetItemDef[] = [
   { id: 'acc-medal', slot: 'acc', name: 'מדליה', cost: 100, sparkles: true },
   { id: 'acc-wings', slot: 'acc', name: 'כנפיים', cost: 260, sparkles: true },
   { id: 'acc-jetpack', slot: 'acc', name: 'תרמיל סילון', cost: 400, sparkles: true },
+  // Purim costumes
+  { id: 'hat-cowboy', slot: 'hat', name: 'כובע קאובוי', cost: 120, sparkles: true, event: 'purim' },
+  { id: 'hat-clown', slot: 'hat', name: 'פאת ליצן', cost: 90, sparkles: true, event: 'purim' },
+  { id: 'hat-haman', slot: 'hat', name: 'כובע אוזן המן', cost: 80, sparkles: true, event: 'purim' },
+  { id: 'acc-mask', slot: 'acc', name: 'מסכת גיבור', cost: 80, sparkles: true, event: 'purim' },
 ];
 
 export const PET_ITEM_BY_ID: Record<string, PetItemDef> = Object.fromEntries(PET_ITEMS.map((i) => [i.id, i]));
@@ -735,6 +778,8 @@ export interface KidPlayHub {
   quest: KidWelcomeQuest | null;
   album: { owned: number; total: number };
   event?: { id: string; title: string; day: number; days: number };
+  /** 2.9: races, swaps, the weekly boss and the parents' riddles. */
+  family?: PlayHubFamily;
 }
 
 // ---------------------------------------------------------------- parent view & controls

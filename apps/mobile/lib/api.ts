@@ -57,6 +57,15 @@ import type {
   FamilyEntitlements,
   AppRuntimeConfig,
   PremiumFeature,
+  CreateFamilyRiddle,
+  DuelResult,
+  FamilyBoss,
+  KidDuel,
+  KidFamilyRiddle,
+  KidSocial,
+  ParentFamilyRiddle,
+  PetRoom,
+  TradeOptions,
 } from '@kidsapp/shared';
 
 /** Error thrown by the API client. `code === 'PREMIUM_REQUIRED'` means "show the paywall". */
@@ -140,6 +149,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     clearTimeout(timeout);
   }
 }
+
+export type DuelRun = { score: number; sparkles: number; seconds: number };
+export type DuelReport = { pet: KidPet; board: PetFamilyBoard; result: PetRunResult; grewTo?: number; duel: DuelResult };
 
 export const api = {
   async saveToken(token: string) {
@@ -544,6 +556,82 @@ export const api = {
   /** Switch to a character or place; `buy` pays its sparkles first. */
   setPetLook(id: string, kind: 'char' | 'place', lookId: string, buy = false) {
     return request<{ pet: KidPet }>(`/kids/${id}/pet/look`, { method: 'POST', body: JSON.stringify({ kind, id: lookId, buy }) });
+  },
+
+  savePetRoom(id: string, room: PetRoom) {
+    return request<{ pet: KidPet }>(`/kids/${id}/pet/room`, { method: 'PUT', body: JSON.stringify(room) });
+  },
+
+  buyFurniture(id: string, itemId: string) {
+    return request<{ pet: KidPet }>(`/kids/${id}/pet/furniture/${itemId}/buy`, { method: 'POST' });
+  },
+
+  // ---- 2.9: siblings, the weekly boss and the parents' riddles
+  getKidSocial(id: string) {
+    return request<KidSocial>(`/kids/${id}/social`);
+  },
+
+  /** Run first, then send it as a challenge. */
+  startDuel(id: string, body: { to: string; seed: number; trace: number[]; run: DuelRun }) {
+    return request<DuelReport>(`/kids/${id}/duels`, { method: 'POST', body: JSON.stringify(body) });
+  },
+
+  getDuel(id: string, duelId: string) {
+    return request<{ duel: KidDuel; trace: number[] }>(`/kids/${id}/duels/${duelId}`);
+  },
+
+  answerDuel(id: string, duelId: string, run: DuelRun) {
+    return request<DuelReport>(`/kids/${id}/duels/${duelId}/answer`, { method: 'POST', body: JSON.stringify({ run }) });
+  },
+
+  markDuelsSeen(id: string) {
+    return request<{ ok: true }>(`/kids/${id}/duels/seen`, { method: 'POST' });
+  },
+
+  getTradeOptions(id: string, otherId: string) {
+    return request<TradeOptions>(`/kids/${id}/trades/with/${otherId}`);
+  },
+
+  offerTrade(id: string, body: { to: string; give: string; want: string }) {
+    return request<{ ok: true }>(`/kids/${id}/trades`, { method: 'POST', body: JSON.stringify(body) });
+  },
+
+  answerTrade(id: string, tradeId: string, action: 'accept' | 'decline' | 'cancel') {
+    return request<{ sticker?: StickerDrop }>(`/kids/${id}/trades/${tradeId}`, { method: 'POST', body: JSON.stringify({ action }) });
+  },
+
+  getFamilyBoss(id: string) {
+    return request<{ boss: FamilyBoss | null }>(`/kids/${id}/boss`);
+  },
+
+  openBossTreasure(id: string) {
+    return request<{ boss: FamilyBoss | null; sticker?: StickerDrop; sparkles: number }>(`/kids/${id}/boss/treasure`, { method: 'POST' });
+  },
+
+  guessFamilyRiddle(id: string, riddleId: string, guess: string) {
+    return request<{
+      correct: boolean;
+      riddle: KidFamilyRiddle;
+      pointsAwarded?: number;
+      points?: number;
+      level?: number;
+      xp?: number;
+      newBadges?: BadgeUnlock[];
+      sticker?: StickerDrop;
+      petGrewTo?: number;
+    }>(`/kids/${id}/family-riddles/${riddleId}/guess`, { method: 'POST', body: JSON.stringify({ guess }) });
+  },
+
+  getFamilyRiddles() {
+    return request<{ riddles: ParentFamilyRiddle[] }>('/family/riddles');
+  },
+
+  createFamilyRiddle(body: CreateFamilyRiddle) {
+    return request<{ riddles: ParentFamilyRiddle[] }>('/family/riddles', { method: 'POST', body: JSON.stringify(body) });
+  },
+
+  deleteFamilyRiddle(id: string) {
+    return request<{ deleted: boolean }>(`/family/riddles/${id}`, { method: 'DELETE' });
   },
 
   getChampionRiddle(id: string) {

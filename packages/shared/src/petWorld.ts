@@ -5,6 +5,8 @@
  * Server and app share these rules.
  */
 
+import type { PetRoom } from './petRoom';
+
 // ---------------------------------------------------------------- characters & places
 
 export type PetCharId = 'star' | 'cat' | 'bunny' | 'dino' | 'robot' | 'dragon' | 'unicorn' | 'alien';
@@ -34,7 +36,7 @@ export const PET_CHARS: PetCharDef[] = [
 ];
 export const PET_CHAR_BY_ID = Object.fromEntries(PET_CHARS.map((c) => [c.id, c])) as Record<PetCharId, PetCharDef>;
 
-export type PetPlaceId = 'home' | 'snow' | 'soccer' | 'castle' | 'disco';
+export type PetPlaceId = 'home' | 'room' | 'snow' | 'soccer' | 'castle' | 'disco';
 
 export interface PetPlaceDef {
   id: PetPlaceId;
@@ -46,6 +48,7 @@ export interface PetPlaceDef {
 /** Where the pet lives. `home` is the island of the kid's own world theme. */
 export const PET_PLACES: PetPlaceDef[] = [
   { id: 'home', name: 'האי שלי', cost: 0, level: 1 },
+  { id: 'room', name: 'החדר שלי', cost: 0, level: 1 },
   { id: 'snow', name: 'ארץ השלג', cost: 180, level: 3 },
   { id: 'soccer', name: 'אצטדיון', cost: 260, level: 6 },
   { id: 'castle', name: 'הטירה', cost: 380, level: 10 },
@@ -160,7 +163,7 @@ export const PET_TRICKS: PetTrickDef[] = [
 
 // ---------------------------------------------------------------- games
 
-export type PetGameId = 'run' | 'jump' | 'catch';
+export type PetGameId = 'run' | 'jump' | 'catch' | 'gates';
 
 export interface PetGameDef {
   id: PetGameId;
@@ -175,8 +178,11 @@ export const PET_GAMES: PetGameDef[] = [
   { id: 'run', name: 'המרוץ הגדול', tagline: 'רצים, מתחמקים ואוספים', how: 'החליקו לצדדים כדי לעבור מסלול, למעלה כדי לקפוץ ולמטה כדי להתכופף', unit: 'מטר' },
   { id: 'jump', name: 'קופצים לחלל', tagline: 'כמה גבוה תגיעו?', how: 'גררו את האצבע ימינה ושמאלה כדי לנחות על העננים', unit: 'מטר' },
   { id: 'catch', name: 'גשם של אוכל', tagline: 'תופסים הכול, חוץ מגרביים', how: 'גררו את האצבע כדי לתפוס אוכל. להיזהר מגרביים מסריחות!', unit: 'נקודות' },
+  { id: 'gates', name: 'שערי החכמה', tagline: 'רצים בשער עם התשובה הנכונה', how: 'פותרים את התרגיל ומחליקים לצדדים אל השער עם התשובה הנכונה', unit: 'נקודות' },
 ];
 export const PET_GAME_IDS: PetGameId[] = PET_GAMES.map((g) => g.id);
+/** Daily score missions pick only from these: apps before 2.9 don't know the gates game. */
+export const PET_MISSION_GAMES = ['run', 'jump', 'catch'] as const;
 
 /** Kids can play as much as the parents allow; past these daily caps a game is only for the record. */
 export const PET_GAME_SPARKLES_PER_RUN = 50;
@@ -186,7 +192,7 @@ export const PET_GAME_XP_PER_DAY = 24;
 /** A run shorter than this pays nothing. */
 export const PET_GAME_MIN_SECONDS = 8;
 /** Highest believable score per second of play, per game (anything above is clamped). */
-export const PET_GAME_MAX_RATE: Record<PetGameId, number> = { run: 30, jump: 25, catch: 40 };
+export const PET_GAME_MAX_RATE: Record<PetGameId, number> = { run: 30, jump: 25, catch: 40, gates: 15 };
 
 export type PetBoostId = 'shield' | 'magnet' | 'double';
 
@@ -243,7 +249,7 @@ export function petMissionText(m: Pick<PetMission, 'id' | 'target'>): string {
     case 'collect':
       return `אספו ${m.target} נצנצים במשחקים`;
     case 'all_games':
-      return 'שחקו בכל שלושת המשחקים';
+      return 'שחקו בשלושה משחקים שונים';
     case 'run':
       return `רוצו ${m.target} מטר במרוץ אחד`;
     case 'jump':
@@ -254,7 +260,7 @@ export function petMissionText(m: Pick<PetMission, 'id' | 'target'>): string {
 }
 
 /** Starting goal for a kid who never played that game; later goals follow the kid's own record. */
-const FIRST_GOAL: Record<PetGameId, number> = { run: 150, jump: 60, catch: 80 };
+const FIRST_GOAL: Record<PetGameId, number> = { run: 150, jump: 60, catch: 80, gates: 50 };
 
 export function petScoreGoal(game: PetGameId, best: number): number {
   const goal = Math.max(FIRST_GOAL[game], best * 0.6);
@@ -282,6 +288,9 @@ export interface KidPetWorld {
   gameSparklesLeft: number;
   /** Parents can close the games. */
   gamesEnabled: boolean;
+  /** 2.9: the kid's own room, and the furniture they have. */
+  room?: PetRoom;
+  furniture?: string[];
 }
 
 export interface PetRunResult {

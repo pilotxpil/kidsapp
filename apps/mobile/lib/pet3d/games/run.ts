@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { GHOST_MAX_SAMPLES, GHOST_STEP, seededRandom } from '@kidsapp/shared';
 import { makeKit } from '../kit';
+import { Ghost } from './ghost';
 import { PetGame, pick, rand, type GameOptions, type GameStatus, type Swipe } from './base';
 
 type Kit = ReturnType<typeof makeKit>;
-const LANE = 1.3;
+export const LANE = 1.3;
 const SEG = 16;
 const SEGS = 6;
 const SIZE = 0.68;
@@ -98,15 +100,15 @@ interface Segment {
 /** Endless three-lane runner. */
 export class RunGame extends PetGame {
   private lane = 1;
-  private x = 0;
+  protected x = 0;
   private y = 0;
   private vy = 0;
   private slide = 0;
-  private hearts = 2;
-  private safe = 0;
+  protected hearts = 2;
+  protected safe = 0;
   private speed = 8;
   private dist = 0;
-  private nextRow = 26;
+  protected nextRow = 26;
   private rows = 0;
   private biome = 0;
   private segs: Segment[] = [];
@@ -114,9 +116,17 @@ export class RunGame extends PetGame {
   private protos = new Map<string, THREE.Object3D>();
   private pool = new Map<ThingKind, THREE.Object3D[]>();
   private stumble = 0;
+  /** Races: the same course for both kids, and the first one's run as a ghost. */
+  private race: boolean;
+  private rnd: () => number = Math.random;
+  private ghost: Ghost | null = null;
+  private passedGoal = false;
+  /** This run as a ghost for later: GHOST_STEP samples of three integers. */
+  readonly trace: number[] = [];
 
   constructor(opts: GameOptions) {
     super(opts);
+    this.race = opts.seed != null;
     this.sky.setHex(BIOMES[0]!.sky);
     this.scene.fog = new THREE.Fog(this.sky.getHex(), 26, 62);
     this.pet.scale.setScalar(SIZE);
@@ -124,6 +134,10 @@ export class RunGame extends PetGame {
     this.setAspect(opts.aspect);
     for (let i = 0; i < SEGS; i++) this.segs.push(this.newSegment(8 - i * SEG));
     this.anim.loop = 'idle';
+    if (opts.ghost) {
+      this.ghost = new Ghost(opts.ghost, SIZE);
+      this.scene.add(this.ghost.node);
+    }
   }
 
   setAspect(aspect: number) {
@@ -136,7 +150,7 @@ export class RunGame extends PetGame {
     this.camera.updateProjectionMatrix();
   }
 
-  private proto(key: string, make: () => THREE.Object3D): THREE.Object3D {
+  protected proto(key: string, make: () => THREE.Object3D): THREE.Object3D {
     let p = this.protos.get(key);
     if (!p) {
       p = this.kit.bake(make());
@@ -264,7 +278,7 @@ export class RunGame extends PetGame {
     const free = this.pool.get(kind);
     const node = free?.pop() ?? this.makeThing(kind);
     node.visible = true;
-    const thing: Thing = { kind, node, x: (lane - 1) * LANE, y, z, phase: Math.random() * 6, hit: false };
+    const thing: Thing = { kind, node, x: (lane - 1) * LANE, y, z, phase: (kind === 'mover' ? this.rnd() : Math.random()) * 6, hit: false };
     node.position.set(thing.x, y, z);
     this.scene.add(node);
     this.things.push(thing);
@@ -277,22 +291,29 @@ export class RunGame extends PetGame {
     this.pool.set(t.kind, list);
   }
 
-  private line(lane: number, z: number, n = 4, arc = false) {
+  protected line(lane: number, z: number, n = 4, arc = false) {
     for (let i = 0; i < n; i++) this.spawn('sparkle', lane, z - i * 1.15, arc ? 0.6 + Math.sin(((i + 0.5) / n) * Math.PI) * 1.15 : 0.6);
   }
 
   /** One row of the course. Every pattern leaves a way through. */
-  private row(z: number) {
+  protected row(z: number) {
     this.rows += 1;
-    const lanes = [0, 1, 2].sort(() => Math.random() - 0.5) as [number, number, number];
+    // Seeded per row, so one different roll can't shift the rest of a race's course.
+    if (this.race) this.rnd = seededRandom(this.opts.seed! + this.rows * 7919);
+    const rnd = this.rnd;
+    const lanes: [number, number, number] = [0, 1, 2];
+    for (let i = 2; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [lanes[i], lanes[j]] = [lanes[j]!, lanes[i]!];
+    }
     const [a, b, free] = lanes;
     if (this.rows % 9 === 0) {
-      this.spawn(Math.random() < 0.5 && !this.shield ? 'shield' : 'magnet', free, z, 0.75);
+      this.spawn(rnd() < 0.5 && (this.race || !this.shield) ? 'shield' : 'magnet', free, z, 0.75);
       this.spawn('wall', a, z);
       return;
     }
     const hard = Math.min(1, this.dist / 700);
-    const roll = Math.random();
+    const roll = rnd();
     if (this.rows <= 2) {
       this.spawn('wall', a, z);
       this.line(free, z + 1.5);
@@ -305,17 +326,17 @@ export class RunGame extends PetGame {
       this.line(free, z + 1.7, 4, true);
     } else if (roll < 0.54) {
       for (const l of lanes) this.spawn('high', l, z);
-      if (Math.random() < 0.5) this.line(free, z - 1.5, 3);
+      if (rnd() < 0.5) this.line(free, z - 1.5, 3);
     } else if (roll < 0.74) {
       this.spawn('wall', a, z);
       this.spawn('low', b, z);
       this.spawn('high', free, z);
-      if (Math.random() < 0.6) this.line(b, z + 1.7, 4, true);
+      if (rnd() < 0.6) this.line(b, z + 1.7, 4, true);
     } else if (roll < 0.74 + hard * 0.16) {
       this.spawn('mover', 1, z);
       this.line(a === 1 ? b : a, z - 2, 3);
     } else {
-      this.spawn(Math.random() < 0.5 ? 'low' : 'high', a, z);
+      this.spawn(rnd() < 0.5 ? 'low' : 'high', a, z);
       this.spawn('wall', b, z);
       this.line(free, z + 1.7, 5);
     }
@@ -343,8 +364,23 @@ export class RunGame extends PetGame {
   }
 
   protected extraStatus(): Partial<GameStatus> {
-    return { hearts: this.hearts };
+    const g = this.ghost;
+    return { hearts: this.hearts, ...(g ? { ghost: { name: g.name, gap: Math.round(g.dist - this.dist) } } : {}) };
   }
+
+  /** The run's own score. */
+  protected advance(move: number) {
+    this.score += move;
+  }
+  protected pace() {
+    return Math.min(21, 8 + this.dist * 0.0105);
+  }
+  /** The gap between rows keeps the same reaction time as the speed grows. */
+  protected spacing() {
+    return Math.max(9, this.speed * (1.35 - Math.min(0.35, this.dist / 4000)));
+  }
+  /** End of every step, for games built on this one. */
+  protected after(_move: number) {}
 
   private crash(t: Thing) {
     t.hit = true;
@@ -357,6 +393,7 @@ export class RunGame extends PetGame {
     this.anim.play('hurt');
     if (this.hearts <= 0) {
       this.anim.loop = 'sad';
+      this.record(true);
       this.finish();
       return;
     }
@@ -372,6 +409,25 @@ export class RunGame extends PetGame {
     this.camera.position.x += (this.x * 0.5 - this.camera.position.x) * Math.min(1, dt * 8);
   }
 
+  private record(last = false) {
+    if (!this.race) return;
+    if ((last || this.seconds >= (this.trace.length / 3) * GHOST_STEP) && this.trace.length < GHOST_MAX_SAMPLES * 3) {
+      this.trace.push(Math.round(this.dist * 10), Math.round(this.x * 100), Math.round(this.y * 100));
+    }
+  }
+
+  private chase(dt: number) {
+    const g = this.ghost;
+    if (!g) return;
+    g.update(this.seconds, this.dist, dt);
+    if (!this.passedGoal && this.dist > g.goal) {
+      this.passedGoal = true;
+      this.hooks.shout(`${g.name} מאחוריך! 🏆`);
+      this.hooks.sfx('star4', 0.9);
+      this.burst(new THREE.Vector3(this.x, 1, 0.2), 16, 4.5);
+    }
+  }
+
   protected still(dt: number) {
     this.follow(dt);
     this.x += ((this.lane - 1) * LANE - this.x) * Math.min(1, dt * 14);
@@ -381,12 +437,12 @@ export class RunGame extends PetGame {
   }
 
   protected step(dt: number) {
-    this.speed = Math.min(21, 8 + this.dist * 0.0105);
+    this.speed = this.pace();
     this.stumble = Math.max(0, this.stumble - dt);
     const v = this.speed * (this.stumble > 0 ? 0.45 : 1);
     const move = v * dt;
     this.dist += move;
-    this.score += move;
+    this.advance(move);
     this.safe = Math.max(0, this.safe - dt);
 
     // hero
@@ -421,11 +477,10 @@ export class RunGame extends PetGame {
     this.sky.lerp(new THREE.Color(BIOMES[now % BIOMES.length]!.sky), Math.min(1, dt * 1.5));
     (this.scene.fog as THREE.Fog).color.copy(this.sky);
 
-    // course: the gap keeps the same reaction time as the speed grows
     this.nextRow -= move;
     if (this.nextRow <= 0) {
       this.row(-56);
-      this.nextRow = Math.max(9, this.speed * (1.35 - Math.min(0.35, this.dist / 4000)));
+      this.nextRow = this.spacing();
     }
 
     const me = new THREE.Vector3(this.x, this.y + 0.6, HERO_Z);
@@ -433,7 +488,7 @@ export class RunGame extends PetGame {
       const t = this.things[i]!;
       t.z += move;
       const pickup = t.kind === 'sparkle' || t.kind === 'shield' || t.kind === 'magnet';
-      if (t.kind === 'mover') t.x = Math.sin(this.t * 1.7 + t.phase) * LANE;
+      if (t.kind === 'mover') t.x = Math.sin((this.race ? this.seconds : this.t) * 1.7 + t.phase) * LANE;
       if (t.kind === 'sparkle' && this.magnet > 0 && t.z > -7) {
         const k = Math.min(1, dt * 9);
         t.x += (this.x - t.x) * k;
@@ -467,5 +522,8 @@ export class RunGame extends PetGame {
         this.recycle(t);
       }
     }
+    this.after(move);
+    this.record();
+    this.chase(dt);
   }
 }

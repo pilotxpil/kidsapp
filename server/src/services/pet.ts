@@ -4,6 +4,7 @@
  * Decay is applied lazily on every read/write — nothing runs in the background.
  */
 import {
+  activeRiddleEvent,
   PET_DEFAULT_NAME,
   PET_FEED_COST,
   PET_FEEDS_PER_DAY,
@@ -227,6 +228,7 @@ async function buyWithSparkles(kid: IUser, item: PetItemDef, shop: ShopState): P
   const pet = await petFor(kid);
   decay(pet);
   if ((pet.ownedItems ?? []).includes(item.id)) return { ok: false, error: 'כבר יש לכם את הפריט הזה' };
+  if (item.event && activeRiddleEvent(todayString())?.id !== item.event) return { ok: false, error: 'התחפושת הזאת נמכרת רק בחג' };
   if ((pet.sparkles ?? 0) < item.cost) return { ok: false, error: `צריך ${item.cost} נצנצים. אוספים אותם במשחקים!` };
   pet.sparkles -= item.cost;
   pet.ownedItems = [...(pet.ownedItems ?? []), item.id];

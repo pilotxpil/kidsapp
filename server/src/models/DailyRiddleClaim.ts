@@ -37,6 +37,7 @@ const dailyRiddleClaimSchema = new Schema<IDailyRiddleClaim>(
 
 dailyRiddleClaimSchema.index({ kidId: 1, date: 1, slot: 1 }, { unique: true });
 dailyRiddleClaimSchema.index({ kidId: 1, status: 1, riddleId: 1 });
+dailyRiddleClaimSchema.index({ familyId: 1, date: 1 });
 
 export const DailyRiddleClaim = mongoose.model<IDailyRiddleClaim>(
   'DailyRiddleClaim',

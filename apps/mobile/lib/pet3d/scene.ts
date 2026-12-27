@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { PetMood, PetPlaceId, PetRankId } from '@kidsapp/shared';
+import type { PetMood, PetPlaceId, PetRankId, PetRoom } from '@kidsapp/shared';
 import type { Scenery } from '../../constants/themes';
 import { addLights, disposeTree, live, makeKit, type Kit } from './kit';
 import { buildPet, type CharLook, type Rig } from './characters';
@@ -12,6 +12,8 @@ export interface PetSceneLook extends CharLook {
   mood: PetMood;
   place: PetPlaceId;
   scenery: Scenery;
+  /** The kid's arrangement, for the `room` place. */
+  room?: PetRoom;
   rank: PetRankId | null;
 }
 
@@ -97,7 +99,7 @@ export class PetScene {
         this.anim.play('cheer');
       }
     }
-    const place = `${look.place}:${look.scenery}`;
+    const place = look.place === 'room' ? `room:${JSON.stringify(look.room ?? null)}` : `${look.place}:${look.scenery}`;
     if (place !== this.keys.place) {
       this.keys.place = place;
       if (this.island) {
@@ -105,10 +107,14 @@ export class PetScene {
         disposeTree(this.island);
       }
       this.movers = [];
-      this.island = buildPlace(this.kit, look.place, look.scenery, this.movers);
+      this.island = buildPlace(this.kit, look.place, look.scenery, this.movers, look.room);
       this.movers.forEach(live);
       this.kit.bake(this.island);
       this.turn.add(this.island);
+      // smaller in the room, so the furniture behind it shows
+      const room = look.place === 'room';
+      this.petSpot.scale.setScalar(room ? 0.72 : 1);
+      this.petSpot.position.z = room ? 0.3 : 0;
     }
     const rank = look.stage > 0 ? look.rank ?? '' : '';
     if (rank !== this.keys.rank) {

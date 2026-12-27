@@ -3,6 +3,7 @@ import type { PetXpSource, StickerDrop, StickerSource } from '@kidsapp/shared';
 import type { IUser } from '../models/User';
 import { dropSticker } from './stickers';
 import { petCheer } from './pet';
+import { checkBoss } from './boss';
 
 export interface WinExtras {
   sticker?: StickerDrop;
@@ -21,5 +22,6 @@ export async function winExtras(kid: IUser, source: StickerSource & PetXpSource)
     console.error('[play] pet cheer failed', err);
     return undefined;
   });
+  checkBoss(kid.familyId);
   return { ...(sticker ? { sticker } : {}), ...(petGrewTo != null ? { petGrewTo } : {}) };
 }

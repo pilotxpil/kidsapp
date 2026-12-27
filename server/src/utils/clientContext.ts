@@ -32,6 +32,12 @@ export function versionAtLeast(a: string, b: string): boolean {
   return true;
 }
 
+/** Apps before 2.9 label every seasonal sticker set as a Hanukkah one. */
+export function clientKnowsHolidays(): boolean {
+  const v = store.getStore()?.appVersion;
+  return !!v && versionAtLeast(v, '2.9.0');
+}
+
 /** Older apps draw an unknown riddle picture as the forest scene, so uploaded pictures need 2.3.1+. */
 export function clientShowsRiddleImages(): boolean {
   const v = store.getStore()?.appVersion;

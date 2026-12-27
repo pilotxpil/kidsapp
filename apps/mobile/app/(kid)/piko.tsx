@@ -13,7 +13,10 @@ import {
   PET_PLACES,
   PET_SLOT_LABELS,
   PET_TRICKS,
+  DEFAULT_ROOM,
+  activeRiddleEvent,
   petMissionText,
+  type FurnitureDef,
   type KidPet,
   type KidPlayHub,
   type PetActionResult,
@@ -24,6 +27,7 @@ import {
   type PetItemDef,
   type PetItemSlot,
   type PetPlaceDef,
+  type PetRoom,
 } from '@kidsapp/shared';
 import { useAuth } from '../../lib/auth';
 import { ApiError, api } from '../../lib/api';
@@ -63,12 +67,14 @@ import { ScreenSkeleton } from '../../components/ScreenSkeleton';
 import { FamilyBoardList } from '../../components/pet/FamilyBoard';
 import { LevelGifts } from '../../components/pet/LevelGifts';
 import { Meter, PickTile, Price, SparkleChip, SparkleIcon } from '../../components/pet/PetBits';
-import { PetGameModal } from '../../components/pet/PetGameModal';
+import { DuelSection } from '../../components/pet/DuelSection';
+import { PetGameModal, type DuelSetup } from '../../components/pet/PetGameModal';
+import { RoomTab, placeInRoom } from '../../components/pet/RoomTab';
 import { PetStage, type PetStageHandle, type PetTryOn } from '../../components/pet/PetStage';
 
-type Tab = 'games' | 'chars' | 'closet' | 'places';
+type Tab = 'games' | 'chars' | 'closet' | 'places' | 'room';
 type WorldCache = { pet: KidPet; board: PetFamilyBoard | null };
-type Pick = { kind: 'char'; def: PetCharDef } | { kind: 'place'; def: PetPlaceDef } | { kind: 'item'; def: PetItemDef };
+type Pick = { kind: 'char'; def: PetCharDef } | { kind: 'place'; def: PetPlaceDef } | { kind: 'item'; def: PetItemDef } | { kind: 'furniture'; def: FurnitureDef };
 
 const SLOTS: PetItemSlot[] = ['hat', 'acc', 'color'];
 
@@ -94,6 +100,10 @@ export default function PikoScreen() {
   const [pick, setPick] = useState<Pick | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [game, setGame] = useState<PetGameDef | null>(null);
+  const [duel, setDuel] = useState<DuelSetup | null>(null);
+  const [races, setRaces] = useState(0);
+  const [spot, setSpot] = useState('b2');
+  const [draft, setDraft] = useState<PetRoom | null>(null);
   const [gifts, setGifts] = useState<PetGift[] | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [focused, setFocused] = useState(true);
@@ -114,6 +124,7 @@ export default function PikoScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      setRaces((n) => n + 1);
       return () => {
         setFocused(false);
         setPick(null);
@@ -189,7 +200,9 @@ export default function PikoScreen() {
   const choose = (next: Pick) => {
     if (!pet) return;
     const w = pet.world;
-    if (next.kind === 'item') {
+    if (next.kind === 'furniture') {
+      // never owned here: owned pieces are placed right away
+    } else if (next.kind === 'item') {
       if (pet.owned.includes(next.def.id)) {
         void wear(next.def, pet.equipped[next.def.slot] !== next.def.id);
         return;
@@ -215,6 +228,35 @@ export default function PikoScreen() {
     setPick((p) => (p?.def.id === next.def.id ? null : next));
   };
 
+  const room = draft ?? pet?.world.room ?? DEFAULT_ROOM;
+  /** The room changes at once on screen; saves go one at a time, always with the latest arrangement. */
+  const pendingRoom = useRef<PetRoom | null>(null);
+  const savingRoom = useRef(false);
+  const saveRoom = async (next: PetRoom) => {
+    setDraft(next);
+    setPick(null);
+    pendingRoom.current = next;
+    if (savingRoom.current) return;
+    savingRoom.current = true;
+    try {
+      while (pendingRoom.current) {
+        const body: PetRoom = pendingRoom.current;
+        pendingRoom.current = null;
+        const res = await api.savePetRoom(kidId, body);
+        if (!pendingRoom.current) {
+          setPet(res.pet);
+          setDraft(null);
+        }
+      }
+    } catch (err) {
+      pendingRoom.current = null;
+      setDraft(null);
+      handleError(err);
+    } finally {
+      savingRoom.current = false;
+    }
+  };
+
   const buy = () => {
     if (!pick || !pet) return;
     void act('buy', async () => {
@@ -223,6 +265,11 @@ export default function PikoScreen() {
         setPet(res.pet);
         applyPoints(res);
         toast(c.play.shopBought.replace('{item}', pick.def.name).replace('{name}', res.pet.name));
+      } else if (pick.kind === 'furniture') {
+        const res = await api.buyFurniture(kidId, pick.def.id);
+        setPet(res.pet);
+        void saveRoom(placeInRoom(room, spot, pick.def.id));
+        toast(c.fam.roomBought.replace('{item}', pick.def.name));
       } else {
         const res = await api.setPetLook(kidId, pick.kind, pick.def.id, true);
         setPet(res.pet);
@@ -236,12 +283,14 @@ export default function PikoScreen() {
   };
 
   const tryOn = useMemo<PetTryOn | null>(() => {
-    if (!pick) return null;
+    if (tab === 'room') return { place: 'room', room: pick?.kind === 'furniture' ? placeInRoom(room, spot, pick.def.id) : room };
+    if (!pick || pick.kind === 'furniture') return null;
     if (pick.kind === 'char') return { char: pick.def.id };
     if (pick.kind === 'place') return { place: pick.def.id };
     return { equipped: { [pick.def.slot]: pick.def.id } };
-  }, [pick]);
+  }, [pick, tab, room, spot]);
 
+  const event = activeRiddleEvent(new Date().toISOString().slice(0, 10))?.id;
   const place = tryOn?.place ?? pet?.world.place ?? 'home';
   const sky = PLACE_SKY[place] ?? world.sky;
   const stageHeight = Math.max(180, Math.min(350, height * 0.37));
@@ -259,7 +308,7 @@ export default function PikoScreen() {
         </Row>
         <View style={{ height: stageHeight, marginTop: -14 }}>
           {pet && focused && !game ? <PetStage ref={stage} pet={pet} tryOn={tryOn} height="100%" onTap={onTap} /> : null}
-          {pet && pet.stage > 0 ? (
+          {pet && pet.stage > 0 && tab !== 'room' ? (
             <View pointerEvents="box-none" style={[styles.tricks, fromLeft(10)]}>
               {PET_TRICKS.map((t) => {
                 const locked = pet.world.level < t.level;
@@ -306,6 +355,8 @@ export default function PikoScreen() {
             { value: 'chars', label: c.pet.tabChars },
             { value: 'closet', label: c.pet.tabCloset },
             { value: 'places', label: c.pet.tabPlaces },
+            // missing only when the API is older than the app
+            ...(pet?.world.room ? [{ value: 'room' as const, label: c.fam.tabRoom }] : []),
           ]}
           value={tab}
           onChange={(t) => {
@@ -323,8 +374,37 @@ export default function PikoScreen() {
       >
         {!pet ? (
           <ScreenSkeleton cards={ready ? 1 : 3} />
+        ) : tab === 'room' ? (
+          <RoomTab
+            pet={pet}
+            room={room}
+            spot={spot}
+            tryingId={pick?.def.id}
+            busy={busy === 'room'}
+            onSpot={(id) => {
+              setSpot(id);
+              setPick(null);
+            }}
+            onChange={(next) => {
+              playSfx('star1', { volume: 0.5 });
+              void saveRoom(next);
+            }}
+            onTry={(def) => choose({ kind: 'furniture', def })}
+            onLive={() => choose({ kind: 'place', def: PET_PLACES.find((p) => p.id === 'room')! })}
+          />
         ) : tab === 'games' ? (
-          <GamesTab pet={pet} board={data?.board ?? null} kidId={kidId} onPlay={setGame} onGifts={openGifts} opening={busy === 'gifts'}>
+          <GamesTab
+            duels={
+              <DuelSection
+                kidId={kidId}
+                refreshKey={races}
+                onRace={(d) => {
+                  setDuel(d);
+                  setGame(PET_GAMES.find((g) => g.id === 'run')!);
+                }}
+              />
+            }
+            pet={pet} board={data?.board ?? null} kidId={kidId} onPlay={setGame} onGifts={openGifts} opening={busy === 'gifts'}>
           <View>
             <Row gap={8} justify="between">
               <Pressable onPress={() => setRenaming(true)} accessibilityRole="button" accessibilityLabel={c.pet.rename} hitSlop={6} style={{ flexShrink: 1 }}>
@@ -421,8 +501,13 @@ export default function PikoScreen() {
             <Txt v="caption" muted align="center">
               {!pet.shopEnabled ? `🔒 ${c.play.shopClosed}` : pet.shopBudgetLeft != null ? c.play.shopBudget.replace('{n}', String(pet.shopBudgetLeft)) : pet.stage === 0 ? c.play.shopEggNote.replace('{name}', pet.name) : c.pet.closetSub}
             </Txt>
+            {event === 'purim' ? (
+              <Txt v="caption" align="center" color="#A45BFF">
+                🎭 {c.fam.closetEvent}
+              </Txt>
+            ) : null}
             <View style={styles.grid}>
-              {PET_ITEMS.filter((i) => i.slot === slot).map((item) => {
+              {PET_ITEMS.filter((i) => i.slot === slot && (!i.event || i.event === event || pet.owned.includes(i.id))).map((item) => {
                 const owned = pet.owned.includes(item.id);
                 const worn = pet.equipped[item.slot] === item.id;
                 return (
@@ -468,12 +553,15 @@ export default function PikoScreen() {
           game={game}
           pet={pet}
           board={data?.board ?? null}
+          duel={duel ?? undefined}
           onReport={(r) => {
             setData({ pet: r.pet, board: r.board });
             if (r.grewTo != null) grewTo.current = r.grewTo;
           }}
           onClose={() => {
             setGame(null);
+            if (duel) setRaces((n) => n + 1);
+            setDuel(null);
             if (grewTo.current != null) presentWinExtras({ petGrewTo: grewTo.current });
             grewTo.current = undefined;
           }}
@@ -499,6 +587,7 @@ function GamesTab({
   onPlay,
   onGifts,
   opening,
+  duels,
   children,
 }: {
   pet: KidPet;
@@ -507,6 +596,8 @@ function GamesTab({
   onPlay: (g: PetGameDef) => void;
   onGifts: () => void;
   opening: boolean;
+  /** Races against siblings, right under the pet's status. */
+  duels: React.ReactNode;
   /** The pet's status (name, level, feeding), between the gifts and the games. */
   children: React.ReactNode;
 }) {
@@ -551,6 +642,7 @@ function GamesTab({
               {w.gameSparklesLeft > 0 ? c.pet.sparklesLeft.replace('{n}', String(w.gameSparklesLeft)) : c.pet.sparklesDone}
             </Txt>
           </Row>
+          {duels}
           {PET_GAMES.map((g) => (
             <Sticker key={g.id} pad={0}>
               <Pressable onPress={() => onPlay(g)} accessibilityRole="button" accessibilityLabel={g.name} style={{ borderTopLeftRadius: 19, borderTopRightRadius: 19, overflow: 'hidden' }}>
@@ -596,7 +688,7 @@ function GamesTab({
           <SectionTitle title={c.pet.board} />
           <Sticker>
             <View style={{ gap: 10 }}>
-              <Segmented options={PET_GAMES.map((g) => ({ value: g.id, label: g.id === 'run' ? 'מרוץ' : g.id === 'jump' ? 'חלל' : 'אוכל' }))} value={boardGame} onChange={setBoardGame} />
+              <Segmented options={PET_GAMES.map((g) => ({ value: g.id, label: c.fam.boardTabs[g.id] }))} value={boardGame} onChange={setBoardGame} />
               {rows.length ? (
                 <FamilyBoardList rows={rows} meId={kidId} unit={PET_GAMES.find((g) => g.id === boardGame)!.unit} />
               ) : (

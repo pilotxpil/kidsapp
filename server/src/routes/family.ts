@@ -16,6 +16,8 @@ import {
 
 import { referralInfo } from '../services/referrals';
 
+import { createFamilyRiddle, deleteFamilyRiddle, listFamilyRiddles } from '../services/familyRiddles';
+
 const router = Router();
 
 router.get('/invite', authenticate, requireParent, async (req: Request, res: Response) => {
@@ -50,6 +52,38 @@ router.get('/referral', authenticate, requireParent, async (req: Request, res: R
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'שגיאה בטעינת קוד השיתוף' });
+  }
+});
+
+/** Riddles the parents write for their own kids (services/familyRiddles.ts). */
+router.get('/riddles', authenticate, requireParent, async (req: Request, res: Response) => {
+  try {
+    res.json({ riddles: await listFamilyRiddles(req.user!.familyId) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה בטעינת החידות' });
+  }
+});
+
+router.post('/riddles', authenticate, requireParent, async (req: Request, res: Response) => {
+  try {
+    const r = await createFamilyRiddle(req.user!.userId, req.user!.familyId, req.body);
+    if (!r.ok) return res.status(400).json({ error: r.error });
+    res.status(201).json({ riddles: r.riddles });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה בשליחת החידה' });
+  }
+});
+
+router.delete('/riddles/:id', authenticate, requireParent, async (req: Request, res: Response) => {
+  try {
+    const r = await deleteFamilyRiddle(req.user!.familyId, req.params.id);
+    if (!r.ok) return res.status(404).json({ error: r.error });
+    res.json({ deleted: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'שגיאה במחיקת החידה' });
   }
 });
 

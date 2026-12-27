@@ -5,6 +5,10 @@
 import {
   PET_CHAR_BY_ID,
   PET_GAME_IDS,
+  PET_MISSION_GAMES,
+  PET_PLACES,
+  cleanRoom,
+  ownedFurniture,
   PET_GAME_SPARKLES_PER_DAY,
   PET_MISSION_SPARKLES,
   PET_MISSIONS_BONUS_SPARKLES,
@@ -38,7 +42,7 @@ const NO_GAME_MISSIONS: PetMissionKind[] = ['learn', 'feed'];
 /** Always one learning mission, one about scores and one about playing or caring. */
 function missionsFor(pet: IKidPet, date: string): PetDay['missions'] {
   const seed = `${pet.kidId}:${date}:pet-missions`;
-  const game = PET_GAME_IDS[hash(seed) % PET_GAME_IDS.length]!;
+  const game = PET_MISSION_GAMES[hash(seed) % PET_MISSION_GAMES.length]!;
   const others: Array<{ id: PetMissionKind; target: number }> = [
     { id: 'feed', target: 1 },
     { id: 'plays', target: 3 },
@@ -122,11 +126,14 @@ export function worldPayload(pet: IKidPet, gamesEnabled: boolean): KidPetWorld {
     char: petChar(pet),
     chars: pet.chars?.length ? [...pet.chars] : ['star'],
     place,
-    places: pet.places?.length ? [...pet.places] : ['home'],
+    // free places belong to everyone
+    places: PET_PLACES.filter((p) => p.cost === 0 || pet.places?.includes(p.id)).map((p) => p.id),
     giftsWaiting: Math.max(0, level - (pet.claimedLevel ?? 1)),
     missions: visibleMissions(day, gamesEnabled).map((m) => ({ id: m.id, target: m.target, progress: m.progress, done: isDone(m) })),
     best,
     gameSparklesLeft: Math.max(0, PET_GAME_SPARKLES_PER_DAY - day.sparkles),
     gamesEnabled,
+    room: cleanRoom(pet.room, ownedFurniture(pet.furniture)),
+    furniture: ownedFurniture(pet.furniture),
   };
 }

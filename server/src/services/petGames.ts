@@ -1,6 +1,9 @@
 /** Piko's world (2.8), the actions: mini-game results, level gifts, characters and places. */
 import {
+  FURNITURE_BY_ID,
   PET_BOOSTS,
+  cleanRoom,
+  ownedFurniture,
   PET_CHAR_BY_ID,
   PET_CHARS,
   PET_GAME_IDS,
@@ -49,7 +52,7 @@ async function familyBoard(familyId: IUser['familyId']): Promise<PetFamilyBoard>
         return kid && score > 0 ? [{ kidId: String(kid._id), name: kid.displayName, char: petChar(p), score }] : [];
       })
       .sort((a, b) => b.score - a.score);
-  return { run: rows('run'), jump: rows('jump'), catch: rows('catch') };
+  return { run: rows('run'), jump: rows('jump'), catch: rows('catch'), gates: rows('gates') };
 }
 
 export async function getPetWorld(kid: IUser): Promise<{ pet: KidPet; board: PetFamilyBoard }> {
@@ -154,7 +157,7 @@ export async function openPetGifts(kid: IUser): Promise<Fail | { ok: true; pet: 
   for (let l = from + 1; l <= level; l++) {
     const gift: PetGift = { level: l, sparkles: PET_LEVEL_SPARKLES };
     if (l % PET_SURPRISE_EVERY === 0) {
-      const pool = PET_ITEMS.filter((i) => !owned.has(i.id) && (!i.premium || shop.premium));
+      const pool = PET_ITEMS.filter((i) => !owned.has(i.id) && (!i.premium || shop.premium) && !i.event);
       const item = pool[Math.floor(Math.random() * pool.length)];
       if (item) {
         gift.itemId = item.id;
@@ -182,7 +185,7 @@ export async function setPetLook(kid: IUser, kind: unknown, id: unknown, buy: bo
   const pet = await petFor(kid);
   decay(pet);
   const owned: string[] = isChar ? pet.chars ?? ['star'] : pet.places ?? ['home'];
-  if (!owned.includes(key)) {
+  if (def.cost > 0 && !owned.includes(key)) {
     if (!buy) return { ok: false, error: 'קודם פותחים, ואז בוחרים' };
     if (petLevelFor(pet.xp).level < def.level) return { ok: false, error: `נפתח ברמה ${def.level}` };
     if ((pet.sparkles ?? 0) < def.cost) return { ok: false, error: `צריך ${def.cost} נצנצים. אוספים אותם במשחקים!` };
@@ -201,4 +204,28 @@ export async function setPetLook(kid: IUser, kind: unknown, id: unknown, buy: bo
   }
   await pet.save();
   return { ok: true, pet: toPetPayload(pet, buy, await shopState(kid)) };
+}
+
+/** Save the kid's own arrangement of the room. Anything that doesn't fit is dropped. */
+export async function savePetRoom(kid: IUser, body: unknown): Promise<{ ok: true; pet: KidPet }> {
+  const pet = await petFor(kid);
+  decay(pet);
+  pet.room = cleanRoom(body && typeof body === 'object' ? body : {}, ownedFurniture(pet.furniture));
+  pet.markModified('room');
+  await pet.save();
+  return { ok: true, pet: toPetPayload(pet, false, await shopState(kid)) };
+}
+
+export async function buyFurniture(kid: IUser, id: string): Promise<Fail | { ok: true; pet: KidPet }> {
+  const def = FURNITURE_BY_ID[id];
+  if (!def) return { ok: false, error: 'הרהיט לא נמצא' };
+  const pet = await petFor(kid);
+  decay(pet);
+  if (ownedFurniture(pet.furniture).includes(id)) return { ok: false, error: 'כבר יש לכם את זה' };
+  if (petLevelFor(pet.xp).level < def.level) return { ok: false, error: `נפתח ברמה ${def.level}` };
+  if ((pet.sparkles ?? 0) < def.cost) return { ok: false, error: `צריך ${def.cost} נצנצים. אוספים אותם במשחקים!` };
+  pet.sparkles -= def.cost;
+  pet.furniture = [...(pet.furniture ?? []), id];
+  await pet.save();
+  return { ok: true, pet: toPetPayload(pet, true, await shopState(kid)) };
 }

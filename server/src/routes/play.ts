@@ -10,6 +10,12 @@ import { getPlayHub } from '../services/playHub';
 import { getStickerAlbum } from '../services/stickers';
 import { buyPetItem, equipPetItem, feedPet, getPet, playWithPet, renamePet } from '../services/pet';
 import { getPetWorld, openPetGifts, reportPetRun, setPetLook } from '../services/petGames';
+import { buyFurniture, savePetRoom } from '../services/petGames';
+import { getFamilyBoss, openBossTreasure } from '../services/boss';
+import { answerDuel, duelGhost, markDuelsSeen, startDuel } from '../services/duels';
+import { answerTrade, offerTrade, tradeOptions } from '../services/trades';
+import { guessFamilyRiddle } from '../services/familyRiddles';
+import { getKidSocial } from '../services/familyHub';
 import { sendPremiumRequired } from '../services/entitlements';
 import { getChampionRiddle, guessChampionRiddle } from '../services/championRiddle';
 import { getRiddleBoard } from '../services/riddleBoard';
@@ -77,6 +83,24 @@ router.post('/:id/pet/run', authenticate, kidRoute('שגיאה בשמירת המ
 router.post('/:id/pet/gifts', authenticate, kidRoute('שגיאה בפתיחת המתנות', async (kid, _req, res) => send(res, await openPetGifts(kid))));
 router.post('/:id/pet/look', authenticate, kidRoute('שגיאה בהחלפה', async (kid, req, res) =>
   send(res, await setPetLook(kid, req.body?.kind, req.body?.id, req.body?.buy === true))
+));
+
+router.put('/:id/pet/room', authenticate, kidRoute('שגיאה בשמירת החדר', async (kid, req, res) => send(res, await savePetRoom(kid, req.body))));
+router.post('/:id/pet/furniture/:itemId/buy', authenticate, kidRoute('שגיאה בקנייה', async (kid, req, res) => send(res, await buyFurniture(kid, req.params.itemId as string))));
+
+// Between siblings (2.9): races, sticker swaps, the weekly boss and riddles from the parents
+router.get('/:id/social', authenticate, kidRoute('שגיאה בטעינה', async (kid, _req, res) => res.json(await getKidSocial(kid))));
+router.post('/:id/duels', authenticate, kidRoute('שגיאה בשליחת הקרב', async (kid, req, res) => send(res, await startDuel(kid, req.body))));
+router.post('/:id/duels/seen', authenticate, kidRoute('שגיאה', async (kid, _req, res) => send(res, await markDuelsSeen(kid))));
+router.get('/:id/duels/:duelId', authenticate, kidRoute('שגיאה בטעינת הקרב', async (kid, req, res) => send(res, await duelGhost(kid, req.params.duelId))));
+router.post('/:id/duels/:duelId/answer', authenticate, kidRoute('שגיאה בשמירת הקרב', async (kid, req, res) => send(res, await answerDuel(kid, req.params.duelId, req.body))));
+router.get('/:id/trades/with/:otherId', authenticate, kidRoute('שגיאה בטעינת המדבקות', async (kid, req, res) => send(res, await tradeOptions(kid, req.params.otherId))));
+router.post('/:id/trades', authenticate, kidRoute('שגיאה בשליחת ההצעה', async (kid, req, res) => send(res, await offerTrade(kid, req.body))));
+router.post('/:id/trades/:tradeId', authenticate, kidRoute('שגיאה בהחלפה', async (kid, req, res) => send(res, await answerTrade(kid, req.params.tradeId, req.body?.action))));
+router.get('/:id/boss', authenticate, kidRoute('שגיאה בטעינת הבוס', async (kid, _req, res) => res.json({ boss: await getFamilyBoss(kid) })));
+router.post('/:id/boss/treasure', authenticate, kidRoute('שגיאה בפתיחת האוצר', async (kid, _req, res) => send(res, await openBossTreasure(kid))));
+router.post('/:id/family-riddles/:riddleId/guess', authenticate, kidRoute('שגיאה בבדיקת התשובה', async (kid, req, res) =>
+  send(res, await guessFamilyRiddle(kid, req.params.riddleId, req.body?.guess))
 ));
 
 router.get('/:id/champion-riddle', authenticate, kidRoute('שגיאה בטעינת חידת האלוף', async (kid, _req, res) => res.json({ champion: await getChampionRiddle(kid) })));

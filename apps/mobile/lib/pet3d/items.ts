@@ -297,6 +297,83 @@ export function buildItem(kit: Kit, id: string, a: ItemAnchors): BuiltItem | nul
       put(g, 0, a.back.y, a.back.z - 0.1);
       return body((t) => flames.forEach((f, i) => (f.scale.y = 0.85 + 0.3 * Math.abs(Math.sin(t * 17 + i * 1.3)))));
     }
+    // ---------------------------------------------- Purim costumes
+    case 'hat-cowboy': {
+      const felt = kit.toon(0xc98a4b);
+      const brim = new THREE.CylinderGeometry(0.62, 0.62, 0.04, 36, 3);
+      const p = brim.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + Math.pow(Math.abs(p.getX(i)) / 0.62, 2.4) * 0.24 - Math.pow(Math.abs(p.getZ(i)) / 0.62, 2) * 0.07);
+      brim.computeVertexNormals();
+      g.add(put(kit.part(brim, felt, 0.026), 0, 0.02, 0));
+      g.add(put(kit.ball(felt, 0.3, 0.36, 0.34, 0.026, 22), -0.05, 0.2, 0), put(kit.ball(felt, 0.3, 0.36, 0.34, 0.026, 22), 0.05, 0.2, 0));
+      g.add(put(disc(kit, kit.toon(0x7a3f1d), 0.355, 0.36, 0.08, 0), 0, 0.1, 0));
+      const badge = new THREE.Mesh(starGeometry(0.085, 0.042, 0.02, { thickness: 0.01, size: 0.01, segments: 2 }), kit.toon(0xffd23f, { emissive: 0xffa800, emissiveIntensity: 0.3 }));
+      g.add(put(badge, 0, 0.12, 0.36));
+      return head();
+    }
+    case 'hat-clown': {
+      const colors = [0xff4d5e, 0xffb020, 0x35b4ff, 0x3fbf6a, 0xff6fb5];
+      for (const sx of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const y = -0.16 + i * 0.12;
+          g.add(put(kit.ball(kit.toon(colors[(i + (sx > 0 ? 2 : 0)) % 5]!), 0.17, 0.16, 0.17, 0.024, 14), sx * (0.4 - i * 0.045), y, i % 2 ? 0.06 : -0.08));
+        }
+      }
+      const hat = put(new THREE.Group(), 0.06, 0.12, 0);
+      hat.add(put(disc(kit, kit.toon(0x7b4dff), 0.24, 0.24, 0.035), 0, 0.02, 0), put(disc(kit, kit.toon(0x7b4dff), 0.17, 0.15, 0.22), 0, 0.14, 0), put(disc(kit, kit.toon(0xffe066), 0.162, 0.158, 0.06, 0), 0, 0.075, 0));
+      const f = flower(kit, 0xffffff);
+      f.position.set(0.02, 0.1, 0.17);
+      hat.add(f);
+      hat.rotation.z = -0.16;
+      g.add(hat);
+      return head();
+    }
+    case 'hat-haman': {
+      // a hamantasch: a folded triangle of dough with filling showing on top
+      const dough = kit.toon(0xe8b26a);
+      const side = 0.5;
+      const cookie = new THREE.Group();
+      for (let i = 0; i < 3; i++) {
+        const t = (i / 3) * Math.PI * 2;
+        const fold = kit.ball(dough, side * 0.98, 0.17, 0.15, 0.026, 20);
+        fold.rotation.y = t;
+        fold.position.set(Math.sin(t) * 0.23, 0.12, Math.cos(t) * 0.23);
+        cookie.add(fold);
+        const c = t + Math.PI / 3;
+        cookie.add(put(kit.ball(dough, 0.13, 0.15, 0.13, 0.024, 14), Math.sin(c) * 0.5, 0.13, Math.cos(c) * 0.5));
+      }
+      cookie.add(put(kit.ball(kit.toon(0x5a2436), 0.25, 0.16, 0.25, 0, 18), 0, 0.18, 0));
+      for (const [x, z] of [[-0.09, 0.05], [0.08, 0.08], [0.02, -0.08]] as const) cookie.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), kit.flat(0xffffff)), x, 0.325, z));
+      // stood up, so the filling faces front with one corner on top
+      cookie.rotation.set(1.2, 0, 0);
+      g.add(put(cookie, 0, 0.32, 0.02));
+      return head();
+    }
+    case 'acc-mask': {
+      const { x, y, z, r } = a.eyes;
+      const w = x + r * 2.1;
+      const h = r * 1.65;
+      const shape = new THREE.Shape();
+      shape.moveTo(0, h * 0.62);
+      shape.bezierCurveTo(w * 0.4, h * 1.15, w * 0.8, h * 1.1, w * 1.12, h * 1.45);
+      shape.bezierCurveTo(w * 1.05, h * 0.3, w * 0.95, -h * 0.9, w * 0.5, -h * 0.98);
+      shape.bezierCurveTo(w * 0.25, -h, w * 0.18, -h * 0.55, 0, -h * 0.5);
+      shape.bezierCurveTo(-w * 0.18, -h * 0.55, -w * 0.25, -h, -w * 0.5, -h * 0.98);
+      shape.bezierCurveTo(-w * 0.95, -h * 0.9, -w * 1.05, h * 0.3, -w * 1.12, h * 1.45);
+      shape.bezierCurveTo(-w * 0.8, h * 1.1, -w * 0.4, h * 1.15, 0, h * 0.62);
+      for (const sx of [-1, 1]) {
+        const hole = new THREE.Path();
+        hole.absellipse(sx * x, 0, r * 1.12, r * 1.16, 0, Math.PI * 2, true, 0);
+        shape.holes.push(hole);
+      }
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1, curveSegments: 14 });
+      // wrapped around the face
+      const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) - Math.max(0, Math.abs(pos.getX(i)) - x * 0.6) ** 2 * 1.1);
+      geo.computeVertexNormals();
+      g.add(put(kit.part(geo, kit.toon(0xff3d5a), 0.016), 0, y, z + 0.035));
+      return head();
+    }
     default:
       return null;
   }

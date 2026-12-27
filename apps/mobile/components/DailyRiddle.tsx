@@ -609,7 +609,7 @@ export function DailyRiddle({
           <View style={styles.textCol}>
             <Text style={[styles.kicker, rtl.text]}>
               {RIDDLE_TRACK_LABELS[slot]}
-              {riddle.event === 'hanukkah' ? `  ·  🕎 ${c.play.eventBadge}` : ''}
+              {riddle.event && c.play.eventBadge[riddle.event] ? `  ·  ${c.play.eventBadge[riddle.event]}` : ''}
             </Text>
             {!revealed ? (
               <Text style={[styles.tapHint, rtl.text]}>

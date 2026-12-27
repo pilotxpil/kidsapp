@@ -50,6 +50,7 @@ import { LearningAssignment } from '../models/LearningAssignment';
 import { LearningPackSettings } from '../models/LearningPackSettings';
 import { LearningProgress } from '../models/LearningProgress';
 import { KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest } from '../models/KidPlay';
+import { BossWeek, Duel, FamilyRiddle, StickerTrade } from '../models/FamilyPlay';
 import { isFamilyPremium } from '../services/entitlements';
 import { deleteFamilyData, deleteKidData, deleteParentAccount } from '../services/accountDeletion';
 import { awardPoints, deductPoints } from '../services/gamification';
@@ -715,12 +716,13 @@ const FAMILY_SCOPED = [
   Task, TaskCompletion, TaskTemplate, Reward, Redemption, PointTransaction, PushToken, DailyWordClaim,
   DailyRiddleClaim, ShopDailyDeal, FamilyChallenge, FamilyLearningPack, FamilyHiddenLearningPack,
   LearningAssignment, LearningPackSettings, LearningProgress, KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest,
+  Duel, StickerTrade, BossWeek, FamilyRiddle,
 ].map((m) => m.collection);
 
 /** Collections whose docs also belong to one user: kidId, or userId for push tokens. */
 const USER_FIELD = new Map<string, 'kidId' | 'userId'>([
   ...[TaskCompletion, Redemption, PointTransaction, DailyWordClaim, DailyRiddleClaim, ShopDailyDeal,
-    LearningAssignment, LearningProgress, KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest,
+    LearningAssignment, LearningProgress, KidAlbum, KidPet, WordGame, DailyLesson, WelcomeQuest, FamilyRiddle,
   ].map((m) => [m.collection.collectionName, 'kidId'] as [string, 'kidId']),
   [PushToken.collection.collectionName, 'userId'],
 ]);

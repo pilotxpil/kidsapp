@@ -1,6 +1,6 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Image, PanResponder, Platform, Pressable, View, type ViewStyle } from 'react-native';
-import type { KidPet, PetCharId, PetEquipped, PetPlaceId } from '@kidsapp/shared';
+import type { KidPet, PetCharId, PetEquipped, PetPlaceId, PetRoom } from '@kidsapp/shared';
 import { useTheme } from '../../lib/theme-context';
 import { haptic } from '../../lib/haptics';
 import { playStarTapSfx } from '../../lib/sfx';
@@ -20,6 +20,7 @@ export interface PetTryOn {
   char?: PetCharId;
   place?: PetPlaceId;
   equipped?: PetEquipped;
+  room?: PetRoom;
 }
 
 /** Keeps vertical scrolling with the page while sideways drags turn the pet. */
@@ -49,6 +50,7 @@ export const PetStage = forwardRef<PetStageHandle, { pet: KidPet | null; tryOn?:
       mood: tryOn ? 'happy' : pet?.mood ?? 'happy',
       place: tryOn?.place ?? pet?.world.place ?? 'home',
       scenery: world.scenery,
+      room: tryOn?.room ?? pet?.world.room,
       rank: pet?.world.rank?.id ?? null,
     }),
     [pet, tryOn, world.scenery]

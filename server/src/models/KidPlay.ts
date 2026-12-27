@@ -4,7 +4,7 @@
  * where it is a daily game).
  */
 import mongoose, { Schema, Document, Types } from 'mongoose';
-import type { PetCharId, PetGameId, PetMissionKind, PetPlaceId } from '@kidsapp/shared';
+import type { PetCharId, PetGameId, PetMissionKind, PetPlaceId, PetRoom } from '@kidsapp/shared';
 
 export interface IKidAlbum extends Document {
   kidId: Types.ObjectId;
@@ -69,6 +69,10 @@ export interface IKidPet extends Document {
   /** Best scores of one week (key = its Sunday, UTC date). */
   weekBest: { week?: string } & Partial<Record<PetGameId, number>>;
   day?: PetDay;
+  // ---- 2.9 the pet's room
+  room?: PetRoom;
+  /** Furniture bought (free pieces are not listed). */
+  furniture: string[];
 }
 
 const petSchema = new Schema<IKidPet>(
@@ -96,6 +100,8 @@ const petSchema = new Schema<IKidPet>(
     best: { type: Schema.Types.Mixed, default: {} },
     weekBest: { type: Schema.Types.Mixed, default: {} },
     day: { type: Schema.Types.Mixed },
+    room: { type: Schema.Types.Mixed },
+    furniture: { type: [String], default: [] },
   },
   { timestamps: true }
 );

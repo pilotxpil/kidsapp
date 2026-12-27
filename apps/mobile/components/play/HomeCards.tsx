@@ -201,7 +201,7 @@ export function AlbumCard({ owned, total, onOpen }: { owned: number; total: numb
   );
 }
 
-// ------------------------------------------------------------------ Hanukkah banner
+// ------------------------------------------------------------------ holiday banners
 
 function Flicker({ delay }: { delay: number }) {
   const s = useSharedValue(1);
@@ -249,7 +249,32 @@ function Menorah({ lit }: { lit: number }) {
   );
 }
 
+const HOLIDAYS: Record<string, { emoji: string; title: string; sub: string; colors: [string, string, string]; border: string; glow: string }> = {
+  tubishvat: { emoji: '🌳', title: c.play.eventTubishvat, sub: c.play.eventTubishvatSub, colors: ['#DDF8D8', '#4FBF6A', '#1F7A44'], border: '#BFF0C4', glow: '#7BE08C' },
+  purim: { emoji: '🎭', title: c.play.eventPurim, sub: c.play.eventPurimSub, colors: ['#FFE0F0', '#FF6FB5', '#8A35D6'], border: '#FFC7E3', glow: '#FF9BD0' },
+};
+
 export function EventBanner({ event }: { event: { id: string; title: string; day: number; days: number } | undefined }) {
+  const holiday = event ? HOLIDAYS[event.id] : undefined;
+  if (holiday) {
+    return (
+      <GleamCard colors={holiday.colors} border={holiday.border} glow={holiday.glow} radius={24}>
+        <Row gap={12} align="center">
+          <Txt size={52} style={{ lineHeight: 64 }}>
+            {holiday.emoji}
+          </Txt>
+          <View style={{ flex: 1 }}>
+            <Txt v="h1" color={WHITE}>
+              {holiday.title}
+            </Txt>
+            <Txt v="strong" color={WHITE}>
+              {holiday.sub}
+            </Txt>
+          </View>
+        </Row>
+      </GleamCard>
+    );
+  }
   if (!event || event.id !== 'hanukkah') return null;
   const night = Math.min(8, Math.max(1, event.day));
   return (

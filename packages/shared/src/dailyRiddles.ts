@@ -65,7 +65,13 @@ export interface RiddleEvent {
   to: string;
 }
 
-export const RIDDLE_EVENTS: RiddleEvent[] = [{ id: 'hanukkah', title: 'חנוכה', from: '2026-12-04', to: '2026-12-12' }];
+export const RIDDLE_EVENTS: RiddleEvent[] = [
+  { id: 'hanukkah', title: 'חנוכה', from: '2026-12-04', to: '2026-12-12' },
+  // The holiday itself: January 23, 2027
+  { id: 'tubishvat', title: 'ט״ו בשבט', from: '2027-01-19', to: '2027-01-25' },
+  // Purim: March 23, 2027 (Shushan Purim on the 24th)
+  { id: 'purim', title: 'פורים', from: '2027-03-17', to: '2027-03-25' },
+];
 
 export function activeRiddleEvent(date: string): RiddleEvent | undefined {
   return RIDDLE_EVENTS.find((e) => date >= e.from && date <= e.to);

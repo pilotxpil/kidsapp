@@ -39,6 +39,7 @@ import { ApprovalCard } from '../../components/parent/ApprovalCard';
 import { ParentDailyWordList } from '../../components/DailyWord';
 import { ParentDailyRiddleList } from '../../components/DailyRiddle';
 import { FamilyWeekCard, KidTodayCards } from '../../components/parent/KidToday';
+import { FamilyRiddlesCard } from '../../components/parent/FamilyRiddles';
 import { AdBanner } from '../../components/AdBanner';
 import { ShareAppCard, useShareNudge } from '../../components/ShareAppCard';
 import { ScreenSkeleton } from '../../components/ScreenSkeleton';
@@ -312,6 +313,8 @@ export default function ParentHome() {
           ) : null}
         </>
       )}
+
+      {kids.length > 0 ? <FamilyRiddlesCard kids={kids} /> : null}
 
       {dash?.familyWeek?.length && kids.length > 0 ? <FamilyWeekCard kids={kids} week={dash.familyWeek} /> : null}
 

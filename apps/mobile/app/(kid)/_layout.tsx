@@ -53,6 +53,7 @@ export default function KidLayout() {
         <Tabs.Screen name="profile" options={{ title: 'אני' }} />
         <Tabs.Screen name="avatar-shop" options={{ href: null, title: t('paidAvatars') }} />
         <Tabs.Screen name="piko" options={{ href: null, title: 'העולם של פיקו' }} />
+        <Tabs.Screen name="boss" options={{ href: null, title: 'הבוס השבועי' }} />
         <Tabs.Screen name="album" options={{ href: null, title: 'האלבום שלי' }} />
       </Tabs>
       <PlayRewardHost />

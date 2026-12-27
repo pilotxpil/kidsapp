@@ -4,7 +4,9 @@
  * The regular sets are grouped into albums that open one after the other, and the fifth copy of a
  * sticker turns it gold, so duplicates still lead somewhere once an album is full.
  */
+import { clientKnowsHolidays } from '../utils/clientContext';
 import {
+  STICKER_BY_ID,
   STICKER_DUPLICATE_COINS,
   STICKER_GOLD_COUNT,
   STICKER_GOLD_SPARKLES,
@@ -80,13 +82,26 @@ function draw(source: StickerSource, date: string, owned: Map<string, number>): 
 /** Give the kid a sticker for a success. Pays duplicate coins and set bonuses through awardPoints. */
 export async function dropSticker(kid: IUser, source: StickerSource): Promise<StickerDrop> {
   const album = await albumFor(kid);
-  const { sticker, set } = draw(source, todayString(), album.stickers);
-  const updated = await KidAlbum.findOneAndUpdate(
-    { _id: album._id },
-    { $inc: { [`stickers.${sticker.id}`]: 1 } },
-    { new: true }
-  );
-  const count = updated?.stickers.get(sticker.id) ?? 1;
+  const { sticker } = draw(source, todayString(), album.stickers);
+  const before = (await KidAlbum.findOneAndUpdate({ _id: album._id }, { $inc: { [`stickers.${sticker.id}`]: 1 } }, { new: false })) ?? album;
+  const drop = await settleSticker(kid, sticker.id, before);
+  if (!drop.isNew) {
+    drop.duplicateCoins = STICKER_DUPLICATE_COINS;
+    await awardPoints(kid, STICKER_DUPLICATE_COINS, 'bonus', 'מדבקה כפולה');
+  }
+  return drop;
+}
+
+/**
+ * What a sticker the kid just got brings with it (gold, a new album, a finished set), whether it
+ * was a drop or a swap. `album` is the album as it was right before.
+ */
+export async function settleSticker(kid: IUser, stickerId: string, album: IKidAlbum): Promise<StickerDrop> {
+  const sticker = STICKER_BY_ID[stickerId]!;
+  const set = STICKER_SETS.find((s) => s.id === sticker.setId)!;
+  const count = (album.stickers.get(stickerId) ?? 0) + 1;
+  const had = (id: string) => (album.stickers.get(id) ?? 0) > 0;
+  const has = (id: string) => id === stickerId || had(id);
   const drop: StickerDrop = {
     stickerId: sticker.id,
     setId: set.id,
@@ -103,17 +118,12 @@ export async function dropSticker(kid: IUser, source: StickerSource): Promise<St
     drop.goldSparkles = STICKER_GOLD_SPARKLES;
   }
 
-  if (count > 1) {
-    drop.duplicateCoins = STICKER_DUPLICATE_COINS;
-    await awardPoints(kid, STICKER_DUPLICATE_COINS, 'bonus', 'מדבקה כפולה');
-    return drop;
-  }
+  if (count > 1) return drop;
 
-  const before = openStickerVolume((id) => (album.stickers.get(id) ?? 0) > 0);
-  const after = openStickerVolume((id) => (updated?.stickers.get(id) ?? 0) > 0);
-  if (after > before) drop.openedVolume = after;
+  const open = openStickerVolume(has);
+  if (open > openStickerVolume(had)) drop.openedVolume = open;
 
-  const complete = set.stickers.every((st) => (updated?.stickers.get(st.id) ?? 0) > 0);
+  const complete = set.stickers.every((st) => has(st.id));
   if (complete) {
     // Only the request that adds the set to completedSets pays the bonus.
     const marked = await KidAlbum.findOneAndUpdate(
@@ -146,7 +156,8 @@ export async function getStickerAlbum(kid: IUser): Promise<KidStickerAlbum> {
         emoji: s.emoji,
         color: s.color,
         bonus: s.bonus,
-        ...(s.event ? { event: s.event } : { volume: s.volume }),
+        // older apps call any seasonal set a Hanukkah one, so they get the others without the tag
+        ...(s.event ? (s.event === 'hanukkah' || clientKnowsHolidays() ? { event: s.event } : {}) : { volume: s.volume }),
         owned: have,
         total: stickers.length,
         complete: have === stickers.length,

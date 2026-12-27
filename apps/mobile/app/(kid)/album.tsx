@@ -11,6 +11,7 @@ import { INK, WHITE } from '../../constants/themes';
 import { KidSkyTitle } from '../../components/kid/KidSky';
 import { Coin, Dialog, IconToy, KidScreen, ProgressBar, Row, Sticker, Txt } from '../../components/ui';
 import { RARITY_LOOK, StickerDisc } from '../../components/play/StickerArt';
+import { TradesCard } from '../../components/play/Trades';
 import { ScreenSkeleton } from '../../components/ScreenSkeleton';
 
 /** The sticker album: one page per set, missing stickers shown as "?". */
@@ -57,6 +58,8 @@ export default function AlbumScreen() {
         <ScreenSkeleton cards={3} />
       ) : (
         <>
+          {user?._id ? <TradesCard kidId={user._id} onChanged={() => void load()} /> : null}
+
           {volumes.length > 1 ? (
             <View style={styles.volumes}>
               {volumes.map((v) => (
@@ -110,7 +113,7 @@ export default function AlbumScreen() {
                   </Txt>
                   {current.event ? (
                     <Txt v="caption" color={current.color}>
-                      ✨ {c.play.albumEvent}
+                      ✨ {c.play.albumEvent[current.event] ?? ''}
                     </Txt>
                   ) : null}
                 </View>

@@ -448,6 +448,8 @@ router.post('/completions/:id/approve', authenticate, requireParent, async (req:
 
     await awardPoints(kid, task.points, 'task', `משימה: ${task.title}`, completion._id.toString());
     await bumpFamilyChallengeProgress(req.user!.familyId);
+    const { checkBoss } = await import('../services/boss');
+    checkBoss(kid.familyId);
 
     pushTaskReviewed(kid._id.toString(), task.title, true, task.points);
 
